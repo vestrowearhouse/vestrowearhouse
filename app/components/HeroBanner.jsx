@@ -3,44 +3,44 @@
 import { memo, useEffect, useMemo, useState, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 const defaultFashionBanners = [
   {
     id: 'vestro-hero-1',
-    badge: 'NEW DROP 2026 // DHAKA FLAGSHIP',
-    title: 'RAW STREET SILHOUETTES',
-    subtitle: 'OVERSIZED ESSENTIALS & APPAREL',
-    description: 'Crafted with heavyweight 380-420 GSM French terry, boxy fits, and relaxed streetwear cuts.',
-    image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=1920&auto=format&fit=crop',
+    kicker: 'BANGLADESH',
+    title: 'VESTRO',
+    subtitle: 'WEAR HOUSE',
+    description: 'Shoes and clothing. One shop.',
+    image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=1200&auto=format&fit=crop',
     link: '/shop',
-    primaryCta: 'EXPLORE COLLECTION',
-    secondaryCta: 'NEW ARRIVALS',
+    primaryCta: 'Shop all',
+    secondaryCta: 'New arrival',
     secondaryLink: '/new',
   },
   {
     id: 'vestro-hero-2',
-    badge: 'LIMITED EDITION // AUTUMN / WINTER',
-    title: 'THE OVERSIZED HOODIE',
-    subtitle: 'PREMIUM STREET LAYERS',
-    description: 'Uncompromised comfort engineered with dense cotton fleece and clean minimal branding.',
-    image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=1920&auto=format&fit=crop',
+    kicker: 'STREET ARCHIVE',
+    title: 'OVERSIZED',
+    subtitle: 'HEAVYWEIGHT FLEECE',
+    description: 'Crafted with 380 GSM French terry & relaxed boxy cuts.',
+    image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=1200&auto=format&fit=crop',
     link: '/category/hoodies-sweats',
-    primaryCta: 'SHOP HOODIES',
-    secondaryCta: 'VIEW ALL',
-    secondaryLink: '/shop',
+    primaryCta: 'Shop hoodies',
+    secondaryCta: 'New arrival',
+    secondaryLink: '/new',
   },
   {
     id: 'vestro-hero-3',
-    badge: 'VESTRO ARCHIVE // URBAN WEAR',
-    title: 'CONTEMPORARY UTILITY',
-    subtitle: 'CARGOS, TEES & JACKETS',
-    description: 'Minimal aesthetic built for daily rotation. Designed in Bangladesh for global streetwear culture.',
-    image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1920&auto=format&fit=crop',
+    kicker: 'AUTUMN / WINTER',
+    title: 'URBAN CUTS',
+    subtitle: 'JACKETS & TEES',
+    description: 'Modern silhouettes designed for daily rotation in Dhaka.',
+    image: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=1200&auto=format&fit=crop',
     link: '/category/t-shirts',
-    primaryCta: 'SHOP TEES',
-    secondaryCta: 'ALL COLLECTIONS',
-    secondaryLink: '/shop',
+    primaryCta: 'Shop tees',
+    secondaryCta: 'New arrival',
+    secondaryLink: '/new',
   },
 ];
 
@@ -50,14 +50,14 @@ function HeroBanner({ banners: incomingBanners = [], autoPlayInterval = 6000 }) 
       return incomingBanners
         .map((b) => ({
           id: b._id || b.id,
-          badge: b.badge || 'VESTRO WEAR HOUSE // DHAKA',
-          title: b.title || 'RAW STREET SILHOUETTES',
-          subtitle: b.subtitle || 'OVERSIZED ESSENTIALS',
-          description: b.description || 'Discover modern streetwear, relaxed fits, and crafted fabric essentials.',
+          kicker: b.badge || 'BANGLADESH',
+          title: b.title || 'VESTRO',
+          subtitle: b.subtitle || 'WEAR HOUSE',
+          description: b.description || 'Shoes and clothing. One shop.',
           image: b.image,
           link: b.link || '/shop',
-          primaryCta: b.button_text || 'EXPLORE COLLECTION',
-          secondaryCta: 'NEW ARRIVALS',
+          primaryCta: b.button_text || 'Shop all',
+          secondaryCta: 'New arrival',
           secondaryLink: '/new',
         }))
         .filter((b) => Boolean(b.image));
@@ -112,135 +112,127 @@ function HeroBanner({ banners: incomingBanners = [], autoPlayInterval = 6000 }) 
   const activeBanner = banners[currentSlide] || banners[0];
 
   return (
-    <section className="w-full bg-white pt-2 sm:pt-4 pb-6 sm:pb-10">
-      <div className="max-w-[1480px] mx-auto px-3 sm:px-6 lg:px-8">
+    <section className="w-full bg-white pt-2 sm:pt-4 pb-4 sm:pb-8">
+      {/* Contained, sleek luxury hero card with balanced height */}
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
         <div 
-          className="relative w-full h-[520px] sm:h-[580px] lg:h-[640px] rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-neutral-900/10 bg-neutral-950 group"
+          className="relative rounded-2xl md:rounded-3xl overflow-hidden bg-[#141414] border border-neutral-800 shadow-xl"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          {/* Background Images with Cross-Fade */}
-          {banners.map((banner, idx) => {
-            const isActive = idx === currentSlide;
-            return (
-              <div
-                key={banner.id || idx}
-                className={`absolute inset-0 transition-all duration-1000 ease-in-out ${
-                  isActive ? 'opacity-100 scale-100 z-10' : 'opacity-0 scale-105 pointer-events-none z-0'
-                }`}
-              >
-                <Image
-                  src={banner.image}
-                  alt={banner.title || 'Vestro Streetwear Banner'}
-                  fill
-                  priority={idx === 0}
-                  className="object-cover object-center"
-                  sizes="(max-width: 1480px) 100vw, 1480px"
-                />
-
-                {/* Multi-layered Cinematic Gradients for Ultra-Crisp Typography Readability */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-black/20" />
-                <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/40 to-transparent sm:w-3/4" />
-                <div className="absolute inset-0 bg-radial-gradient from-transparent to-black/40 pointer-events-none" />
-              </div>
-            );
-          })}
-
-          {/* Foreground Hero Content */}
-          <div className="relative z-20 h-full w-full flex flex-col justify-end p-6 sm:p-10 md:p-14 lg:p-16 max-w-3xl text-white">
+          <div className="grid grid-cols-1 md:grid-cols-12 items-stretch min-h-[440px] md:min-h-0 md:h-[400px] lg:h-[430px]">
             
-            {/* Top Micro Kicker Badge */}
-            <div className="inline-flex items-center gap-2 mb-3 sm:mb-4">
-              <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
-              <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.28em] text-neutral-300 uppercase">
-                {activeBanner.badge || 'VESTRO WEAR HOUSE // BANGLADESH'}
+            {/* Left Side: Brand Identity & Dual Action Buttons (~44% width) */}
+            <div className="md:col-span-5 relative bg-[#141414] p-7 sm:p-9 md:p-8 lg:p-11 flex flex-col justify-center text-white overflow-hidden order-2 md:order-1">
+              
+              {/* Subtle V-Wing Watermark in Background */}
+              <div className="absolute right-[-15%] bottom-[-15%] w-[280px] h-[280px] pointer-events-none opacity-[0.035] select-none text-white">
+                <svg viewBox="0 0 100 100" fill="currentColor" className="w-full h-full">
+                  <path d="M15 15 L50 90 L85 15 L65 15 L50 60 L35 15 Z" />
+                </svg>
+              </div>
+
+              {/* Top Kicker */}
+              <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.28em] text-neutral-400 uppercase mb-2 block">
+                {activeBanner.kicker || 'BANGLADESH'}
               </span>
-            </div>
 
-            {/* Massive Bold Headline */}
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-white leading-[1.05] drop-shadow-md mb-2 sm:mb-3">
-              {activeBanner.title}
-            </h1>
+              {/* Main Headline / Brand Title */}
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-white leading-none">
+                {activeBanner.title || 'VESTRO'}
+              </h1>
 
-            {/* Subtitle / Drop Label */}
-            {activeBanner.subtitle && (
-              <p className="text-xs sm:text-sm font-bold tracking-[0.24em] uppercase text-neutral-300 mb-3 sm:mb-4">
-                {activeBanner.subtitle}
+              {/* Subtitle Label */}
+              <p className="text-xs sm:text-[13px] font-bold tracking-[0.3em] uppercase text-neutral-400 mt-1 mb-3">
+                {activeBanner.subtitle || 'WEAR HOUSE'}
               </p>
-            )}
 
-            {/* Description */}
-            <p className="text-xs sm:text-sm md:text-base text-neutral-300 max-w-xl font-normal leading-relaxed mb-6 sm:mb-8 line-clamp-2 sm:line-clamp-3">
-              {activeBanner.description}
-            </p>
+              {/* Tagline / Subtitle description */}
+              <p className="text-xs sm:text-[13px] text-neutral-300 max-w-sm mb-6 leading-relaxed font-normal">
+                {activeBanner.description || 'Shoes and clothing. One shop.'}
+              </p>
 
-            {/* Dual CTAs */}
-            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-              <Link
-                href={activeBanner.link || '/shop'}
-                className="px-6 sm:px-8 py-3.5 rounded-full bg-white text-black hover:bg-neutral-200 active:scale-95 text-xs sm:text-sm font-bold uppercase tracking-wider transition-all shadow-lg flex items-center gap-2 cursor-pointer group/btn"
-              >
-                <span>{activeBanner.primaryCta || 'EXPLORE COLLECTION'}</span>
-                <ArrowRight className="w-4 h-4 group-hover/btn:translate-x-1 transition-transform" />
-              </Link>
-
-              <Link
-                href={activeBanner.secondaryLink || '/new'}
-                className="px-6 sm:px-7 py-3.5 rounded-full bg-black/40 hover:bg-black/60 border border-white/40 hover:border-white text-white active:scale-95 text-xs sm:text-sm font-semibold uppercase tracking-wider backdrop-blur-md transition-all text-center cursor-pointer"
-              >
-                {activeBanner.secondaryCta || 'NEW ARRIVALS'}
-              </Link>
-            </div>
-          </div>
-
-          {/* Left / Right Arrow Controls */}
-          {banners.length > 1 && (
-            <>
-              <button
-                onClick={goToPrev}
-                aria-label="Previous slide"
-                className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/40 hover:bg-black/80 border border-white/20 text-white backdrop-blur-md flex items-center justify-center transition-all opacity-80 sm:opacity-0 group-hover:opacity-100 hover:scale-110 active:scale-90 cursor-pointer shadow-lg"
-              >
-                <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
-              </button>
-
-              <button
-                onClick={goToNext}
-                aria-label="Next slide"
-                className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/40 hover:bg-black/80 border border-white/20 text-white backdrop-blur-md flex items-center justify-center transition-all opacity-80 sm:opacity-0 group-hover:opacity-100 hover:scale-110 active:scale-90 cursor-pointer shadow-lg"
-              >
-                <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
-              </button>
-            </>
-          )}
-
-          {/* Sleek Bottom Bar with Modern Dash Indicators & Slide Counter */}
-          {banners.length > 1 && (
-            <div className="absolute bottom-5 sm:bottom-8 right-5 sm:right-10 z-30 flex items-center gap-3 bg-black/40 backdrop-blur-md px-3.5 py-2 rounded-full border border-white/15">
-              <span className="text-[11px] font-mono font-bold text-white tracking-widest pl-1">
-                {String(currentSlide + 1).padStart(2, '0')} / {String(banners.length).padStart(2, '0')}
-              </span>
-
-              <div className="h-3 w-px bg-white/20 mx-1" />
-
-              <div className="flex items-center gap-1.5">
-                {banners.map((_, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setCurrentSlide(i)}
-                    aria-label={`Go to slide ${i + 1}`}
-                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                      i === currentSlide 
-                        ? 'w-6 sm:w-8 bg-white' 
-                        : 'w-2 bg-white/40 hover:bg-white/70'
-                    }`}
-                  />
-                ))}
+              {/* Dual Action Buttons */}
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 z-10">
+                <Link
+                  href={activeBanner.link || '/shop'}
+                  className="px-6 py-2.5 sm:px-7 sm:py-2.5 rounded-full bg-white text-black text-xs sm:text-[13px] font-bold uppercase tracking-wider hover:bg-neutral-200 active:scale-95 transition-all text-center shadow-md cursor-pointer"
+                >
+                  {activeBanner.primaryCta || 'Shop all'}
+                </Link>
+                <Link
+                  href={activeBanner.secondaryLink || '/new'}
+                  className="px-6 py-2.5 sm:px-7 sm:py-2.5 rounded-full border border-neutral-600 hover:border-white text-white text-xs sm:text-[13px] font-semibold uppercase tracking-wider hover:bg-white/10 active:scale-95 transition-all text-center cursor-pointer"
+                >
+                  {activeBanner.secondaryCta || 'New arrival'}
+                </Link>
               </div>
             </div>
-          )}
+
+            {/* Right Side: Model Photograph (~56% width) */}
+            <div className="md:col-span-7 relative min-h-[260px] md:min-h-full w-full overflow-hidden bg-neutral-900 order-1 md:order-2">
+              {banners.map((b, idx) => {
+                const isActive = idx === currentSlide;
+                return (
+                  <div
+                    key={b.id || idx}
+                    className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+                      isActive ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none z-0'
+                    }`}
+                  >
+                    <Image
+                      src={b.image}
+                      alt={b.title || 'Vestro Streetwear Apparel'}
+                      fill
+                      priority={idx === 0}
+                      className="object-cover object-top md:object-center"
+                      sizes="(max-width: 768px) 100vw, 700px"
+                    />
+
+                    {/* Left subtle shadow blend for seamless transition with branding card */}
+                    <div className="hidden md:block absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-[#141414] to-transparent pointer-events-none z-10" />
+                  </div>
+                );
+              })}
+
+              {/* Sleek Carousel Indicators & Controls */}
+              {banners.length > 1 && (
+                <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-20 flex items-center gap-1.5 bg-black/60 backdrop-blur-md px-2.5 py-1.5 rounded-full border border-white/15 shadow-md">
+                  <button
+                    onClick={goToPrev}
+                    aria-label="Previous slide"
+                    className="text-white/70 hover:text-white transition-colors p-0.5 cursor-pointer"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+
+                  <div className="flex items-center gap-1 px-1">
+                    {banners.map((_, i) => (
+                      <button
+                        key={i}
+                        onClick={() => setCurrentSlide(i)}
+                        aria-label={`Slide ${i + 1}`}
+                        className={`block rounded-full transition-all cursor-pointer ${
+                          i === currentSlide ? 'w-3.5 h-1 bg-white' : 'w-1 h-1 bg-white/40 hover:bg-white/70'
+                        }`}
+                      />
+                    ))}
+                  </div>
+
+                  <button
+                    onClick={goToNext}
+                    aria-label="Next slide"
+                    className="text-white/70 hover:text-white transition-colors p-0.5 cursor-pointer"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+            </div>
+
+          </div>
         </div>
       </div>
     </section>
