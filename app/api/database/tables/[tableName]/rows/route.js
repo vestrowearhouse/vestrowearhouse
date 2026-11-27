@@ -70,16 +70,45 @@ export async function GET(request, { params }) {
     const offset = parseInt(url.searchParams.get('offset')) || 0;
     const sortBy = url.searchParams.get('sortBy');
     const sortOrder = url.searchParams.get('sortOrder') || 'asc';
-    const search = url.searchParams.get('search');
+    const search = (url.searchParams.get('search') || '').trim();
 
     let query = supabase.from(tableName).select('*', { count: 'exact' });
 
-    if (search) {
-      query = query.or(`id.eq.${search}`);
-    }
-
     if (sortBy) {
       query = query.order(sortBy, { ascending: sortOrder === 'asc' });
+    }
+
+    if (search) {
+      // Fetch a bounded window and filter safely across visible non-sensitive fields
+      // so searching never throws UUID cast errors on non-UUID terms.
+      const { data, error } = await query.range(0, 999);
+      if (error) throw error;
+
+      const lower = search.toLowerCase();
+      const sanitizedAndFiltered = (data || [])
+        .map(row => {
+          const masked = { ...row };
+          for (const key of Object.keys(masked)) {
+            if (isSensitiveColumn(key)) {
+              masked[key] = '********';
+            }
+          }
+          return masked;
+        })
+        .filter(row =>
+          Object.entries(row).some(([key, val]) => {
+            if (isSensitiveColumn(key) || val === null || val === undefined) return false;
+            const text = typeof val === 'object' ? JSON.stringify(val) : String(val);
+            return text.toLowerCase().includes(lower);
+          })
+        );
+
+      const sliced = sanitizedAndFiltered.slice(offset, offset + limit);
+      return NextResponse.json({
+        success: true,
+        data: sliced,
+        total: sanitizedAndFiltered.length
+      });
     }
 
     query = query.range(offset, offset + limit - 1);
