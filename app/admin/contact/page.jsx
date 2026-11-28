@@ -2,26 +2,26 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
-import { 
-  Mail, 
-  Search, 
-  Eye, 
-  Trash2, 
-  CheckCircle2, 
-  Clock, 
-  X, 
-  Loader2, 
-  Send, 
-  RefreshCw, 
-  Download, 
-  Sparkles, 
-  Inbox, 
-  Check, 
-  Copy, 
-  Calendar, 
-  AlertCircle, 
-  ArrowUpRight, 
-  MessageSquare, 
+import {
+  Mail,
+  Search,
+  Eye,
+  Trash2,
+  CheckCircle2,
+  Clock,
+  X,
+  Loader2,
+  Send,
+  RefreshCw,
+  Download,
+  Sparkles,
+  Inbox,
+  Check,
+  Copy,
+  Calendar,
+  AlertCircle,
+  ArrowUpRight,
+  MessageSquare,
   Phone,
   FileText,
   ShieldCheck,
@@ -282,8 +282,8 @@ export default function ContactPage() {
   const filteredMessages = useMemo(() => {
     return messages.filter(m => {
       const q = searchTerm.trim().toLowerCase();
-      const matchesSearch = !q || 
-        m.name?.toLowerCase().includes(q) || 
+      const matchesSearch = !q ||
+        m.name?.toLowerCase().includes(q) ||
         m.email?.toLowerCase().includes(q) ||
         m.subject?.toLowerCase().includes(q) ||
         m.message?.toLowerCase().includes(q);
@@ -299,11 +299,10 @@ export default function ContactPage() {
     <div className="w-full space-y-6 pb-12">
       {/* Toast Notification */}
       {toast && (
-        <div className={`fixed top-6 right-6 z-[70] flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-xl text-sm font-medium border animate-in slide-in-from-top duration-200 ${
-          toast.type === 'error' 
-            ? 'bg-rose-50 text-rose-800 border-rose-200' 
-            : 'bg-emerald-50 text-emerald-800 border-emerald-200'
-        }`}>
+        <div className={`fixed top-6 right-6 z-[70] flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-xl text-sm font-medium border animate-in slide-in-from-top duration-200 ${toast.type === 'error'
+          ? 'bg-rose-50 text-rose-800 border-rose-200'
+          : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+          }`}>
           {toast.type === 'error' ? <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" /> : <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />}
           <span>{toast.msg}</span>
         </div>
@@ -435,7 +434,7 @@ export default function ContactPage() {
               className="w-full pl-10 pr-4 py-2 text-sm bg-neutral-50 hover:bg-white focus:bg-white border border-neutral-200 rounded-xl focus:outline-none focus:border-black transition-all font-medium"
             />
             {searchTerm && (
-              <button 
+              <button
                 onClick={() => setSearchTerm('')}
                 className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-neutral-400 hover:text-black"
               >
@@ -456,11 +455,10 @@ export default function ContactPage() {
                 <button
                   key={tab.id}
                   onClick={() => setStatusFilter(tab.id)}
-                  className={`px-3.5 py-1.5 rounded-lg transition-all ${
-                    statusFilter === tab.id
-                      ? 'bg-black text-white shadow-sm'
-                      : 'text-neutral-500 hover:text-black'
-                  }`}
+                  className={`px-3.5 py-1.5 rounded-lg transition-all ${statusFilter === tab.id
+                    ? 'bg-black text-white shadow-sm'
+                    : 'text-neutral-500 hover:text-black'
+                    }`}
                 >
                   {tab.label}
                 </button>
@@ -514,8 +512,8 @@ export default function ContactPage() {
                   const initials = msg.name ? msg.name.slice(0, 2).toUpperCase() : 'U';
 
                   return (
-                    <tr 
-                      key={msg.id} 
+                    <tr
+                      key={msg.id}
                       className={`hover:bg-neutral-50 transition-colors group cursor-pointer ${isUnread ? 'bg-neutral-50/70' : ''}`}
                       onClick={() => {
                         setSelectedMessage(msg);
@@ -553,9 +551,8 @@ export default function ContactPage() {
                       {/* Sender */}
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 border ${
-                            isUnread ? 'bg-black text-white border-black' : 'bg-neutral-100 text-neutral-700 border-neutral-200'
-                          }`}>
+                          <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 border ${isUnread ? 'bg-black text-white border-black' : 'bg-neutral-100 text-neutral-700 border-neutral-200'
+                            }`}>
                             {initials}
                           </div>
                           <div>
@@ -645,8 +642,8 @@ export default function ContactPage() {
                   </p>
                 </div>
               </div>
-              <button 
-                onClick={() => setSelectedMessage(null)} 
+              <button
+                onClick={() => setSelectedMessage(null)}
                 className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-colors"
               >
                 <X className="w-5 h-5" />
@@ -765,8 +762,8 @@ export default function ContactPage() {
                   <p className="text-xs text-neutral-400">Send direct response to {replyModal.message.name || replyModal.to}</p>
                 </div>
               </div>
-              <button 
-                onClick={() => setReplyModal(prev => ({ ...prev, show: false }))} 
+              <button
+                onClick={() => setReplyModal(prev => ({ ...prev, show: false }))}
                 className="p-1.5 text-white/70 hover:text-white hover:bg-white/10 rounded-full transition-colors"
               >
                 <X className="w-5 h-5" />
@@ -919,13 +916,13 @@ export default function ContactPage() {
               Are you sure you want to permanently delete this message from <span className="font-bold text-gray-800">{deleteModal.message.name || deleteModal.message.email}</span>?
             </p>
             <div className="flex gap-3 justify-center">
-              <button 
+              <button
                 onClick={() => setDeleteModal({ show: false, message: null })}
                 className="px-5 py-2.5 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 font-bold text-xs transition-colors"
               >
                 Cancel
               </button>
-              <button 
+              <button
                 onClick={handleDelete}
                 className="px-5 py-2.5 bg-rose-600 text-white rounded-xl hover:bg-rose-700 active:scale-95 font-bold text-xs transition-all shadow-md"
               >

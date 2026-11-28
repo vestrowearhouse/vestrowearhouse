@@ -1,17 +1,17 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { 
-  Plus, 
-  Edit, 
-  Trash2, 
-  Image as ImageIcon, 
-  Loader2, 
-  X, 
-  Upload, 
-  ExternalLink, 
-  RefreshCw, 
-  CheckCircle2, 
+import {
+  Plus,
+  Edit,
+  Trash2,
+  Image as ImageIcon,
+  Loader2,
+  X,
+  Upload,
+  ExternalLink,
+  RefreshCw,
+  CheckCircle2,
   AlertCircle,
   Eye,
   Check,
@@ -32,7 +32,7 @@ export default function AdminBannersPage() {
   const [deleteModal, setDeleteModal] = useState({ show: false, banner: null });
   const [toast, setToast] = useState(null);
   const fileInputRef = useRef(null);
-  
+
   const [formData, setFormData] = useState({
     title: '',
     image: '',
@@ -141,19 +141,19 @@ export default function AdminBannersPage() {
     try {
       const url = editingBanner ? `/api/banners/${editingBanner.id}` : '/api/banners';
       const method = editingBanner ? 'PUT' : 'POST';
-      
+
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       });
-      
+
       const data = await res.json();
 
       if (res.ok) {
         setShowModal(false);
         showToast(editingBanner ? 'Banner updated successfully!' : 'Banner created successfully!');
-        
+
         // Optimistically update local state immediately without full-screen loading spinner
         if (editingBanner && data.banner) {
           setBanners(prev => prev.map(b => b.id === editingBanner.id ? data.banner : b));
@@ -179,7 +179,7 @@ export default function AdminBannersPage() {
   // Instant 1-Click Status Toggle (Active / Inactive)
   const handleToggleStatus = async (banner) => {
     const newStatus = banner.status === 'active' ? 'inactive' : 'active';
-    
+
     // Optimistic UI update
     setBanners(prev => prev.map(b => b.id === banner.id ? { ...b, status: newStatus } : b));
     showToast(`Banner marked as ${newStatus}`);
@@ -252,9 +252,8 @@ export default function AdminBannersPage() {
     <div className="space-y-6">
       {/* Toast Notification */}
       {toast && (
-        <div className={`fixed bottom-6 right-6 z-50 px-5 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-sm font-semibold text-white animate-in slide-in-from-bottom-3 ${
-          toast.type === 'error' ? 'bg-rose-600' : 'bg-emerald-600'
-        }`}>
+        <div className={`fixed bottom-6 right-6 z-50 px-5 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-sm font-semibold text-white animate-in slide-in-from-bottom-3 ${toast.type === 'error' ? 'bg-rose-600' : 'bg-emerald-600'
+          }`}>
           {toast.type === 'error' ? <AlertCircle className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
           <span>{toast.message}</span>
         </div>
@@ -267,8 +266,8 @@ export default function AdminBannersPage() {
           <p className="text-sm text-gray-500 mt-0.5">Manage homepage hero slider and side promotional banners with lightning-fast updates.</p>
         </div>
         <div className="flex items-center gap-2.5">
-          <button 
-            onClick={handleSyncBanners} 
+          <button
+            onClick={handleSyncBanners}
             disabled={syncing}
             className="bg-white border border-neutral-200 text-neutral-700 py-2.5 px-4 rounded-lg flex items-center gap-2 hover:bg-neutral-50 active:scale-95 transition text-xs font-bold shadow-sm disabled:opacity-50 uppercase tracking-wider"
             title="Migrate external banner images to permanent storage"
@@ -276,12 +275,12 @@ export default function AdminBannersPage() {
             <RefreshCw size={14} className={syncing ? 'animate-spin text-black' : ''} />
             <span>{syncing ? 'Syncing...' : 'Sync Storage'}</span>
           </button>
-          
-          <button 
-            onClick={() => handleOpenModal()} 
+
+          <button
+            onClick={() => handleOpenModal()}
             className="bg-black hover:bg-neutral-800 active:scale-95 text-white py-2.5 px-5 rounded-lg flex items-center gap-2 transition font-bold text-xs uppercase tracking-wider shadow-sm"
           >
-            <Plus size={16} /> 
+            <Plus size={16} />
             <span>Add Banner</span>
           </button>
         </div>
@@ -317,13 +316,13 @@ export default function AdminBannersPage() {
                     <td className="p-4 w-44">
                       <div className="w-36 h-20 bg-gray-100 rounded-xl overflow-hidden relative border border-gray-200/80 flex items-center justify-center shadow-sm">
                         {banner.image && !failedImages[banner.id] ? (
-                          <img 
-                            src={banner.image} 
-                            alt={banner.title || 'Banner'} 
+                          <img
+                            src={banner.image}
+                            alt={banner.title || 'Banner'}
                             referrerPolicy="no-referrer"
                             crossOrigin="anonymous"
                             loading="lazy"
-                            className="w-full h-full object-cover" 
+                            className="w-full h-full object-cover"
                             onError={() => setFailedImages(prev => ({ ...prev, [banner.id]: true }))}
                           />
                         ) : (
@@ -337,16 +336,16 @@ export default function AdminBannersPage() {
 
                     <td className="p-4">
                       <p className="font-extrabold text-sm text-gray-900">{banner.title || 'Untitled Banner'}</p>
-                      
+
                       <div className="mt-1 space-y-0.5 text-xs text-gray-500">
                         <div className="flex items-center gap-1.5">
                           <span className="font-semibold text-gray-700">Placement:</span>
                           <span className="px-2 py-0.5 rounded-md bg-gray-100 text-gray-800 font-medium text-[11px]">
-                            {banner.position === 100 
-                              ? 'Right Side (Top)' 
-                              : banner.position === 200 
-                              ? 'Right Side (Bottom)' 
-                              : `Main Slider (Order: ${banner.position || 0})`}
+                            {banner.position === 100
+                              ? 'Right Side (Top)'
+                              : banner.position === 200
+                                ? 'Right Side (Bottom)'
+                                : `Main Slider (Order: ${banner.position || 0})`}
                           </span>
                         </div>
 
@@ -364,11 +363,10 @@ export default function AdminBannersPage() {
                       <button
                         type="button"
                         onClick={() => handleToggleStatus(banner)}
-                        className={`inline-flex items-center gap-1 px-3 py-1 text-xs font-bold rounded-full transition-all active:scale-95 ${
-                          banner.status === 'active' 
-                            ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-200' 
-                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200 border border-gray-200'
-                        }`}
+                        className={`inline-flex items-center gap-1 px-3 py-1 text-xs font-bold rounded-full transition-all active:scale-95 ${banner.status === 'active'
+                          ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 border border-emerald-200'
+                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200 border border-gray-200'
+                          }`}
                         title="Click to toggle status"
                       >
                         <span className={`w-1.5 h-1.5 rounded-full ${banner.status === 'active' ? 'bg-emerald-500' : 'bg-gray-400'}`} />
@@ -379,16 +377,16 @@ export default function AdminBannersPage() {
                     {/* Action Buttons */}
                     <td className="p-4 text-right">
                       <div className="inline-flex items-center gap-1">
-                        <button 
-                          onClick={() => handleOpenModal(banner)} 
-                          className="p-2 text-neutral-700 hover:text-black hover:bg-neutral-100 rounded-lg transition-colors" 
+                        <button
+                          onClick={() => handleOpenModal(banner)}
+                          className="p-2 text-neutral-700 hover:text-black hover:bg-neutral-100 rounded-lg transition-colors"
                           title="Edit banner"
                         >
                           <Edit size={16} />
                         </button>
-                        <button 
-                          onClick={() => setDeleteModal({ show: true, banner })} 
-                          className="p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition-colors" 
+                        <button
+                          onClick={() => setDeleteModal({ show: true, banner })}
+                          className="p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition-colors"
                           title="Delete banner"
                         >
                           <Trash2 size={16} />
@@ -411,8 +409,8 @@ export default function AdminBannersPage() {
               <h2 className="text-base font-extrabold text-gray-900">
                 {editingBanner ? 'Edit Banner' : 'Add New Banner'}
               </h2>
-              <button 
-                onClick={() => setShowModal(false)} 
+              <button
+                onClick={() => setShowModal(false)}
                 disabled={saving}
                 className="p-1 rounded-xl text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition"
               >
@@ -426,25 +424,25 @@ export default function AdminBannersPage() {
                 <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                   Banner Image <span className="text-rose-500">*</span>
                 </label>
-                
+
                 <div className="flex gap-2">
-                  <input 
-                    type="text" 
-                    required 
-                    value={formData.image} 
-                    onChange={e => setFormData({...formData, image: e.target.value})} 
-                    className="flex-1 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-black bg-gray-50 focus:bg-white transition" 
-                    placeholder="Paste image URL (https://...)" 
+                  <input
+                    type="text"
+                    required
+                    value={formData.image}
+                    onChange={e => setFormData({ ...formData, image: e.target.value })}
+                    className="flex-1 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-black bg-gray-50 focus:bg-white transition"
+                    placeholder="Paste image URL (https://...)"
                   />
-                  <input 
-                    type="file" 
-                    ref={fileInputRef} 
-                    onChange={handleFileUpload} 
-                    accept="image/*" 
-                    className="hidden" 
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleFileUpload}
+                    accept="image/*"
+                    className="hidden"
                   />
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={uploading}
                     className="px-4 py-2.5 bg-black hover:bg-neutral-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition active:scale-95 disabled:opacity-50 shrink-0"
@@ -459,19 +457,19 @@ export default function AdminBannersPage() {
                   <div className="mt-2.5 p-2 bg-gray-50 border border-gray-200/80 rounded-2xl">
                     <div className="flex items-center justify-between text-[11px] font-bold text-gray-500 px-1 mb-1.5">
                       <span>Image Preview:</span>
-                      <a 
-                        href={formData.image} 
-                        target="_blank" 
-                        rel="noopener noreferrer" 
+                      <a
+                        href={formData.image}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         className="text-black hover:underline flex items-center gap-1 font-semibold"
                       >
                         Open full <ExternalLink size={10} />
                       </a>
                     </div>
                     <div className="w-full h-36 bg-gray-200/80 rounded-xl overflow-hidden relative flex items-center justify-center border border-gray-200">
-                      <img 
-                        src={formData.image} 
-                        alt="Preview" 
+                      <img
+                        src={formData.image}
+                        alt="Preview"
                         referrerPolicy="no-referrer"
                         crossOrigin="anonymous"
                         className="w-full h-full object-contain"
@@ -493,11 +491,11 @@ export default function AdminBannersPage() {
                 <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                   Title (Optional)
                 </label>
-                <input 
-                  type="text" 
-                  value={formData.title} 
-                  onChange={e => setFormData({...formData, title: e.target.value})} 
-                  className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-black bg-gray-50 focus:bg-white transition" 
+                <input
+                  type="text"
+                  value={formData.title}
+                  onChange={e => setFormData({ ...formData, title: e.target.value })}
+                  className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-black bg-gray-50 focus:bg-white transition"
                   placeholder="e.g. Mega Summer Sale"
                 />
               </div>
@@ -507,12 +505,12 @@ export default function AdminBannersPage() {
                 <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                   Target Link (Optional)
                 </label>
-                <input 
-                  type="text" 
-                  value={formData.link} 
-                  onChange={e => setFormData({...formData, link: e.target.value})} 
-                  className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-black bg-gray-50 focus:bg-white transition" 
-                  placeholder="/shop or https://..." 
+                <input
+                  type="text"
+                  value={formData.link}
+                  onChange={e => setFormData({ ...formData, link: e.target.value })}
+                  className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-black bg-gray-50 focus:bg-white transition"
+                  placeholder="/shop or https://..."
                 />
               </div>
 
@@ -522,18 +520,18 @@ export default function AdminBannersPage() {
                   <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                     Placement
                   </label>
-                  <select 
+                  <select
                     value={
-                      formData.position === 100 ? 'side_top' : 
-                      formData.position === 200 ? 'side_bottom' : 'main_slider'
-                    } 
+                      formData.position === 100 ? 'side_top' :
+                        formData.position === 200 ? 'side_bottom' : 'main_slider'
+                    }
                     onChange={e => {
                       let newPos = formData.position;
                       if (e.target.value === 'side_top') newPos = 100;
                       else if (e.target.value === 'side_bottom') newPos = 200;
                       else if (newPos >= 100) newPos = 0;
-                      setFormData({...formData, position: newPos});
-                    }} 
+                      setFormData({ ...formData, position: newPos });
+                    }}
                     className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 focus:bg-white focus:outline-none focus:border-black font-medium"
                   >
                     <option value="main_slider">Main Slider</option>
@@ -546,9 +544,9 @@ export default function AdminBannersPage() {
                   <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                     Status
                   </label>
-                  <select 
-                    value={formData.status} 
-                    onChange={e => setFormData({...formData, status: e.target.value})} 
+                  <select
+                    value={formData.status}
+                    onChange={e => setFormData({ ...formData, status: e.target.value })}
                     className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm bg-gray-50 focus:bg-white focus:outline-none focus:border-black font-medium"
                   >
                     <option value="active">Active</option>
@@ -561,13 +559,13 @@ export default function AdminBannersPage() {
                     <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
                       Slider Order (0, 1, 2...)
                     </label>
-                    <input 
-                      type="number" 
-                      min="0" 
+                    <input
+                      type="number"
+                      min="0"
                       max="99"
-                      value={formData.position} 
-                      onChange={e => setFormData({...formData, position: parseInt(e.target.value) || 0})} 
-                      className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-black bg-gray-50 focus:bg-white transition" 
+                      value={formData.position}
+                      onChange={e => setFormData({ ...formData, position: parseInt(e.target.value) || 0 })}
+                      className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-medium focus:outline-none focus:border-black bg-gray-50 focus:bg-white transition"
                     />
                   </div>
                 )}
@@ -575,16 +573,16 @@ export default function AdminBannersPage() {
 
               {/* Form Buttons */}
               <div className="flex justify-end gap-2.5 pt-4 border-t border-gray-100">
-                <button 
-                  type="button" 
-                  onClick={() => setShowModal(false)} 
+                <button
+                  type="button"
+                  onClick={() => setShowModal(false)}
                   disabled={saving}
                   className="px-4 py-2.5 text-xs font-bold text-gray-600 hover:bg-gray-100 rounded-xl transition"
                 >
                   Cancel
                 </button>
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
                   disabled={saving || !formData.image}
                   className="px-6 py-2.5 text-xs font-bold uppercase tracking-wider bg-black hover:bg-neutral-800 active:scale-95 text-white rounded-lg transition shadow-sm flex items-center gap-2 disabled:opacity-50"
                 >
@@ -617,15 +615,15 @@ export default function AdminBannersPage() {
               </p>
             </div>
             <div className="flex items-center justify-center gap-2.5 pt-2">
-              <button 
-                type="button" 
+              <button
+                type="button"
                 onClick={() => setDeleteModal({ show: false, banner: null })}
                 className="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 transition"
               >
                 Cancel
               </button>
-              <button 
-                type="button" 
+              <button
+                type="button"
                 onClick={handleDeleteConfirm}
                 className="flex-1 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold shadow-md shadow-rose-500/20 transition"
               >

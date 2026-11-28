@@ -1,19 +1,19 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { 
-  Activity, 
-  Search, 
-  ShieldAlert, 
-  ShieldCheck, 
-  RefreshCw, 
-  Filter, 
-  Clock, 
-  User, 
-  Layers, 
-  ShoppingCart, 
-  Database, 
-  Settings, 
+import {
+  Activity,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+  RefreshCw,
+  Filter,
+  Clock,
+  User,
+  Layers,
+  ShoppingCart,
+  Database,
+  Settings,
   KeyRound,
   CheckCircle2,
   Eye,
@@ -65,7 +65,7 @@ export default function ActivityLogsPage() {
     const q = searchTerm.toLowerCase();
     const cleanDesc = sanitizeText(log.description).toLowerCase();
     return (
-      log.action?.toLowerCase().includes(q) || 
+      log.action?.toLowerCase().includes(q) ||
       cleanDesc.includes(q) ||
       log.actor?.toLowerCase().includes(q) ||
       log.ip_address?.toLowerCase().includes(q)
@@ -183,11 +183,10 @@ export default function ActivityLogsPage() {
             <button
               key={cat.id}
               onClick={() => setSelectedCategory(cat.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
-                selectedCategory === cat.id
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${selectedCategory === cat.id
                   ? 'bg-black text-white'
                   : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 hover:text-black'
-              }`}
+                }`}
             >
               {cat.label}
             </button>

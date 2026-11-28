@@ -1,19 +1,19 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { 
-  Package, 
-  Search, 
-  Loader2, 
-  Eye, 
-  Truck, 
-  CheckCircle2, 
-  Clock, 
-  XCircle, 
-  X, 
-  Save, 
-  RefreshCw, 
-  Printer, 
+import {
+  Package,
+  Search,
+  Loader2,
+  Eye,
+  Truck,
+  CheckCircle2,
+  Clock,
+  XCircle,
+  X,
+  Save,
+  RefreshCw,
+  Printer,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -183,7 +183,7 @@ export default function OrdersPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, ...updateForm })
       });
-      
+
       if (res.ok) {
         // Update local list
         setOrders(orders.map(o => (o.id === id || o._id === id) ? { ...o, ...updateForm } : o));
@@ -193,7 +193,7 @@ export default function OrdersPage() {
         try {
           const err = await res.json();
           alert(err.error || 'Failed to update order');
-        } catch(e) {
+        } catch (e) {
           alert(`Error: ${res.status} ${res.statusText}`);
         }
       }
@@ -212,7 +212,7 @@ export default function OrdersPage() {
     }
 
     if (!confirm(`Are you sure you want to mark this order as ${newStatus}?`)) return;
-    
+
     setProcessingId(orderId);
     try {
       const res = await fetch(`/api/admin/orders`, {
@@ -220,7 +220,7 @@ export default function OrdersPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: orderId, status: newStatus })
       });
-      
+
       if (res.ok) {
         setOrders(orders.map(o => (o.id === orderId || o._id === orderId) ? { ...o, status: newStatus, order_status: newStatus } : o));
       } else {
@@ -243,7 +243,7 @@ export default function OrdersPage() {
     // Search by order number, customer name, phone, or TrxID
     const term = searchTerm.toLowerCase().trim();
     const matchesSearch = !term ||
-      order.order_number?.toLowerCase().includes(term) || 
+      order.order_number?.toLowerCase().includes(term) ||
       order.billing_name?.toLowerCase().includes(term) ||
       order.billing_phone?.includes(term) ||
       order.shipping_address?.fullName?.toLowerCase().includes(term) ||
@@ -309,12 +309,12 @@ export default function OrdersPage() {
   };
 
   const getStatusBadge = (status) => {
-    switch(status?.toLowerCase()) {
-      case 'pending': return <span className="px-2.5 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs font-medium flex items-center gap-1"><Clock className="w-3 h-3"/> Pending</span>;
-      case 'processing': return <span className="px-2.5 py-1 bg-neutral-100 text-black rounded-full text-xs font-medium flex items-center gap-1"><RefreshCw className="w-3 h-3 animate-spin"/> Processing</span>;
-      case 'shipped': return <span className="px-2.5 py-1 bg-neutral-900 text-white rounded-full text-xs font-medium flex items-center gap-1"><Truck className="w-3 h-3"/> Shipped</span>;
-      case 'delivered': return <span className="px-2.5 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium flex items-center gap-1"><CheckCircle2 className="w-3 h-3"/> Delivered</span>;
-      case 'cancelled': return <span className="px-2.5 py-1 bg-red-100 text-red-800 rounded-full text-xs font-medium flex items-center gap-1"><XCircle className="w-3 h-3"/> Cancelled</span>;
+    switch (status?.toLowerCase()) {
+      case 'pending': return <span className="px-2.5 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs font-medium flex items-center gap-1"><Clock className="w-3 h-3" /> Pending</span>;
+      case 'processing': return <span className="px-2.5 py-1 bg-neutral-100 text-black rounded-full text-xs font-medium flex items-center gap-1"><RefreshCw className="w-3 h-3 animate-spin" /> Processing</span>;
+      case 'shipped': return <span className="px-2.5 py-1 bg-neutral-900 text-white rounded-full text-xs font-medium flex items-center gap-1"><Truck className="w-3 h-3" /> Shipped</span>;
+      case 'delivered': return <span className="px-2.5 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Delivered</span>;
+      case 'cancelled': return <span className="px-2.5 py-1 bg-red-100 text-red-800 rounded-full text-xs font-medium flex items-center gap-1"><XCircle className="w-3 h-3" /> Cancelled</span>;
       default: return <span className="px-2.5 py-1 bg-gray-100 text-gray-800 rounded-full text-xs font-medium capitalize">{status}</span>;
     }
   };
@@ -324,16 +324,16 @@ export default function OrdersPage() {
 
     const items = orderDetails.items || [];
     const shipping = orderDetails.shipping_address || {};
-    const customerName = typeof shipping === 'object' 
+    const customerName = typeof shipping === 'object'
       ? (shipping.fullName || orderDetails.billing_name || 'Valued Customer')
       : (orderDetails.billing_name || 'Valued Customer');
-    const customerPhone = typeof shipping === 'object' 
+    const customerPhone = typeof shipping === 'object'
       ? (shipping.phone || orderDetails.billing_phone || 'N/A')
       : (orderDetails.billing_phone || 'N/A');
-    const customerEmail = typeof shipping === 'object' 
+    const customerEmail = typeof shipping === 'object'
       ? (shipping.email || orderDetails.billing_email || '')
       : (orderDetails.billing_email || '');
-    
+
     let addressText = '';
     if (typeof shipping === 'object' && shipping.address) {
       addressText = shipping.address;
@@ -346,7 +346,7 @@ export default function OrdersPage() {
       }
     }
 
-    const orderDate = orderDetails.created_at 
+    const orderDate = orderDetails.created_at
       ? new Date(orderDetails.created_at).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
       : new Date().toLocaleDateString();
 
@@ -729,20 +729,20 @@ export default function OrdersPage() {
       </thead>
       <tbody>
         ${items.length > 0 ? items.map((item, idx) => {
-          const name = item.name || item.product_name || 'Product';
-          const qty = item.quantity || 1;
-          const price = Number(item.price || item.unit_price || 0);
-          const lineTotal = price * qty;
-          const rawAttrs = item.selectedAttributes || item.attributes || item.variantData?.selectedAttributes;
-          let attrText = '';
-          if (rawAttrs && typeof rawAttrs === 'object') {
-            attrText = Object.entries(rawAttrs).map(([k, v]) => `${k}: ${v}`).join(' • ');
-          } else if (item.variant_name || item.variant || item.selectedVariant || item.variantTitle) {
-            attrText = item.variantTitle || item.variant_name || item.variant || item.selectedVariant;
-          }
-          const sku = item.variantSku || item.sku || '';
+      const name = item.name || item.product_name || 'Product';
+      const qty = item.quantity || 1;
+      const price = Number(item.price || item.unit_price || 0);
+      const lineTotal = price * qty;
+      const rawAttrs = item.selectedAttributes || item.attributes || item.variantData?.selectedAttributes;
+      let attrText = '';
+      if (rawAttrs && typeof rawAttrs === 'object') {
+        attrText = Object.entries(rawAttrs).map(([k, v]) => `${k}: ${v}`).join(' • ');
+      } else if (item.variant_name || item.variant || item.selectedVariant || item.variantTitle) {
+        attrText = item.variantTitle || item.variant_name || item.variant || item.selectedVariant;
+      }
+      const sku = item.variantSku || item.sku || '';
 
-          return `
+      return `
             <tr>
               <td style="color: #94a3b8; font-weight: 600;">${idx + 1}</td>
               <td>
@@ -754,7 +754,7 @@ export default function OrdersPage() {
               <td class="right" style="font-weight: 700; color: #0f172a;">৳${lineTotal.toLocaleString()}</td>
             </tr>
           `;
-        }).join('') : `
+    }).join('') : `
           <tr>
             <td colspan="5" style="text-align:center; padding: 20px; color: #94a3b8;">No items found</td>
           </tr>
@@ -860,11 +860,10 @@ export default function OrdersPage() {
                 <button
                   key={tab.id}
                   onClick={() => setStatusFilter(tab.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-all ${
-                    statusFilter === tab.id
-                      ? 'bg-black text-white shadow-sm'
-                      : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
-                  }`}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-all ${statusFilter === tab.id
+                    ? 'bg-black text-white shadow-sm'
+                    : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
+                    }`}
                 >
                   {tab.label}
                 </button>
@@ -956,7 +955,7 @@ export default function OrdersPage() {
                           {order.items.map((it) => {
                             const attrs = it.selectedAttributes || it.attributes || it.variantData?.selectedAttributes;
                             const attrStr = attrs && typeof attrs === 'object' && Object.keys(attrs).length > 0
-                              ? Object.values(attrs).join('/') 
+                              ? Object.values(attrs).join('/')
                               : (it.variantTitle || '');
                             return `${it.name || 'Item'}${attrStr ? ` (${attrStr})` : ''}`;
                           }).join(', ')}
@@ -1001,7 +1000,7 @@ export default function OrdersPage() {
                             <X className="w-4 h-4" />
                           </button>
                         )}
-                        <button 
+                        <button
                           onClick={() => handleViewOrder(order.id || order._id)}
                           className="p-1.5 text-black bg-neutral-100 hover:bg-neutral-100 rounded-lg transition-colors"
                           title="View Details"
@@ -1044,11 +1043,10 @@ export default function OrdersPage() {
                     <button
                       key={idx}
                       onClick={() => setCurrentPage(page)}
-                      className={`min-w-[32px] h-8 px-2 rounded-lg text-xs font-bold transition-all ${
-                        currentPage === page
-                          ? 'bg-black text-white shadow-sm ring-2 ring-black/20'
-                          : 'text-gray-700 hover:bg-white bg-transparent border border-transparent hover:border-gray-200'
-                      }`}
+                      className={`min-w-[32px] h-8 px-2 rounded-lg text-xs font-bold transition-all ${currentPage === page
+                        ? 'bg-black text-white shadow-sm ring-2 ring-black/20'
+                        : 'text-gray-700 hover:bg-white bg-transparent border border-transparent hover:border-gray-200'
+                        }`}
                     >
                       {page}
                     </button>
@@ -1091,10 +1089,10 @@ export default function OrdersPage() {
                 <div className="flex items-center justify-center py-20 text-black"><Loader2 className="w-8 h-8 animate-spin" /></div>
               ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                  
+
                   {/* Order Items & Info */}
                   <div className="lg:col-span-2 space-y-6" id="printable-invoice">
-                    
+
                     {/* Invoice Header */}
                     <div className="flex justify-between items-start mb-6 border-b border-gray-100 pb-6">
                       <div>
@@ -1126,7 +1124,7 @@ export default function OrdersPage() {
                       <div>
                         <h4 className="font-bold text-gray-700 mb-2 text-xs uppercase tracking-wider text-gray-500 border-b pb-2">Ship To</h4>
                         <p className="text-sm text-gray-800 mt-1 leading-relaxed">
-                          {typeof orderDetails.shipping_address === 'object' ? orderDetails.shipping_address?.address : (orderDetails.shipping_address || orderDetails.billing_address)}<br/>
+                          {typeof orderDetails.shipping_address === 'object' ? orderDetails.shipping_address?.address : (orderDetails.shipping_address || orderDetails.billing_address)}<br />
                           {typeof orderDetails.shipping_address === 'object' ? `${orderDetails.shipping_address?.district || ''}, ${orderDetails.shipping_address?.division || ''}` : (orderDetails.shipping_city || orderDetails.billing_city)}
                         </p>
                       </div>
@@ -1158,7 +1156,7 @@ export default function OrdersPage() {
                                     )}
                                     <div className="flex-1 min-w-0">
                                       <span className="font-semibold text-gray-800 block">{item.name || item.product_name}</span>
-                                      
+
                                       {/* Variant Attributes Badges */}
                                       {hasAttrs ? (
                                         <div className="flex flex-wrap gap-1 mt-1">
@@ -1297,12 +1295,12 @@ export default function OrdersPage() {
                   {/* Action/Status Panel */}
                   <div className="bg-neutral-100 p-6 rounded-xl border border-neutral-200 h-fit">
                     <h3 className="font-bold text-gray-800 mb-4 border-b border-neutral-300 pb-2">Update Status</h3>
-                    
+
                     <div className="mb-4">
                       <label className="block text-sm font-medium text-gray-700 mb-1">Order Status</label>
-                      <select 
-                        value={updateForm.status} 
-                        onChange={(e) => setUpdateForm({...updateForm, status: e.target.value})}
+                      <select
+                        value={updateForm.status}
+                        onChange={(e) => setUpdateForm({ ...updateForm, status: e.target.value })}
                         className="w-full p-2.5 bg-white border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-black/10 focus:border-black"
                       >
                         <option value="pending">Pending</option>
@@ -1316,9 +1314,9 @@ export default function OrdersPage() {
 
                     <div className="mb-6">
                       <label className="block text-sm font-medium text-gray-700 mb-1">Payment Status</label>
-                      <select 
-                        value={updateForm.payment_status} 
-                        onChange={(e) => setUpdateForm({...updateForm, payment_status: e.target.value})}
+                      <select
+                        value={updateForm.payment_status}
+                        onChange={(e) => setUpdateForm({ ...updateForm, payment_status: e.target.value })}
                         className="w-full p-2.5 bg-white border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-black/10 focus:border-black"
                       >
                         <option value="pending">Pending</option>
@@ -1329,7 +1327,7 @@ export default function OrdersPage() {
                       </select>
                     </div>
 
-                    <button 
+                    <button
                       onClick={handleUpdateStatus}
                       disabled={isUpdating}
                       className="w-full py-2.5 bg-black hover:bg-neutral-800 text-white font-medium rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-70"
