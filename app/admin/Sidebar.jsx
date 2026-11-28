@@ -11,7 +11,7 @@ import {
   Users, Star, Mail, FileText, Bell,
   BarChart3, ClipboardList, Brain, TrendingUp,
   HeartPulse, Database, HardDrive, ArchiveRestore,
-  Terminal, FileWarning, ScrollText, Settings, Search, Tag, X
+  Terminal, FileWarning, ScrollText, Settings, Search, Tag, Award, Boxes, UserCheck, RotateCcw, Megaphone, X
 } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
 
@@ -32,6 +32,8 @@ export const menuSections = [
     items: [
       { name: 'Products', href: '/admin/products', Icon: ShoppingBag },
       { name: 'Categories', href: '/admin/categories', Icon: FolderTree },
+      { name: 'Brands', href: '/admin/brands', Icon: Award },
+      { name: 'Inventory', href: '/admin/inventory', Icon: Boxes },
       { name: 'SKU Master', href: '/admin/sku-management', Icon: Tag },
       { name: 'Banners', href: '/admin/banners', Icon: ImageIcon },
       { name: 'Flash Sale', href: '/admin/flash-sale', Icon: Zap },
@@ -44,12 +46,14 @@ export const menuSections = [
       { name: 'Coupons', href: '/admin/coupons', Icon: Ticket },
       { name: 'Shipping', href: '/admin/shipping', Icon: Truck },
       { name: 'Revenue', href: '/admin/revenue', Icon: DollarSign },
+      { name: 'Returns', href: '/admin/returns', Icon: RotateCcw },
     ],
   },
   {
     title: 'CUSTOMERS',
     items: [
       { name: 'Users', href: '/admin/users', Icon: Users },
+      { name: 'Subscribers', href: '/admin/subscribers', Icon: UserCheck },
       { name: 'Live Support', href: '/admin/support', Icon: MessageSquare },
       { name: 'Chats', href: '/admin/chat', Icon: MessageCircle },
       { name: 'Reviews & Q&A', href: '/admin/reviews', Icon: Star },
@@ -62,6 +66,12 @@ export const menuSections = [
     items: [
       { name: 'Activity Logs', href: '/admin/activity-logs', Icon: ScrollText },
       { name: 'Page Logs', href: '/admin/page-logs', Icon: FileWarning },
+    ],
+  },
+  {
+    title: 'MARKETING',
+    items: [
+      { name: 'Campaigns', href: '/admin/campaigns', Icon: Megaphone },
     ],
   },
   {
