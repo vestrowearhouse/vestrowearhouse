@@ -10,6 +10,12 @@ export default function AdminLayout({ children }) {
   const router = useRouter();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
+  const [adminRole, setAdminRole] = useState(null);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  const handleCloseSidebar = useCallback(() => {
+    setMobileSidebarOpen(false);
+  }, []);
 
   // Check authentication on mount
   useEffect(() => {
@@ -20,6 +26,10 @@ export default function AdminLayout({ children }) {
         });
         
         if (res.ok) {
+          const data = await res.json().catch(() => null);
+          if (data?.user?.role) {
+            setAdminRole(data.user.role);
+          }
           // Initialize session start time for the hard timeout
           if (!sessionStorage.getItem('sessionStart')) {
             sessionStorage.setItem('sessionStart', Date.now());
@@ -78,10 +88,14 @@ export default function AdminLayout({ children }) {
   return (
     <div className="min-h-screen bg-neutral-50 flex">
       <SessionExpiredModal />
-      <Sidebar />
-      <div className="flex-1 ml-[280px]">
-        <AdminNavbar />
-        <main className="p-6 sm:p-8">
+      <Sidebar
+        isOpen={mobileSidebarOpen}
+        onClose={handleCloseSidebar}
+        adminRole={adminRole}
+      />
+      <div className="flex-1 min-w-0 lg:ml-[280px]">
+        <AdminNavbar onMenuClick={() => setMobileSidebarOpen(true)} />
+        <main className="p-4 sm:p-6 lg:p-8">
           {children}
         </main>
       </div>

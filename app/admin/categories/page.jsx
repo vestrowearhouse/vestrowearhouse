@@ -953,8 +953,8 @@ export default function CategoriesPage() {
             href="/admin/categories/bulk"
             className="bg-neutral-100 hover:bg-neutral-200 text-black border border-neutral-200 font-medium py-2.5 px-4 rounded-lg shadow-sm transition-colors flex items-center gap-2 text-sm"
           >
-            <span>📑</span>
-            Bulk Add Categories
+            <Folder className="w-4 h-4" />
+            Bulk Import
           </Link>
           <button
             onClick={() => handleOpenModal()}

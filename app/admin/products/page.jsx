@@ -740,8 +740,8 @@ export default function ProductsPage() {
               href="/admin/products/bulk"
               className="px-4 py-2 bg-neutral-100 hover:bg-neutral-200 text-black border border-neutral-200 rounded-lg flex items-center gap-2 text-sm font-medium shadow-sm transition-colors whitespace-nowrap"
             >
-              <span>📥</span>
-              Bulk Add Products
+              <Upload className="w-4 h-4" />
+              Bulk Import
             </Link>
             <button 
               onClick={() => { resetForm(); setShowModal(true); }}
