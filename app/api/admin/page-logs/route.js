@@ -2,39 +2,10 @@ import { NextResponse } from 'next/server';
 import { verifyAdminToken } from '@/lib/secureJwt';
 import connectMongo from '@/lib/mongodb';
 import { RouteErrorLog } from '@/lib/models';
+import { queryPageLogsAndSummary } from '@/lib/pageQuery';
+import { logActivity } from '@/lib/logger';
 
 export const dynamic = 'force-dynamic';
-
-function serializeAdminLog(doc) {
-  const id = String(doc._id);
-  const createdAt = doc.createdAt ? new Date(doc.createdAt).toISOString() : null;
-  return {
-    id,
-    timestamp: createdAt,
-    created_at: createdAt,
-    source: doc.source || 'page',
-    status_code: doc.status_code,
-    error_code: doc.status_code,
-    method: doc.method || 'GET',
-    path: doc.path,
-    route_path: doc.path,
-    normalized_path: doc.normalized_path || doc.path,
-    error_type: doc.error_type || 'UnknownError',
-    error_message: doc.error_message || '',
-    details: doc.error_message || '',
-    stack_trace: doc.stack_trace || null,
-    referrer: doc.referrer || null,
-    user_agent: doc.user_agent || '',
-    device_type: doc.device_type || 'unknown',
-    is_bot_estimated: Boolean(doc.is_bot_estimated),
-    masked_ip: doc.masked_ip || 'unknown',
-    user_ip: doc.masked_ip || 'unknown',
-    request_id: doc.request_id || null,
-    deployment_version: doc.deployment_version || 'local',
-    group_key: doc.group_key,
-    resolution_status: doc.resolution_status || 'open',
-  };
-}
 
 export async function GET(request) {
   try {
@@ -43,48 +14,46 @@ export async function GET(request) {
       return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
     }
 
-    await connectMongo();
-
     const { searchParams } = new URL(request.url);
-    const filterCode = searchParams.get('code') || 'all';
-    const filterSource = searchParams.get('source') || 'all';
-    const rawLimit = parseInt(searchParams.get('limit') || '100', 10);
-    const limit = Math.min(Math.max(Number.isFinite(rawLimit) ? rawLimit : 100, 1), 200);
+    const params = {
+      view: searchParams.get('view') || 'grouped',
+      range: searchParams.get('range') || '7d',
+      from: searchParams.get('from') || '',
+      to: searchParams.get('to') || '',
+      code: searchParams.get('code') || 'all',
+      source: searchParams.get('source') || 'all',
+      device: searchParams.get('device') || 'all',
+      resolution: searchParams.get('resolution') || 'all',
+      botType: searchParams.get('botType') || 'all',
+      q: searchParams.get('q') || '',
+      sortBy: searchParams.get('sortBy') || '',
+      sortOrder: searchParams.get('sortOrder') || 'desc',
+      page: searchParams.get('page') || '1',
+      limit: searchParams.get('limit') || '25',
+    };
 
-    const baseQuery = { archived: { $ne: true } };
-    const query = { ...baseQuery };
-
-    if (filterCode === '404') {
-      query.status_code = 404;
-    } else if (filterCode === '500') {
-      query.status_code = { $gte: 500 };
-    } else if (filterCode !== 'all' && /^\d{3}$/.test(filterCode)) {
-      query.status_code = parseInt(filterCode, 10);
+    let result;
+    try {
+      result = await queryPageLogsAndSummary(params);
+    } catch (firstErr) {
+      if (/ECONNRESET|MongoNetworkError|ServerSelection/i.test(`${firstErr?.name || ''} ${firstErr?.message || ''}`)) {
+        await new Promise((r) => setTimeout(r, 400));
+        result = await queryPageLogsAndSummary(params);
+      } else {
+        throw firstErr;
+      }
     }
-
-    if (['page', 'api', 'client'].includes(filterSource)) {
-      query.source = filterSource;
-    }
-
-    const [docs, count404, count500] = await Promise.all([
-      RouteErrorLog.find(query).sort({ createdAt: -1 }).limit(limit).lean(),
-      RouteErrorLog.countDocuments({ ...baseQuery, status_code: 404 }),
-      RouteErrorLog.countDocuments({ ...baseQuery, status_code: { $gte: 500 } }),
-    ]);
-
-    const logs = (docs || []).map(serializeAdminLog);
 
     return NextResponse.json({
       success: true,
       schemaMode: 'mongodb',
-      logs,
-      stats: {
-        totalErrors: count404 + count500,
-        count404,
-        count500,
-        scannedRoutes: 'N/A',
-        systemStatus: count500 === 0 && count404 === 0 ? 'Unknown' : count500 > 0 ? 'Investigate' : 'Normal',
-      },
+      view: result.view,
+      range: result.resolvedRange,
+      total: result.total,
+      pagination: result.pagination,
+      logs: result.logs,
+      stats: result.stats,
+      charts: result.charts,
     });
   } catch (error) {
     console.error('Page logs API error:', error);
@@ -95,31 +64,72 @@ export async function GET(request) {
   }
 }
 
-export async function DELETE(request) {
+export async function PATCH(request) {
   try {
     const admin = await verifyAdminToken(request);
     if (!admin) {
       return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
     }
 
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ success: false, error: 'Invalid JSON payload' }, { status: 400 });
+    }
+
+    const nextStatus = body.status;
+    if (!['open', 'resolved', 'ignored'].includes(nextStatus)) {
+      return NextResponse.json({ success: false, error: 'Status must be open, resolved, or ignored' }, { status: 400 });
+    }
+
+    const groupKey = typeof body.groupKey === 'string' && body.groupKey.trim() ? body.groupKey.trim() : null;
+    const ids = Array.isArray(body.ids) ? body.ids.filter((id) => typeof id === 'string' && /^[0-9a-f]{24}$/i.test(id)) : [];
+
+    if (!groupKey && ids.length === 0) {
+      return NextResponse.json({ success: false, error: 'Provide groupKey or valid event ids' }, { status: 400 });
+    }
+
     await connectMongo();
-    const res = await RouteErrorLog.updateMany(
-      { archived: { $ne: true } },
-      {
-        $set: {
-          archived: true,
-          archived_at: new Date(),
-          archived_by: admin.email || admin.name || String(admin.id || 'admin'),
-        },
-      }
-    );
+
+    const filter = { archived: { $ne: true } };
+    if (groupKey) filter.group_key = groupKey;
+    else filter._id = { $in: ids };
+
+    const adminActor = admin.email || admin.name || String(admin.id || 'admin');
+    const updatePayload =
+      nextStatus === 'open'
+        ? { resolution_status: 'open', resolved_at: null, resolved_by: null }
+        : { resolution_status: nextStatus, resolved_at: new Date(), resolved_by: adminActor };
+
+    const updateRes = await RouteErrorLog.updateMany(filter, { $set: updatePayload });
+
+    await logActivity({
+      action: 'PAGE_LOG_STATUS_UPDATE',
+      category: 'system',
+      severity: 'info',
+      targetType: 'route_error_logs',
+      targetId: groupKey || ids.join(',').slice(0, 120),
+      description: `Admin marked ${updateRes.modifiedCount || 0} route error event(s) as "${nextStatus}"`,
+      afterData: { status: nextStatus, groupKey, modifiedCount: updateRes.modifiedCount || 0 },
+      req: request,
+    }).catch(() => {});
 
     return NextResponse.json({
       success: true,
-      message: `${res.modifiedCount || 0} log entries archived.`,
-      archivedCount: res.modifiedCount || 0,
+      status: nextStatus,
+      modifiedCount: updateRes.modifiedCount || 0,
     });
   } catch (error) {
-    return NextResponse.json({ success: false, error: 'Failed to clear logs' }, { status: 500 });
+    console.error('Page logs status update error:', error);
+    return NextResponse.json({ success: false, error: 'Failed to update status' }, { status: 500 });
   }
+}
+
+export async function DELETE() {
+  return NextResponse.json(
+    {
+      success: false,
+      error: 'Unscoped DELETE is disabled. Use POST /api/admin/page-logs/archive with explicit filter/selection scope.',
+    },
+    { status: 405 }
+  );
 }

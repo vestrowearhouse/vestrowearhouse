@@ -13,6 +13,61 @@
 import { NextResponse } from 'next/server';
 import { jwtVerify } from 'jose';
 
+const REDIRECT_EDGE_CACHE = { map: new Map(), expiresAt: 0 };
+
+async function matchManagedRedirect(request, reqPath) {
+  try {
+    const normalized = reqPath.length > 1 && reqPath.endsWith('/') ? reqPath.slice(0, -1) : reqPath;
+    if (
+      normalized === '/' ||
+      normalized.startsWith('/api') ||
+      normalized.startsWith('/admin') ||
+      normalized.startsWith('/admin-login') ||
+      normalized.startsWith('/_next')
+    ) {
+      return null;
+    }
+
+    const now = Date.now();
+    if (now > REDIRECT_EDGE_CACHE.expiresAt) {
+      const res = await fetch(new URL('/api/telemetry/redirects', request.url), {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(800),
+      });
+      if (res.ok) {
+        const data = await res.json().catch(() => null);
+        const nextMap = new Map();
+        for (const r of data?.redirects || []) {
+          if (r?.source_path && r?.destination_path && [301, 302].includes(r.status_code)) {
+            nextMap.set(r.source_path, r);
+          }
+        }
+        REDIRECT_EDGE_CACHE.map = nextMap;
+        REDIRECT_EDGE_CACHE.expiresAt = now + 2000;
+      }
+    }
+
+    const rule = REDIRECT_EDGE_CACHE.map.get(normalized);
+    if (!rule) return null;
+
+    const dest = String(rule.destination_path || '');
+    const destBase = dest.split('?')[0];
+    if (
+      !dest.startsWith('/') ||
+      dest.startsWith('//') ||
+      destBase === normalized ||
+      destBase.startsWith('/admin') ||
+      destBase.startsWith('/api')
+    ) {
+      return null;
+    }
+
+    return NextResponse.redirect(new URL(dest, request.url), { status: rule.status_code });
+  } catch {
+    return null;
+  }
+}
+
 // ═══════════════════════════════════════════════════════════════
 // WAF — Web Application Firewall
 // ═══════════════════════════════════════════════════════════════
@@ -454,11 +509,17 @@ export async function middleware(request, event) {
     '/api/home',
     '/api/seo',
     '/api/telemetry/page-error',
+    '/api/telemetry/redirects',
     '/login',
     '/register',
     '/admin-login',
     '/forgot-password',
   ];
+
+  if (method === 'GET' || method === 'HEAD') {
+    const redirectResp = await matchManagedRedirect(request, path);
+    if (redirectResp) return redirectResp;
+  }
 
   const nextResponse = () => {
     const requestHeaders = new Headers(request.headers);

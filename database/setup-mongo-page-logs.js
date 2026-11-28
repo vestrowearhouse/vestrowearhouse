@@ -1,12 +1,5 @@
 /**
- * Non-destructive MongoDB setup & index script for Route & Page Logs (Phase 1 & 3)
- *
- * Usage:
- *   node database/setup-mongo-page-logs.js
- *
- * Review:
- *   - Creates indexes on `route_error_logs` only (zero drops, zero deletes, zero schema rewrites).
- *   - Safe and idempotent to re-run multiple times.
+ * Non-destructive MongoDB setup & index script for Route & Page Logs + Redirects
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,22 +26,34 @@ async function main() {
   loadEnvFile(path.join(cwd, '.env.local'));
 
   const { default: connectMongo } = await import(pathToFileURL(path.join(cwd, 'lib/mongodb.js')).href);
-  const { RouteErrorLog } = await import(pathToFileURL(path.join(cwd, 'lib/models.js')).href);
+  const { RouteErrorLog, RouteRedirect } = await import(pathToFileURL(path.join(cwd, 'lib/models.js')).href);
 
   await connectMongo();
-  await RouteErrorLog.createIndexes();
+  await Promise.all([RouteErrorLog.createIndexes(), RouteRedirect.createIndexes()]);
 
-  const indexes = await RouteErrorLog.collection.indexes();
-  const totalLogs = await RouteErrorLog.countDocuments({});
+  const [errIndexes, redirIndexes, totalLogs, totalRedirects] = await Promise.all([
+    RouteErrorLog.collection.indexes(),
+    RouteRedirect.collection.indexes(),
+    RouteErrorLog.countDocuments({}),
+    RouteRedirect.countDocuments({}),
+  ]);
 
   console.log(
     JSON.stringify(
       {
         success: true,
-        collection: 'route_error_logs',
-        indexesCount: indexes.length,
-        indexNames: indexes.map((i) => i.name),
-        totalLogs,
+        routeErrorLogs: {
+          collection: 'route_error_logs',
+          indexesCount: errIndexes.length,
+          indexNames: errIndexes.map((i) => i.name),
+          totalLogs,
+        },
+        routeRedirects: {
+          collection: 'route_redirects',
+          indexesCount: redirIndexes.length,
+          indexNames: redirIndexes.map((i) => i.name),
+          totalRedirects,
+        },
       },
       null,
       2
