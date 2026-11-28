@@ -725,10 +725,10 @@ export default function ProductsPage() {
             <button
               type="button"
               onClick={() => setShowSkuLookup(!showSkuLookup)}
-              className={`px-3.5 py-2 border rounded-lg flex items-center gap-2 text-sm font-semibold transition-all whitespace-nowrap shadow-xs ${
+              className={`px-3.5 py-2 border rounded-lg flex items-center gap-2 text-sm font-semibold transition-all whitespace-nowrap shadow-sm ${
                 showSkuLookup
-                  ? 'bg-purple-600 text-white border-purple-600'
-                  : 'bg-purple-50 hover:bg-purple-100 text-purple-700 border-purple-200'
+                  ? 'bg-black text-white border-black'
+                  : 'bg-neutral-100 hover:bg-neutral-200 text-black border-neutral-200'
               }`}
             >
               <span>🔎</span>
@@ -736,7 +736,7 @@ export default function ProductsPage() {
             </button>
             <Link
               href="/admin/products/bulk"
-              className="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg flex items-center gap-2 text-sm font-medium shadow-sm transition-colors whitespace-nowrap"
+              className="px-4 py-2 bg-neutral-100 hover:bg-neutral-200 text-black border border-neutral-200 rounded-lg flex items-center gap-2 text-sm font-medium shadow-sm transition-colors whitespace-nowrap"
             >
               <span>📥</span>
               Bulk Add Products
@@ -753,20 +753,20 @@ export default function ProductsPage() {
 
         {/* Dedicated SKU Lookup Box */}
         {showSkuLookup && (
-          <div className="p-4 bg-gradient-to-r from-purple-50 via-slate-50 to-blue-50 border border-purple-200 rounded-xl">
+          <div className="p-4 bg-neutral-50 border border-neutral-200 rounded-xl">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-3">
               <div>
-                <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <h4 className="text-sm font-bold text-black flex items-center gap-2">
                   <span>🔎</span> SKU Real-Time Registry Lookup
                 </h4>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-neutral-500">
                   Instant lookup: Enter SKU to inspect its category, size, color, vendor, and live stock.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => { setShowSkuLookup(false); setSkuLookupResult(null); setSkuLookupError(null); }}
-                className="text-xs text-slate-400 hover:text-slate-600 self-end sm:self-auto"
+                className="text-xs text-neutral-400 hover:text-black self-end sm:self-auto"
               >
                 ✕ Close
               </button>
@@ -778,12 +778,12 @@ export default function ProductsPage() {
                 value={skuLookupInput}
                 onChange={(e) => setSkuLookupInput(e.target.value.toUpperCase())}
                 placeholder="Enter SKU (e.g. SMBD200001)..."
-                className="flex-1 px-4 py-2 bg-white border border-slate-300 rounded-lg text-sm font-mono uppercase focus:ring-2 focus:ring-purple-500 outline-none"
+                className="flex-1 px-4 py-2 bg-white border border-neutral-300 rounded-lg text-sm font-mono uppercase focus:border-black outline-none"
               />
               <button
                 type="submit"
                 disabled={skuLookupLoading || !skuLookupInput.trim()}
-                className="px-5 py-2 bg-purple-600 text-white rounded-lg text-sm font-semibold hover:bg-purple-700 transition disabled:opacity-50 flex items-center gap-2"
+                className="px-5 py-2 bg-black text-white rounded-lg text-sm font-semibold hover:bg-neutral-800 transition disabled:opacity-50 flex items-center gap-2"
               >
                 {skuLookupLoading && <Loader2 className="w-4 h-4 animate-spin" />}
                 Lookup SKU
@@ -797,7 +797,7 @@ export default function ProductsPage() {
             )}
 
             {skuLookupResult && skuLookupResult.found && (
-              <div className="mt-3 p-4 bg-white border border-purple-200 rounded-xl shadow-xs">
+              <div className="mt-3 p-4 bg-white border border-neutral-200 rounded-xl shadow-sm">
                 <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between border-b pb-3 mb-3">
                   <div className="flex items-center gap-3">
                     {skuLookupResult.product?.image ? (
@@ -809,7 +809,7 @@ export default function ProductsPage() {
                     )}
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-mono font-extrabold text-sm text-purple-700 bg-purple-100 px-2 py-0.5 rounded">
+                        <span className="font-mono font-extrabold text-sm text-white bg-black px-2 py-0.5 rounded">
                           {skuLookupResult.sku}
                         </span>
                         {skuLookupResult.isVariant && (
@@ -848,7 +848,7 @@ export default function ProductsPage() {
                   </div>
                   <div className="p-2 bg-slate-50 rounded-lg">
                     <span className="text-slate-400 block font-medium">Vendor</span>
-                    <span className="font-bold text-purple-700">
+                    <span className="font-bold text-black">
                       {skuLookupResult.vendor?.shop_name || 'StellarMart Official'}
                     </span>
                   </div>
@@ -1032,7 +1032,7 @@ export default function ProductsPage() {
                               .then(d => { setSkuLookupResult(d); setSkuLookupError(null); })
                               .catch(() => setSkuLookupError('Failed to lookup SKU'));
                           }}
-                          className="px-1.5 py-0.5 font-mono font-bold text-[11px] bg-slate-100 hover:bg-purple-100 text-slate-800 hover:text-purple-700 rounded border border-slate-200 transition"
+                          className="px-1.5 py-0.5 font-mono font-bold text-[11px] bg-neutral-100 hover:bg-black text-black hover:text-white rounded border border-neutral-200 transition"
                           title="Click to inspect SKU in Registry"
                         >
                           {product.sku}
@@ -1044,7 +1044,7 @@ export default function ProductsPage() {
                     </div>
                     <div className="mt-1 flex items-center gap-1.5">
                       {product.vendor_id ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-neutral-800 bg-neutral-100 px-2 py-0.5 rounded border border-neutral-200">
                           🏬 {product.store_name || vendors.find(v => v.id === product.vendor_id)?.shop_name || 'Vendor Store'}
                         </span>
                       ) : (
@@ -1187,7 +1187,7 @@ export default function ProductsPage() {
               <button
                 onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                 disabled={currentPage === 1}
-                className="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 transition-all bg-white shadow-xs"
+                className="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 transition-all bg-white shadow-sm"
               >
                 <ChevronLeft className="w-3.5 h-3.5" /> Prev
               </button>
@@ -1215,7 +1215,7 @@ export default function ProductsPage() {
               <button
                 onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                 disabled={currentPage === totalPages}
-                className="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 transition-all bg-white shadow-xs"
+                className="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 transition-all bg-white shadow-sm"
               >
                 Next <ChevronRight className="w-3.5 h-3.5" />
               </button>
@@ -1330,9 +1330,9 @@ export default function ProductsPage() {
                     type="button"
                     onClick={generateAIDescription}
                     disabled={isGeneratingAI}
-                    className="text-xs bg-purple-50 text-purple-700 hover:bg-purple-100 px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold transition-colors disabled:opacity-70"
+                    className="text-xs bg-black text-white hover:bg-neutral-800 px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold transition-colors disabled:opacity-70"
                   >
-                    {isGeneratingAI ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5 text-purple-500" />}
+                    {isGeneratingAI ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5 text-white" />}
                     {isGeneratingAI ? 'Generating...' : 'AI Generate Description'}
                   </button>
                 </div>
@@ -1411,7 +1411,7 @@ export default function ProductsPage() {
                     className={`w-full px-4 py-2 border ${
                       editingProduct?.sku && !editingProduct.sku.startsWith('stm-')
                         ? 'border-gray-200 bg-gray-50 text-gray-500 cursor-not-allowed'
-                        : isCategoryDropdownOpen ? 'border-blue-500 ring-2 ring-black/20' : 'border-gray-300'
+                        : isCategoryDropdownOpen ? 'border-black ring-1 ring-black' : 'border-gray-300'
                     } rounded-lg bg-white flex justify-between items-center cursor-pointer`}
                     onClick={() => {
                       if (editingProduct?.sku && !editingProduct.sku.startsWith('stm-')) return;
@@ -1511,9 +1511,9 @@ export default function ProductsPage() {
                     type="button"
                     onClick={generateAITags}
                     disabled={isGeneratingAI}
-                    className="text-xs bg-purple-50 text-purple-700 hover:bg-purple-100 px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold transition-colors disabled:opacity-70"
+                    className="text-xs bg-black text-white hover:bg-neutral-800 px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-semibold transition-colors disabled:opacity-70"
                   >
-                    {isGeneratingAI ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5 text-purple-500" />}
+                    {isGeneratingAI ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5 text-white" />}
                     {isGeneratingAI ? 'Generating...' : 'AI Generate Tags'}
                   </button>
                 </div>

@@ -343,10 +343,10 @@ export default function BulkCategoriesPage() {
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto pb-16">
       {/* Top Header & Breadcrumb */}
-      <div className="bg-gradient-to-r from-indigo-700 via-purple-700 to-indigo-900 rounded-2xl p-6 text-white shadow-xl shadow-indigo-900/10">
+      <div className="bg-[#141414] border border-neutral-800 rounded-2xl p-6 text-white shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-indigo-200 text-xs font-semibold uppercase tracking-wider mb-2">
+            <div className="flex items-center gap-2 text-neutral-400 text-xs font-semibold uppercase tracking-wider mb-2">
               <Link href="/admin/dashboard" className="hover:text-white transition-colors">Catalog</Link>
               <ChevronRight className="w-3.5 h-3.5" />
               <Link href="/admin/categories" className="hover:text-white transition-colors">Categories</Link>
@@ -356,11 +356,11 @@ export default function BulkCategoriesPage() {
             <h1 className="text-2xl md:text-3xl font-black tracking-tight flex items-center gap-3">
               <span>📑</span>
               <span>Bulk Add Categories</span>
-              <span className="text-xs bg-indigo-500/40 text-indigo-100 font-bold px-2.5 py-1 rounded-full uppercase border border-indigo-400/30">
+              <span className="text-xs bg-white/10 text-white font-bold px-2.5 py-1 rounded-full uppercase border border-white/20">
                 PRO Import
               </span>
             </h1>
-            <p className="text-indigo-100/90 text-sm mt-1 max-w-2xl">
+            <p className="text-neutral-400 text-sm mt-1 max-w-2xl">
               Create entire catalog hierarchies in one operation. Upload CSV/Excel templates, paste plain category lists, or manage parent-child relationships in the grid.
             </p>
           </div>
@@ -378,16 +378,16 @@ export default function BulkCategoriesPage() {
 
         {/* Quick Template Download Strip */}
         <div className="mt-6 pt-5 border-t border-white/15 flex flex-wrap items-center justify-between gap-4 text-xs">
-          <div className="flex items-center gap-2 text-indigo-100">
-            <HelpCircle className="w-4 h-4 text-indigo-300" />
+          <div className="flex items-center gap-2 text-neutral-300">
+            <HelpCircle className="w-4 h-4 text-white" />
             <span>Need sample category format? Download pre-configured templates:</span>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => downloadCategorySampleCSV()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white text-indigo-900 hover:bg-indigo-50 rounded-lg font-bold shadow-sm transition-all text-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white text-black hover:bg-neutral-200 rounded-lg font-bold shadow-sm transition-all text-xs"
             >
-              <Download className="w-3.5 h-3.5 text-indigo-700" />
+              <Download className="w-3.5 h-3.5 text-black" />
               <span>Download CSV Template</span>
             </button>
             <button
@@ -407,7 +407,7 @@ export default function BulkCategoriesPage() {
           onClick={() => setActiveTab('upload')}
           className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all ${
             activeTab === 'upload'
-              ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
+              ? 'bg-black text-white shadow-sm'
               : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
           }`}
         >
@@ -419,7 +419,7 @@ export default function BulkCategoriesPage() {
           onClick={() => setActiveTab('table')}
           className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all relative ${
             activeTab === 'table'
-              ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
+              ? 'bg-black text-white shadow-sm'
               : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
           }`}
         >
@@ -427,7 +427,7 @@ export default function BulkCategoriesPage() {
           <span>Category Grid Editor</span>
           {categoryList.length > 0 && (
             <span className={`text-xs px-2 py-0.5 rounded-full font-extrabold ${
-              activeTab === 'table' ? 'bg-white text-indigo-700' : 'bg-indigo-100 text-indigo-700'
+              activeTab === 'table' ? 'bg-white text-black' : 'bg-neutral-200 text-black'
             }`}>
               {categoryList.length}
             </span>
@@ -438,7 +438,7 @@ export default function BulkCategoriesPage() {
           onClick={() => setActiveTab('paste')}
           className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all ${
             activeTab === 'paste'
-              ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
+              ? 'bg-black text-white shadow-sm'
               : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
           }`}
         >
@@ -458,8 +458,8 @@ export default function BulkCategoriesPage() {
             onClick={() => fileInputRef.current?.click()}
             className={`border-2 border-dashed rounded-2xl p-12 text-center cursor-pointer transition-all flex flex-col items-center justify-center ${
               dragActive 
-                ? 'border-indigo-600 bg-indigo-50/60 scale-[0.99]' 
-                : 'border-gray-200 hover:border-indigo-400 hover:bg-gray-50/50'
+                ? 'border-black bg-neutral-100 scale-[0.99]' 
+                : 'border-neutral-200 hover:border-black hover:bg-neutral-50'
             }`}
           >
             <input
@@ -473,7 +473,7 @@ export default function BulkCategoriesPage() {
                 }
               }}
             />
-            <div className="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4 shadow-inner">
+            <div className="w-16 h-16 rounded-2xl bg-neutral-100 text-black flex items-center justify-center mb-4 shadow-inner">
               <FolderPlus className="w-8 h-8" />
             </div>
             <h3 className="text-lg font-bold text-gray-800">
@@ -483,7 +483,7 @@ export default function BulkCategoriesPage() {
               Upload CSV, Excel (.xlsx, .xls), or JSON with parent and child categories.
             </p>
             <div className="mt-5">
-              <span className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-sm shadow-md shadow-indigo-500/20 transition-all">
+              <span className="inline-flex items-center gap-2 px-5 py-2.5 bg-black hover:bg-neutral-800 text-white rounded-xl font-bold text-sm shadow-sm transition-all">
                 Browse Category File
               </span>
             </div>
@@ -506,7 +506,7 @@ export default function BulkCategoriesPage() {
             onChange={(e) => setPasteText(e.target.value)}
             rows={10}
             placeholder={`Electronics\nSmartphones & Gadgets\nMen Fashion\nWomen Fashion\nHome Appliances\nBeauty & Personal Care`}
-            className="w-full font-mono text-xs p-4 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-gray-50/50"
+            className="w-full font-mono text-xs p-4 rounded-xl border border-gray-200 focus:outline-none focus:border-black focus:border-transparent bg-gray-50/50"
           />
 
           <div className="flex items-center justify-between">
@@ -516,7 +516,7 @@ export default function BulkCategoriesPage() {
             <button
               onClick={handleParsePaste}
               disabled={!pasteText.trim()}
-              className="inline-flex items-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-xl font-bold text-sm shadow-md shadow-indigo-500/20 transition-all"
+              className="inline-flex items-center gap-2 px-6 py-2.5 bg-black hover:bg-neutral-800 disabled:opacity-50 text-white rounded-xl font-bold text-sm shadow-sm transition-all"
             >
               <Sparkles className="w-4 h-4" />
               <span>Parse & Add to Grid</span>
@@ -532,7 +532,7 @@ export default function BulkCategoriesPage() {
           <div className="flex flex-wrap items-center gap-3">
             <button
               onClick={handleAddEmptyRow}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs shadow-sm transition-all"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-black hover:bg-neutral-800 text-white rounded-xl font-bold text-xs shadow-sm transition-all"
             >
               <Plus className="w-4 h-4" />
               <span>Add Category Row</span>
@@ -559,14 +559,14 @@ export default function BulkCategoriesPage() {
                 value={tableSearch}
                 onChange={(e) => setTableSearch(e.target.value)}
                 placeholder="Search categories in table..."
-                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:border-black bg-white"
               />
             </div>
 
             {categoryList.length > 0 && (
               <button
                 onClick={() => exportToCSV(categoryList, 'current_categories_draft.csv')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 rounded-xl font-semibold text-xs shadow-xs"
+                className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 rounded-xl font-semibold text-xs shadow-sm"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Export CSV</span>
@@ -578,7 +578,7 @@ export default function BulkCategoriesPage() {
         {/* Empty State */}
         {categoryList.length === 0 ? (
           <div className="p-16 text-center">
-            <div className="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-400 flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 rounded-2xl bg-neutral-100 text-black flex items-center justify-center mx-auto mb-4">
               <Folder className="w-8 h-8" />
             </div>
             <h3 className="font-bold text-gray-700 text-base">Your bulk category list is empty</h3>
@@ -588,7 +588,7 @@ export default function BulkCategoriesPage() {
             <div className="flex justify-center gap-3 mt-6">
               <button
                 onClick={handleAddEmptyRow}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-xl font-bold text-xs shadow-sm hover:bg-indigo-700"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-black text-white rounded-xl font-bold text-xs shadow-sm hover:bg-neutral-800"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add First Row</span>
@@ -628,7 +628,7 @@ export default function BulkCategoriesPage() {
                   return (
                     <tr 
                       key={item.id} 
-                      className={`hover:bg-indigo-50/40 transition-colors ${
+                      className={`hover:bg-neutral-50 transition-colors ${
                         !isValid ? 'bg-rose-50/20' : ''
                       }`}
                     >
@@ -656,7 +656,7 @@ export default function BulkCategoriesPage() {
                           onChange={(e) => handleUpdateRow(item.id, 'name', e.target.value)}
                           placeholder="e.g. Smart Watches"
                           className={`w-full px-2.5 py-1.5 rounded-lg border text-xs focus:ring-1 focus:outline-none ${
-                            !item.name?.trim() ? 'border-rose-300 bg-rose-50/40 focus:ring-rose-500' : 'border-gray-200 focus:ring-indigo-500'
+                            !item.name?.trim() ? 'border-rose-300 bg-rose-50/40 focus:ring-rose-500' : 'border-gray-200 focus:border-black'
                           }`}
                         />
                       </td>
@@ -668,7 +668,7 @@ export default function BulkCategoriesPage() {
                           value={item.slug || ''}
                           onChange={(e) => handleUpdateRow(item.id, 'slug', e.target.value)}
                           placeholder="smart-watches"
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs font-mono text-gray-600 focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs font-mono text-gray-600 focus:border-black focus:outline-none"
                         />
                       </td>
 
@@ -677,7 +677,7 @@ export default function BulkCategoriesPage() {
                         <select
                           value={item.parentId || ''}
                           onChange={(e) => handleUpdateRow(item.id, 'parentId', e.target.value)}
-                          className="w-full px-2 py-1.5 rounded-lg border border-gray-200 text-xs focus:ring-1 focus:ring-indigo-500 focus:outline-none bg-white"
+                          className="w-full px-2 py-1.5 rounded-lg border border-gray-200 text-xs focus:border-black focus:outline-none bg-white"
                         >
                           <option value="">-- None (Top Level) --</option>
                           {categories.map((c) => (
@@ -694,7 +694,7 @@ export default function BulkCategoriesPage() {
                           type="text"
                           value={item.icon || '📦'}
                           onChange={(e) => handleUpdateRow(item.id, 'icon', e.target.value)}
-                          className="w-12 text-center px-1.5 py-1.5 rounded-lg border border-gray-200 text-base focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                          className="w-12 text-center px-1.5 py-1.5 rounded-lg border border-gray-200 text-base focus:border-black focus:outline-none"
                         />
                       </td>
 
@@ -705,7 +705,7 @@ export default function BulkCategoriesPage() {
                           value={item.description || ''}
                           onChange={(e) => handleUpdateRow(item.id, 'description', e.target.value)}
                           placeholder="Brief description..."
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs focus:ring-1 focus:ring-indigo-500 focus:outline-none"
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs focus:border-black focus:outline-none"
                         />
                       </td>
 
@@ -727,7 +727,7 @@ export default function BulkCategoriesPage() {
                           type="checkbox"
                           checked={Boolean(item.isFeatured)}
                           onChange={(e) => handleUpdateRow(item.id, 'isFeatured', e.target.checked)}
-                          className="w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500"
+                          className="w-4 h-4 accent-black rounded border-neutral-300"
                         />
                       </td>
 
@@ -737,7 +737,7 @@ export default function BulkCategoriesPage() {
                           <button
                             onClick={() => handleDuplicateRow(idx)}
                             title="Duplicate Row"
-                            className="p-1 text-gray-400 hover:text-indigo-600 rounded hover:bg-gray-100 transition-colors"
+                            className="p-1 text-gray-400 hover:text-black rounded hover:bg-gray-100 transition-colors"
                           >
                             <Copy className="w-3.5 h-3.5" />
                           </button>
@@ -781,7 +781,7 @@ export default function BulkCategoriesPage() {
               <button
                 onClick={handleSubmitBatch}
                 disabled={isSubmitting || validCount === 0}
-                className="w-full md:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:opacity-50 text-white rounded-xl font-bold text-sm shadow-lg shadow-indigo-500/25 transition-all"
+                className="w-full md:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3 bg-black hover:bg-neutral-800 disabled:opacity-50 text-white rounded-xl font-bold text-sm shadow-sm transition-all"
               >
                 {isSubmitting ? (
                   <>
@@ -852,7 +852,7 @@ export default function BulkCategoriesPage() {
               </Link>
               <button
                 onClick={() => setSubmitResult(null)}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs shadow-sm transition-all"
+                className="px-4 py-2 bg-black hover:bg-neutral-800 text-white rounded-xl font-bold text-xs shadow-sm transition-all"
               >
                 Import More Categories
               </button>

@@ -68,7 +68,7 @@ function CircularMetricGauge({
       </svg>
       {/* Centered Typography - Absolutely Centered */}
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-3">
-        <span className="text-3xl font-black text-gray-900 tracking-tight leading-none drop-shadow-xs">
+        <span className="text-3xl font-black text-gray-900 tracking-tight leading-none drop-shadow-sm">
           {valueText}
         </span>
         {labelText && (
@@ -138,10 +138,10 @@ export default function SystemHealthPage() {
     return (
       <div className="flex flex-col items-center justify-center h-80 space-y-4">
         <div className="relative">
-          <div className="w-12 h-12 rounded-full border-4 border-blue-100 border-t-blue-600 animate-spin"></div>
-          <Activity className="w-6 h-6 text-blue-600 absolute inset-0 m-auto animate-pulse" />
+          <div className="w-12 h-12 rounded-full border-4 border-neutral-200 border-t-black animate-spin"></div>
+          <Activity className="w-6 h-6 text-black absolute inset-0 m-auto animate-pulse" />
         </div>
-        <p className="text-gray-500 font-medium text-sm">Gathering system diagnostics & server telemetry...</p>
+        <p className="text-neutral-500 font-medium text-sm">Gathering system diagnostics & server telemetry...</p>
       </div>
     );
   }
@@ -158,16 +158,16 @@ export default function SystemHealthPage() {
   return (
     <div className="max-w-7xl mx-auto space-y-6 pb-12">
       {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-xs border border-gray-100">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-neutral-200">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-black text-gray-900 tracking-tight">System Health & Telemetry</h1>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs">
+            <h1 className="text-2xl font-black uppercase tracking-wider text-black">System Health & Telemetry</h1>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
               Operational
             </span>
           </div>
-          <p className="text-gray-500 text-sm mt-1">
+          <p className="text-neutral-500 text-xs mt-1">
             Real-time monitoring of CPU performance, memory allocation, database connectivity, and cloud runtime
           </p>
         </div>
@@ -177,22 +177,22 @@ export default function SystemHealthPage() {
           {/* Polling Toggle */}
           <button
             onClick={() => setIsPollingActive(!isPollingActive)}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
               isPollingActive 
                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100' 
                 : 'bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100'
             }`}
-            title={isPollingActive ? "Click to pause 5s polling" : "Click to resume 5s polling"}
+            title={isPollingActive ? "Click to pause polling" : "Click to resume polling"}
           >
             {isPollingActive ? (
               <>
                 <Activity className="w-3.5 h-3.5 text-emerald-600 animate-pulse" />
-                Live Polling (5s)
+                Live Sync
               </>
             ) : (
               <>
                 <Pause className="w-3.5 h-3.5 text-amber-600" />
-                Polling Paused
+                Paused
               </>
             )}
           </button>
@@ -201,14 +201,14 @@ export default function SystemHealthPage() {
           <button
             onClick={() => fetchStats(true)}
             disabled={isRefreshing}
-            className="flex items-center gap-2 px-3.5 py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 rounded-xl text-xs font-bold transition-all shadow-xs active:scale-95 disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-black hover:bg-neutral-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all active:scale-95 disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-blue-600' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
             Refresh Now
           </button>
 
           {lastUpdated && (
-            <span className="hidden sm:inline-block text-[11px] text-gray-400 font-medium">
+            <span className="hidden sm:inline-block text-[11px] text-neutral-400 font-medium">
               Updated: {lastUpdated}
             </span>
           )}
@@ -217,45 +217,45 @@ export default function SystemHealthPage() {
 
       {/* Quick Status KPI Ribbon (4 Cards) */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+        <div className="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center shrink-0">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-xs text-gray-400 font-medium block">Overall Status</span>
-            <span className="text-sm font-bold text-gray-900 truncate block">
+            <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">Overall Status</span>
+            <span className="text-sm font-black text-black truncate block">
               {stats?.database?.status === 'Healthy' ? 'Operational' : 'Degraded'}
             </span>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+        <div className="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center shrink-0">
             <Zap className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-xs text-gray-400 font-medium block">DB Latency</span>
-            <span className="text-sm font-bold text-gray-900 truncate block">{stats?.database?.latencyMs || 25} ms</span>
+            <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">DB Latency</span>
+            <span className="text-sm font-black text-black truncate block">{stats?.database?.latencyMs || 25} ms</span>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+        <div className="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center shrink-0">
             <Clock className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-xs text-gray-400 font-medium block">Server Uptime</span>
-            <span className="text-sm font-bold text-gray-900 truncate block">{formatUptime(stats?.uptime)}</span>
+            <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">Server Uptime</span>
+            <span className="text-sm font-black text-black truncate block">{formatUptime(stats?.uptime)}</span>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+        <div className="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center shrink-0">
             <Server className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-xs text-gray-400 font-medium block">Environment</span>
-            <span className="text-sm font-bold text-gray-900 truncate block">{stats?.platform || 'Linux'}</span>
+            <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">Environment</span>
+            <span className="text-sm font-black text-black truncate block">{stats?.platform || 'Linux'}</span>
           </div>
         </div>
       </div>
@@ -264,19 +264,19 @@ export default function SystemHealthPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         
         {/* Card 1: CPU Usage */}
-        <div className="bg-white p-6 rounded-2xl shadow-xs border border-gray-100 flex flex-col justify-between hover:shadow-sm transition-shadow">
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-neutral-200 flex flex-col justify-between hover:border-black transition-all">
           <div>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center">
                   <Cpu className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-gray-800 text-sm">CPU Usage</h3>
-                  <p className="text-[11px] text-gray-400">Processor load</p>
+                  <h3 className="font-black uppercase tracking-wider text-black text-xs">CPU Usage</h3>
+                  <p className="text-[11px] text-neutral-400">Processor load</p>
                 </div>
               </div>
-              <span className="text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-100">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-700 bg-neutral-100 px-2.5 py-1 rounded-lg border border-neutral-200">
                 {stats?.cpu?.count || 2} Cores
               </span>
             </div>
@@ -289,8 +289,8 @@ export default function SystemHealthPage() {
                 labelText="CPU Load"
                 subText={stats?.cpu?.model || 'Intel Xeon'}
                 gradientId="cpuGradient"
-                fromColor="#8b5cf6"
-                toColor="#6366f1"
+                fromColor="#000000"
+                toColor="#404040"
                 size={190}
                 strokeWidth={14}
               />
@@ -298,40 +298,40 @@ export default function SystemHealthPage() {
           </div>
 
           {/* Bottom Details */}
-          <div className="mt-4 pt-4 border-t border-gray-100">
+          <div className="mt-4 pt-4 border-t border-neutral-100">
             <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="text-gray-500 font-medium">Processor</span>
-              <span className="text-gray-800 font-semibold truncate max-w-[170px]" title={stats?.cpu?.model}>
+              <span className="text-neutral-500 font-medium">Processor</span>
+              <span className="text-black font-semibold truncate max-w-[170px]" title={stats?.cpu?.model}>
                 {stats?.cpu?.model || 'Intel(R) Xeon(R) Processor'}
               </span>
             </div>
-            <div className="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+            <div className="w-full bg-neutral-100 h-2 rounded-full overflow-hidden">
               <div 
-                className="bg-gradient-to-r from-purple-500 to-indigo-600 h-full rounded-full transition-all duration-700" 
-                style={{ width: `${Math.min(cpuUsage, 100)}%` }}
+                className="bg-black h-full rounded-full transition-all duration-700" 
+                style={{ width: `${Math.min(cpuUsage || 0, 100)}%` }}
               />
             </div>
-            <div className="flex justify-between items-center text-[11px] text-gray-400 mt-1.5">
+            <div className="flex justify-between items-center text-[11px] text-neutral-400 mt-1.5">
               <span>Status: <strong className="text-emerald-600 font-semibold">Normal (&lt; 60%)</strong></span>
-              <span>Load: {cpuUsage.toFixed(1)}%</span>
+              <span>Load: {cpuUsage !== null ? `${cpuUsage.toFixed(1)}%` : 'N/A'}</span>
             </div>
           </div>
         </div>
 
         {/* Card 2: Memory (RAM) Usage */}
-        <div className="bg-white p-6 rounded-2xl shadow-xs border border-gray-100 flex flex-col justify-between hover:shadow-sm transition-shadow">
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-neutral-200 flex flex-col justify-between hover:border-black transition-all">
           <div>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center">
                   <HardDrive className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-gray-800 text-sm">Memory Usage</h3>
-                  <p className="text-[11px] text-gray-400">RAM allocation</p>
+                  <h3 className="font-black uppercase tracking-wider text-black text-xs">Memory Usage</h3>
+                  <p className="text-[11px] text-neutral-400">RAM allocation</p>
                 </div>
               </div>
-              <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-100">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-700 bg-neutral-100 px-2.5 py-1 rounded-lg border border-neutral-200">
                 Total: {totalMemGb} GB
               </span>
             </div>
@@ -344,8 +344,8 @@ export default function SystemHealthPage() {
                 labelText="RAM Used"
                 subText={`${usedMemGb} GB of ${totalMemGb} GB`}
                 gradientId="memGradient"
-                fromColor="#3b82f6"
-                toColor="#06b6d4"
+                fromColor="#171717"
+                toColor="#525252"
                 size={190}
                 strokeWidth={14}
               />
@@ -353,20 +353,20 @@ export default function SystemHealthPage() {
           </div>
 
           {/* Bottom Details */}
-          <div className="mt-4 pt-4 border-t border-gray-100">
+          <div className="mt-4 pt-4 border-t border-neutral-100">
             <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="text-gray-500 font-medium">Allocation</span>
-              <span className="text-gray-800 font-semibold">
+              <span className="text-neutral-500 font-medium">Allocation</span>
+              <span className="text-black font-semibold">
                 {usedMemGb} GB Used · {freeMemGb} GB Free
               </span>
             </div>
-            <div className="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+            <div className="w-full bg-neutral-100 h-2 rounded-full overflow-hidden">
               <div 
-                className="bg-gradient-to-r from-blue-500 to-cyan-500 h-full rounded-full transition-all duration-700" 
+                className="bg-neutral-800 h-full rounded-full transition-all duration-700" 
                 style={{ width: `${Math.min(memUsagePercent, 100)}%` }}
               />
             </div>
-            <div className="flex justify-between items-center text-[11px] text-gray-400 mt-1.5">
+            <div className="flex justify-between items-center text-[11px] text-neutral-400 mt-1.5">
               <span>Status: <strong className="text-emerald-600 font-semibold">Optimal (&lt; 70%)</strong></span>
               <span>Free: {freeMemGb} GB</span>
             </div>
@@ -374,19 +374,19 @@ export default function SystemHealthPage() {
         </div>
 
         {/* Card 3: Database Health & Size */}
-        <div className="bg-white p-6 rounded-2xl shadow-xs border border-gray-100 flex flex-col justify-between hover:shadow-sm transition-shadow">
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-neutral-200 flex flex-col justify-between hover:border-black transition-all">
           <div>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center">
                   <Database className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-gray-800 text-sm">Database Storage</h3>
-                  <p className="text-[11px] text-gray-400">Supabase PostgreSQL</p>
+                  <h3 className="font-black uppercase tracking-wider text-black text-xs">Database Storage</h3>
+                  <p className="text-[11px] text-neutral-400">Supabase PostgreSQL</p>
                 </div>
               </div>
-              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
                 {stats?.database?.status || 'Healthy'} ({stats?.database?.latencyMs || 25}ms)
               </span>
             </div>
@@ -395,12 +395,12 @@ export default function SystemHealthPage() {
             <div className="flex justify-center py-2">
               <CircularMetricGauge
                 percentage={dbCapacityPercent}
-                valueText={`${dbSizeMB.toFixed(1)} MB`}
+                valueText={dbSizeMB !== null ? `${dbSizeMB.toFixed(1)} MB` : 'N/A'}
                 labelText="Storage Used"
                 subText={`${stats?.database?.totalRows || 0} Total Rows`}
                 gradientId="dbGradient"
-                fromColor="#10b981"
-                toColor="#14b8a6"
+                fromColor="#000000"
+                toColor="#262626"
                 size={190}
                 strokeWidth={14}
               />
@@ -408,20 +408,20 @@ export default function SystemHealthPage() {
           </div>
 
           {/* Bottom Details */}
-          <div className="mt-4 pt-4 border-t border-gray-100">
+          <div className="mt-4 pt-4 border-t border-neutral-100">
             <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="text-gray-500 font-medium">Active Records</span>
-              <span className="text-gray-800 font-semibold">
+              <span className="text-neutral-500 font-medium">Active Records</span>
+              <span className="text-black font-semibold">
                 {stats?.database?.totalRows || 0} Records in Supabase
               </span>
             </div>
-            <div className="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+            <div className="w-full bg-neutral-100 h-2 rounded-full overflow-hidden">
               <div 
-                className="bg-gradient-to-r from-emerald-500 to-teal-500 h-full rounded-full transition-all duration-700" 
+                className="bg-black h-full rounded-full transition-all duration-700" 
                 style={{ width: `${Math.max(dbCapacityPercent, 12)}%` }}
               />
             </div>
-            <div className="flex justify-between items-center text-[11px] text-gray-400 mt-1.5">
+            <div className="flex justify-between items-center text-[11px] text-neutral-400 mt-1.5">
               <span>Status: <strong className="text-emerald-600 font-semibold">Connected</strong></span>
               <span>Ping: {stats?.database?.latencyMs || 25}ms</span>
             </div>
@@ -434,7 +434,7 @@ export default function SystemHealthPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
         {/* Subsystem Health Checklist */}
-        <div className="bg-white p-6 rounded-2xl shadow-xs border border-gray-100">
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Layers className="w-5 h-5 text-gray-700" />
@@ -505,7 +505,7 @@ export default function SystemHealthPage() {
         </div>
 
         {/* Server & Node Environment */}
-        <div className="bg-white p-6 rounded-2xl shadow-xs border border-gray-100">
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Server className="w-5 h-5 text-gray-700" />
@@ -560,9 +560,9 @@ export default function SystemHealthPage() {
             </div>
           </div>
 
-          <div className="mt-4 p-3 bg-blue-50/60 border border-blue-100/80 rounded-xl flex items-start gap-2.5">
-            <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
-            <p className="text-xs text-blue-900/80 leading-relaxed">
+          <div className="mt-4 p-3 bg-neutral-100 border border-neutral-200 rounded-xl flex items-start gap-2.5">
+            <Info className="w-4 h-4 text-black shrink-0 mt-0.5" />
+            <p className="text-xs text-neutral-700 leading-relaxed">
               All metrics update dynamically every 5 seconds via secure authenticated admin telemetry. Zero impact on storefront performance.
             </p>
           </div>

@@ -161,51 +161,51 @@ export default function AdminSupportDashboard() {
   const selectedSession = sessions.find(s => s.id === selectedSessionId);
 
   return (
-    <div className="flex h-[calc(100vh-140px)] bg-gray-50 border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
+    <div className="flex h-[calc(100vh-140px)] bg-neutral-50 border border-neutral-200 rounded-2xl overflow-hidden shadow-sm">
       {/* Left panel: Sessions list */}
-      <div className="w-80 border-r border-gray-200 bg-white flex flex-col">
+      <div className="w-80 border-r border-neutral-200 bg-white flex flex-col">
         {/* Search & Header */}
-        <div className="p-4 border-b border-gray-100 space-y-3">
+        <div className="p-4 border-b border-neutral-100 space-y-3">
           <div className="flex items-center justify-between">
-            <h1 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-              <Headset className="w-5 h-5 text-blue-600" />
+            <h1 className="text-sm font-black uppercase tracking-wider text-black flex items-center gap-2">
+              <Headset className="w-4 h-4 text-black" />
               Live Support
             </h1>
             <button 
               onClick={() => fetchSessions()} 
               disabled={loadingSessions}
-              className="p-1.5 hover:bg-gray-100 rounded-lg text-gray-500 hover:text-blue-600 transition-colors"
+              className="p-1.5 hover:bg-neutral-100 rounded-lg text-neutral-500 hover:text-black transition-colors"
             >
               <RefreshCw className={`w-4 h-4 ${loadingSessions ? 'animate-spin' : ''}`} />
             </button>
           </div>
           
           <div className="relative">
-            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search chat or user..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 bg-gray-50 border border-gray-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+              className="w-full pl-9 pr-3 py-1.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs outline-none focus:border-black transition-all"
             />
           </div>
         </div>
 
         {/* Filters */}
-        <div className="flex border-b border-gray-100 bg-gray-50/50 p-1">
+        <div className="flex border-b border-neutral-100 bg-neutral-50 p-1 gap-1">
           <button
             onClick={() => setFilterTab('human')}
-            className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
-              filterTab === 'human' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-700'
+            className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors ${
+              filterTab === 'human' ? 'bg-black text-white shadow-sm' : 'text-neutral-500 hover:text-black'
             }`}
           >
-            ⏳ Waiting (Human)
+            Waiting (Human)
           </button>
           <button
             onClick={() => setFilterTab('all')}
-            className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
-              filterTab === 'all' ? 'bg-white text-blue-600 shadow-sm border border-gray-100' : 'text-gray-500 hover:text-gray-700'
+            className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-colors ${
+              filterTab === 'all' ? 'bg-black text-white shadow-sm' : 'text-neutral-500 hover:text-black'
             }`}
           >
             All Sessions
@@ -213,17 +213,17 @@ export default function AdminSupportDashboard() {
         </div>
 
         {/* Sessions list scroll */}
-        <div className="flex-1 overflow-y-auto divide-y divide-gray-100">
+        <div className="flex-1 overflow-y-auto divide-y divide-neutral-100">
           {loadingSessions && sessions.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-blue-600 mb-2" />
-              <span className="text-xs text-gray-400">Loading chats...</span>
+              <Loader2 className="w-8 h-8 animate-spin text-black mb-2" />
+              <span className="text-xs text-neutral-400">Loading chats...</span>
             </div>
           ) : filteredSessions.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center px-4">
-              <MessageSquare className="w-10 h-10 text-gray-300 mb-2" />
-              <h3 className="text-sm font-semibold text-gray-700">No support requests</h3>
-              <p className="text-xs text-gray-400 mt-1">There are no sessions waiting for assistance right now.</p>
+              <MessageSquare className="w-10 h-10 text-neutral-300 mb-2" />
+              <h3 className="text-sm font-bold text-neutral-700">No support requests</h3>
+              <p className="text-xs text-neutral-400 mt-1">There are no sessions waiting for assistance right now.</p>
             </div>
           ) : (
             filteredSessions.map((sess) => {
@@ -237,34 +237,34 @@ export default function AdminSupportDashboard() {
                   key={sess.id}
                   onClick={() => setSelectedSessionId(sess.id)}
                   className={`p-4 cursor-pointer transition-colors relative flex items-start gap-3 ${
-                    isSelected ? 'bg-blue-50/70 border-l-4 border-blue-600' : 'hover:bg-gray-50 bg-white'
+                    isSelected ? 'bg-neutral-100 border-l-4 border-black' : 'hover:bg-neutral-50 bg-white'
                   }`}
                 >
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-xs ${
                     sess.session_type === 'vendor' 
-                      ? 'bg-amber-100 text-amber-700' 
-                      : 'bg-blue-100 text-blue-600'
+                      ? 'bg-amber-100 text-amber-800' 
+                      : 'bg-black text-white'
                   }`}>
                     {sess.session_type === 'vendor' ? 'V' : 'C'}
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between">
-                      <p className="text-xs font-bold text-gray-900 truncate">{sessionName}</p>
-                      <span className="text-[10px] text-gray-400">
+                      <p className="text-xs font-bold text-black truncate">{sessionName}</p>
+                      <span className="text-[10px] text-neutral-400">
                         {sess.updated_at ? new Date(sess.updated_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
                       </span>
                     </div>
-                    <p className="text-[10px] text-gray-500 truncate mb-1">{sessionEmail}</p>
+                    <p className="text-[10px] text-neutral-500 truncate mb-1">{sessionEmail}</p>
                     
                     {sess.lastMessage ? (
                       <p className={`text-xs truncate ${
-                        sess.lastMessage.sender === 'user' ? 'font-semibold text-gray-800' : 'text-gray-400'
+                        sess.lastMessage.sender === 'user' ? 'font-semibold text-neutral-800' : 'text-neutral-400'
                       }`}>
                         {sess.lastMessage.sender === 'user' ? 'User: ' : 'Agent: '}{sess.lastMessage.content}
                       </p>
                     ) : (
-                      <p className="text-xs text-gray-400 italic">No messages yet</p>
+                      <p className="text-xs text-neutral-400 italic">No messages yet</p>
                     )}
                   </div>
                   
@@ -283,27 +283,27 @@ export default function AdminSupportDashboard() {
         {selectedSessionId && selectedSession ? (
           <>
             {/* Header info */}
-            <div className="p-4 border-b border-gray-200 bg-white flex justify-between items-center">
+            <div className="p-4 border-b border-neutral-200 bg-white flex justify-between items-center">
               <div>
-                <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2">
+                <h2 className="text-sm font-bold text-black flex items-center gap-2">
                   {selectedSession.user ? selectedSession.user.name : `Guest (${selectedSession.session_token.substring(0, 10)})`}
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                     selectedSession.session_type === 'vendor' 
-                      ? 'bg-amber-100 text-amber-700' 
-                      : 'bg-blue-100 text-blue-700'
+                      ? 'bg-amber-100 text-amber-800' 
+                      : 'bg-neutral-100 text-black border border-neutral-200'
                   }`}>
                     {selectedSession.session_type === 'vendor' ? 'Vendor Account' : 'Customer'}
                   </span>
                 </h2>
-                <p className="text-xs text-gray-500">
-                  ID: {selectedSession.id} | Status: {selectedSession.status === 'human' ? '⏳ Waiting for Agent' : '🤖 AI Assisted'}
+                <p className="text-xs text-neutral-500">
+                  ID: {selectedSession.id} | Status: {selectedSession.status === 'human' ? 'Waiting for Agent' : 'AI Assisted'}
                 </p>
               </div>
               
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => handleResolveSession(selectedSession.session_token, selectedSession.id)}
-                  className="px-3 py-1.5 border border-green-200 text-green-700 hover:bg-green-50 text-xs font-semibold rounded-lg flex items-center gap-1.5 shadow-sm transition-colors"
+                  className="px-3 py-1.5 border border-emerald-200 text-emerald-700 hover:bg-emerald-50 text-xs font-bold uppercase tracking-wider rounded-lg flex items-center gap-1.5 transition-colors"
                 >
                   <CheckCircle className="w-3.5 h-3.5" />
                   Resolve Chat
@@ -312,13 +312,13 @@ export default function AdminSupportDashboard() {
             </div>
 
             {/* Conversation list */}
-            <div className="flex-1 overflow-y-auto p-4 bg-gray-50/50 space-y-4">
+            <div className="flex-1 overflow-y-auto p-4 bg-neutral-50 space-y-4">
               {loadingMessages ? (
                 <div className="flex items-center justify-center py-20">
-                  <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+                  <Loader2 className="w-8 h-8 animate-spin text-black" />
                 </div>
               ) : messages.length === 0 ? (
-                <div className="text-center py-16 text-gray-400 text-sm">No messages in this conversation.</div>
+                <div className="text-center py-16 text-neutral-400 text-sm">No messages in this conversation.</div>
               ) : (
                 messages.map((msg, idx) => {
                   const isUser = msg.role === 'user';
@@ -327,7 +327,7 @@ export default function AdminSupportDashboard() {
                   if (isAdmin && msg.content.startsWith('[System]')) {
                     return (
                       <div key={idx} className="flex justify-center my-2">
-                        <span className="text-[10px] font-semibold bg-gray-100 text-gray-500 px-3 py-1 rounded-full border border-gray-200 shadow-sm">
+                        <span className="text-[10px] font-semibold bg-neutral-100 text-neutral-500 px-3 py-1 rounded-full border border-neutral-200">
                           {msg.content.replace('[System] ', '')}
                         </span>
                       </div>
@@ -341,10 +341,10 @@ export default function AdminSupportDashboard() {
                     >
                       <div className={`max-w-[70%] rounded-2xl px-4 py-2.5 text-sm shadow-sm ${
                         isUser 
-                          ? 'bg-white text-gray-800 border border-gray-200 rounded-bl-sm' 
+                          ? 'bg-white text-neutral-800 border border-neutral-200 rounded-bl-sm' 
                           : isAdmin
-                          ? 'bg-blue-600 text-white rounded-br-sm'
-                          : 'bg-indigo-50 text-indigo-900 border border-indigo-100 rounded-br-sm'
+                          ? 'bg-black text-white rounded-br-sm'
+                          : 'bg-neutral-100 text-neutral-900 border border-neutral-200 rounded-br-sm'
                       }`}>
                         <div className="flex justify-between items-center gap-4 mb-0.5">
                           <span className="text-[10px] font-bold opacity-60">
@@ -364,20 +364,20 @@ export default function AdminSupportDashboard() {
             </div>
 
             {/* Input field */}
-            <div className="p-3 border-t border-gray-200 bg-white">
+            <div className="p-3 border-t border-neutral-200 bg-white">
               <form onSubmit={handleSendReply} className="flex gap-2">
                 <input
                   type="text"
                   value={replyInput}
                   onChange={(e) => setReplyInput(e.target.value)}
                   placeholder="Type a support reply to the user..."
-                  className="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                  className="flex-1 bg-neutral-50 border border-neutral-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-black focus:bg-white transition-all"
                   disabled={sending}
                 />
                 <button
                   type="submit"
                   disabled={!replyInput.trim() || sending}
-                  className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl px-5 py-2 text-sm font-semibold flex items-center justify-center gap-1.5 shadow-md shadow-blue-100 disabled:bg-gray-400 disabled:shadow-none transition-all"
+                  className="bg-black hover:bg-neutral-800 text-white rounded-xl px-5 py-2 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 disabled:bg-neutral-400 transition-all"
                 >
                   {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                   Send
@@ -386,12 +386,12 @@ export default function AdminSupportDashboard() {
             </div>
           </>
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center p-8 bg-gray-50/50">
-            <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mb-4 text-blue-500 shadow-inner">
-              <Headset className="w-8 h-8" />
+          <div className="flex-1 flex flex-col items-center justify-center p-8 bg-neutral-50">
+            <div className="w-16 h-16 bg-black text-white rounded-full flex items-center justify-center mb-4">
+              <Headset className="w-7 h-7" />
             </div>
-            <h2 className="text-base font-bold text-gray-700">No chat selected</h2>
-            <p className="text-xs text-gray-400 mt-1 text-center max-w-sm">Select a conversation from the sidebar list to interact in real-time with users and vendors.</p>
+            <h2 className="text-sm font-black uppercase tracking-wider text-black">No chat selected</h2>
+            <p className="text-xs text-neutral-400 mt-1 text-center max-w-sm">Select a conversation from the sidebar list to interact in real-time with users and vendors.</p>
           </div>
         )}
       </div>

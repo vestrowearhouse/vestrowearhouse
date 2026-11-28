@@ -102,7 +102,7 @@ export default function AdminChat() {
   if (authLoading) {
     return (
       <div className="flex h-[calc(100vh-100px)] items-center justify-center bg-white rounded-xl shadow-sm border border-gray-200">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+        <Loader2 className="w-8 h-8 animate-spin text-black" />
       </div>
     );
   }
@@ -120,7 +120,7 @@ export default function AdminChat() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search vendors..." 
-              className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+              className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-black bg-white"
             />
           </div>
         </div>
@@ -136,9 +136,9 @@ export default function AdminChat() {
               <div 
                 key={vendor.id} 
                 onClick={() => setSelectedVendor(vendor)}
-                className={`p-4 border-b border-gray-100 cursor-pointer hover:bg-white transition-colors flex items-center gap-3 ${selectedVendor?.id === vendor.id ? 'bg-white border-l-4 border-l-blue-600 shadow-sm' : ''}`}
+                className={`p-4 border-b border-gray-100 cursor-pointer hover:bg-white transition-colors flex items-center gap-3 ${selectedVendor?.id === vendor.id ? 'bg-white border-l-4 border-l-black shadow-sm' : ''}`}
               >
-                <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center font-bold">
+                <div className="w-10 h-10 bg-black text-white rounded-full flex items-center justify-center font-bold">
                   {vendor.name?.charAt(0).toUpperCase()}
                 </div>
                 <div>
@@ -158,7 +158,7 @@ export default function AdminChat() {
             {/* Chat Header */}
             <div className="p-4 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600">
+                <div className="w-10 h-10 bg-black rounded-full flex items-center justify-center text-white">
                   <User className="w-5 h-5" />
                 </div>
                 <div>
@@ -171,7 +171,7 @@ export default function AdminChat() {
             {/* Messages */}
             <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
               {loadingMessages && messages.length === 0 ? (
-                <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-blue-600" /></div>
+                <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-black" /></div>
               ) : messages.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full text-gray-500">
                   <MessageSquare className="w-12 h-12 text-gray-300 mb-4" />
@@ -181,9 +181,9 @@ export default function AdminChat() {
                 const isMine = msg.sender_id === adminUser.id;
                 return (
                   <div key={msg.id} className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
-                    <div className={`max-w-[70%] rounded-2xl px-4 py-2 ${isMine ? 'bg-blue-600 text-white rounded-tr-none' : 'bg-white border border-gray-200 text-gray-800 rounded-tl-none shadow-sm'}`}>
+                    <div className={`max-w-[70%] rounded-2xl px-4 py-2 ${isMine ? 'bg-black text-white rounded-tr-none' : 'bg-white border border-gray-200 text-gray-800 rounded-tl-none shadow-sm'}`}>
                       <p className="text-sm">{msg.content}</p>
-                      <p className={`text-[10px] mt-1 text-right ${isMine ? 'text-blue-200' : 'text-gray-400'}`}>
+                      <p className={`text-[10px] mt-1 text-right ${isMine ? 'text-neutral-400' : 'text-gray-400'}`}>
                         {new Date(msg.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
                       </p>
                     </div>
@@ -200,12 +200,12 @@ export default function AdminChat() {
                   value={inputMessage}
                   onChange={e => setInputMessage(e.target.value)}
                   placeholder={`Message ${selectedVendor.name}...`} 
-                  className="flex-1 px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 focus:bg-white transition-colors"
+                  className="flex-1 px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-black bg-gray-50 focus:bg-white transition-colors"
                 />
                 <button 
                   type="submit" 
                   disabled={!inputMessage.trim()}
-                  className="w-12 h-12 bg-blue-600 text-white rounded-xl flex items-center justify-center hover:bg-blue-700 disabled:opacity-50 transition-colors"
+                  className="w-12 h-12 bg-black text-white rounded-xl flex items-center justify-center hover:bg-neutral-800 disabled:opacity-50 transition-colors"
                 >
                   <Send className="w-5 h-5" />
                 </button>

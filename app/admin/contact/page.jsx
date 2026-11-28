@@ -309,17 +309,16 @@ export default function ContactPage() {
         </div>
       )}
 
-      {/* Header Banner */}
-      <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-sky-700 rounded-2xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
-        <div className="absolute right-0 top-0 translate-x-12 -translate-y-12 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
+      {/* Header Banner (Vestro Luxury Dark Card) */}
+      <div className="bg-[#141414] border border-neutral-800 rounded-2xl p-6 sm:p-8 text-white shadow-sm relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/15 backdrop-blur-md rounded-full text-xs font-semibold tracking-wide uppercase">
-              <Sparkles className="w-3.5 h-3.5 text-yellow-300" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/10 rounded-full text-[10px] font-bold tracking-[0.16em] uppercase text-neutral-300">
+              <Sparkles className="w-3.5 h-3.5 text-white" />
               Customer Inquiries & Support Hub
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Contact Messages & Feedback</h1>
-            <p className="text-blue-100 text-sm sm:text-base max-w-3xl font-light">
+            <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-wider">Contact Messages & Feedback</h1>
+            <p className="text-neutral-400 text-xs sm:text-sm max-w-3xl">
               Review shopper inquiries and support tickets. Reply to customers directly from this panel using Zoho Mail.
             </p>
           </div>
@@ -328,7 +327,7 @@ export default function ContactPage() {
             <button
               onClick={() => fetchMessages(true)}
               disabled={refreshing}
-              className="p-3 bg-white/15 hover:bg-white/25 active:scale-95 text-white rounded-xl backdrop-blur-md transition-all duration-150 flex items-center gap-2 text-xs font-bold"
+              className="p-3 bg-white/10 hover:bg-white/20 active:scale-95 text-white rounded-xl transition-all duration-150 flex items-center gap-2 text-xs font-bold uppercase tracking-wider"
               title="Sync inquiries"
             >
               <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
@@ -336,7 +335,7 @@ export default function ContactPage() {
             </button>
             <button
               onClick={exportCSV}
-              className="px-4 py-3 bg-white/15 hover:bg-white/25 active:scale-95 text-white rounded-xl backdrop-blur-md transition-all duration-150 flex items-center gap-2 text-xs font-bold"
+              className="px-4 py-3 bg-white/10 hover:bg-white/20 active:scale-95 text-white rounded-xl transition-all duration-150 flex items-center gap-2 text-xs font-bold uppercase tracking-wider"
               title="Download CSV report"
             >
               <Download className="w-4 h-4" />
@@ -344,7 +343,7 @@ export default function ContactPage() {
             </button>
             <Link
               href="/admin/webmail"
-              className="px-5 py-3 bg-white text-blue-700 hover:bg-blue-50 active:scale-95 rounded-xl font-bold text-xs shadow-md transition-all duration-150 flex items-center gap-1.5"
+              className="px-5 py-3 bg-white text-black hover:bg-neutral-200 active:scale-95 rounded-xl font-bold uppercase tracking-wider text-xs shadow-sm transition-all duration-150 flex items-center gap-1.5"
             >
               <Mail className="w-4 h-4" />
               <span>Webmail Hub (Zoho)</span>
@@ -357,88 +356,88 @@ export default function ContactPage() {
       {/* 4-Card Executive KPI Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
         {/* Total Inquiries */}
-        <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white rounded-2xl p-5 border border-neutral-200 hover:border-black shadow-sm transition-all">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Inquiries</span>
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-[0.14em]">Total Inquiries</span>
+            <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center">
               <Inbox className="w-5 h-5" />
             </div>
           </div>
           <div className="mt-4 flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-black text-gray-900">{metrics.total}</span>
-            <span className="text-xs font-medium text-gray-400">messages</span>
+            <span className="text-2xl sm:text-3xl font-black text-black">{metrics.total}</span>
+            <span className="text-xs font-medium text-neutral-400">messages</span>
           </div>
-          <p className="text-xs text-gray-500 mt-1">All-time contact submissions</p>
+          <p className="text-xs text-neutral-500 mt-1">All-time contact submissions</p>
         </div>
 
         {/* Unread Inquiries */}
-        <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white rounded-2xl p-5 border border-neutral-200 hover:border-black shadow-sm transition-all">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Unread Inquiries</span>
-            <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-[0.14em]">Unread Inquiries</span>
+            <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center">
               <Clock className="w-5 h-5" />
             </div>
           </div>
           <div className="mt-4 flex items-baseline gap-2">
             <span className="text-2xl sm:text-3xl font-black text-amber-600">{metrics.unread}</span>
             {metrics.unread > 0 && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100/70 text-amber-700">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" /> Needs Reply
               </span>
             )}
           </div>
-          <p className="text-xs text-gray-500 mt-1">Awaiting staff response</p>
+          <p className="text-xs text-neutral-500 mt-1">Awaiting staff response</p>
         </div>
 
         {/* Read / In Progress */}
-        <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white rounded-2xl p-5 border border-neutral-200 hover:border-black shadow-sm transition-all">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Under Review</span>
-            <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+            <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-[0.14em]">Under Review</span>
+            <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center">
               <Eye className="w-5 h-5" />
             </div>
           </div>
           <div className="mt-4 flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-black text-gray-900">{metrics.read}</span>
-            <span className="text-xs font-medium text-gray-400">opened</span>
+            <span className="text-2xl sm:text-3xl font-black text-black">{metrics.read}</span>
+            <span className="text-xs font-medium text-neutral-400">opened</span>
           </div>
-          <p className="text-xs text-gray-500 mt-1">Reviewed by administrators</p>
+          <p className="text-xs text-neutral-500 mt-1">Reviewed by administrators</p>
         </div>
 
         {/* Replied / Resolved */}
-        <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white rounded-2xl p-5 border border-neutral-200 hover:border-black shadow-sm transition-all">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Replied & Resolved</span>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-[0.14em]">Replied & Resolved</span>
+            <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center">
               <CheckCircle2 className="w-5 h-5" />
             </div>
           </div>
           <div className="mt-4 flex items-baseline gap-2">
             <span className="text-2xl sm:text-3xl font-black text-emerald-600">{metrics.replied}</span>
-            <span className="text-xs font-medium text-gray-400">completed</span>
+            <span className="text-xs font-medium text-neutral-400">completed</span>
           </div>
-          <p className="text-xs text-gray-500 mt-1">Direct replies dispatched via Zoho</p>
+          <p className="text-xs text-neutral-500 mt-1">Direct replies dispatched via Zoho</p>
         </div>
       </div>
 
       {/* Main Table Container */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm overflow-hidden">
         {/* Controls Bar */}
-        <div className="p-5 border-b border-gray-100 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+        <div className="p-5 border-b border-neutral-100 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
           {/* Search Box */}
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search by sender name, email, or subject..."
-              className="w-full pl-10 pr-4 py-2 text-sm bg-gray-50 hover:bg-gray-100/80 focus:bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium"
+              className="w-full pl-10 pr-4 py-2 text-sm bg-neutral-50 hover:bg-white focus:bg-white border border-neutral-200 rounded-xl focus:outline-none focus:border-black transition-all font-medium"
             />
             {searchTerm && (
               <button 
                 onClick={() => setSearchTerm('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-neutral-400 hover:text-black"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -447,7 +446,7 @@ export default function ContactPage() {
 
           {/* Status Tabs */}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex bg-gray-100 p-1 rounded-xl text-xs font-semibold">
+            <div className="inline-flex bg-neutral-100 p-1 rounded-xl text-xs font-bold">
               {[
                 { id: 'all', label: `All (${messages.length})` },
                 { id: 'unread', label: `Unread (${metrics.unread})` },
@@ -459,8 +458,8 @@ export default function ContactPage() {
                   onClick={() => setStatusFilter(tab.id)}
                   className={`px-3.5 py-1.5 rounded-lg transition-all ${
                     statusFilter === tab.id
-                      ? 'bg-white text-gray-900 shadow-sm font-bold'
-                      : 'text-gray-500 hover:text-gray-800'
+                      ? 'bg-black text-white shadow-sm'
+                      : 'text-neutral-500 hover:text-black'
                   }`}
                 >
                   {tab.label}
@@ -472,17 +471,17 @@ export default function ContactPage() {
 
         {/* Table View */}
         {loading ? (
-          <div className="flex flex-col items-center justify-center p-16 text-gray-400 space-y-3">
-            <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+          <div className="flex flex-col items-center justify-center p-16 text-neutral-400 space-y-3">
+            <Loader2 className="w-8 h-8 animate-spin text-black" />
             <p className="text-sm font-medium">Loading customer messages...</p>
           </div>
         ) : filteredMessages.length === 0 ? (
           <div className="text-center py-16 px-4">
-            <div className="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-neutral-100 text-black rounded-2xl flex items-center justify-center mx-auto mb-4">
               <Inbox className="w-8 h-8 stroke-[1.5]" />
             </div>
-            <h3 className="text-base font-bold text-gray-800">No contact messages</h3>
-            <p className="text-gray-500 text-sm mt-1 max-w-sm mx-auto">
+            <h3 className="text-base font-bold text-black">No contact messages</h3>
+            <p className="text-neutral-500 text-sm mt-1 max-w-sm mx-auto">
               {searchTerm || statusFilter !== 'all'
                 ? 'No inquiries match your active filter. Try adjusting your search query.'
                 : 'Customer inquiries submitted via the Contact page will appear here.'}
@@ -490,7 +489,7 @@ export default function ContactPage() {
             {(searchTerm || statusFilter !== 'all') && (
               <button
                 onClick={() => { setSearchTerm(''); setStatusFilter('all'); }}
-                className="mt-4 px-4 py-2 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors"
+                className="mt-4 px-4 py-2 text-xs font-bold uppercase tracking-wider text-black bg-neutral-100 hover:bg-neutral-200 rounded-xl transition-colors"
               >
                 Clear active filters
               </button>
@@ -499,7 +498,7 @@ export default function ContactPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-gray-50/75 border-b border-gray-100 text-gray-500 text-xs uppercase font-semibold tracking-wider">
+              <thead className="bg-neutral-50 border-b border-neutral-200 text-neutral-500 text-[10px] uppercase font-bold tracking-[0.14em]">
                 <tr>
                   <th className="px-6 py-4">Status</th>
                   <th className="px-6 py-4">Sender Info</th>
@@ -508,7 +507,7 @@ export default function ContactPage() {
                   <th className="px-6 py-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-neutral-100">
                 {filteredMessages.map((msg) => {
                   const isUnread = msg.status === 'unread';
                   const isReplied = msg.status === 'replied';
@@ -517,7 +516,7 @@ export default function ContactPage() {
                   return (
                     <tr 
                       key={msg.id} 
-                      className={`hover:bg-blue-50/30 transition-colors group cursor-pointer ${isUnread ? 'bg-blue-50/20' : ''}`}
+                      className={`hover:bg-neutral-50 transition-colors group cursor-pointer ${isUnread ? 'bg-neutral-50/70' : ''}`}
                       onClick={() => {
                         setSelectedMessage(msg);
                         if (isUnread) handleStatusUpdate(msg.id, 'read');
@@ -528,7 +527,7 @@ export default function ContactPage() {
                         {isUnread ? (
                           <button
                             onClick={() => handleStatusUpdate(msg.id, 'read')}
-                            className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 text-amber-700 border border-amber-200 rounded-full text-xs font-bold hover:bg-amber-100 transition-colors shadow-2xs"
+                            className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-50 text-amber-700 border border-amber-200 rounded-full text-xs font-bold hover:bg-amber-100 transition-colors"
                             title="Click to mark as read"
                           >
                             <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
@@ -542,10 +541,10 @@ export default function ContactPage() {
                         ) : (
                           <button
                             onClick={() => handleStatusUpdate(msg.id, 'unread')}
-                            className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-100 text-slate-700 border border-slate-200 rounded-full text-xs font-medium hover:bg-slate-200 transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3 py-1 bg-neutral-100 text-neutral-700 border border-neutral-200 rounded-full text-xs font-medium hover:bg-neutral-200 transition-colors"
                             title="Click to mark as unread"
                           >
-                            <Eye className="w-3.5 h-3.5 text-slate-500" />
+                            <Eye className="w-3.5 h-3.5 text-neutral-500" />
                             Read
                           </button>
                         )}
@@ -555,34 +554,34 @@ export default function ContactPage() {
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
                           <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 border ${
-                            isUnread ? 'bg-blue-600 text-white border-blue-700 shadow-xs' : 'bg-gray-100 text-gray-700 border-gray-200'
+                            isUnread ? 'bg-black text-white border-black' : 'bg-neutral-100 text-neutral-700 border-neutral-200'
                           }`}>
                             {initials}
                           </div>
                           <div>
-                            <p className={`font-bold text-gray-900 ${isUnread ? 'text-blue-900' : ''}`}>
+                            <p className="font-bold text-black">
                               {msg.name || 'Anonymous'}
                             </p>
-                            <p className="text-xs text-gray-500 font-mono">{msg.email}</p>
-                            {msg.phone && <p className="text-[11px] text-gray-400 flex items-center gap-1 mt-0.5"><Phone className="w-3 h-3" />{msg.phone}</p>}
+                            <p className="text-xs text-neutral-500 font-mono">{msg.email}</p>
+                            {msg.phone && <p className="text-[11px] text-neutral-400 flex items-center gap-1 mt-0.5"><Phone className="w-3 h-3" />{msg.phone}</p>}
                           </div>
                         </div>
                       </td>
 
                       {/* Subject & Preview */}
                       <td className="px-6 py-4 max-w-md">
-                        <p className={`font-bold text-gray-900 truncate ${isUnread ? 'text-blue-900' : ''}`}>
+                        <p className="font-bold text-black truncate">
                           {msg.subject || 'No Subject Specified'}
                         </p>
-                        <p className="text-xs text-gray-500 truncate mt-0.5">
+                        <p className="text-xs text-neutral-500 truncate mt-0.5">
                           {msg.message || 'No message content'}
                         </p>
                       </td>
 
                       {/* Date */}
-                      <td className="px-6 py-4 text-xs text-gray-500 font-medium whitespace-nowrap">
+                      <td className="px-6 py-4 text-xs text-neutral-500 font-medium whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-gray-400" />
+                          <Calendar className="w-3.5 h-3.5 text-neutral-400" />
                           <span>{msg.created_at ? new Date(msg.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A'}</span>
                         </div>
                       </td>
@@ -595,7 +594,7 @@ export default function ContactPage() {
                               setSelectedMessage(msg);
                               if (isUnread) handleStatusUpdate(msg.id, 'read');
                             }}
-                            className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all"
+                            className="p-2 text-neutral-500 hover:text-black hover:bg-neutral-100 rounded-xl transition-all"
                             title="Read Message"
                           >
                             <Eye className="w-4 h-4" />
@@ -604,16 +603,16 @@ export default function ContactPage() {
                           {/* Reply via Zoho Modal Button */}
                           <button
                             onClick={() => openReplyModal(msg)}
-                            className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all group-hover:scale-105"
+                            className="p-2 text-neutral-500 hover:text-black hover:bg-neutral-100 rounded-xl transition-all group-hover:scale-105"
                             title="Reply via Zoho Mail"
                           >
-                            <Send className="w-4 h-4 text-blue-600" />
+                            <Send className="w-4 h-4 text-black" />
                           </button>
 
                           <button
                             onClick={() => confirmDelete(msg)}
                             disabled={processingId === msg.id}
-                            className="p-2 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all"
+                            className="p-2 text-neutral-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all"
                             title="Delete Message"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -631,17 +630,17 @@ export default function ContactPage() {
 
       {/* Message Inspection Dossier Modal */}
       {selectedMessage && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden border border-gray-100 animate-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden border border-neutral-200">
             {/* Modal Header */}
-            <div className="px-6 py-5 border-b border-gray-100 flex justify-between items-center bg-gradient-to-r from-blue-50/50 to-indigo-50/50">
+            <div className="px-6 py-5 border-b border-neutral-200 flex justify-between items-center bg-neutral-50">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-md">
+                <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center">
                   <Mail className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-base font-extrabold text-gray-900">Inquiry Dossier</h2>
-                  <p className="text-xs text-gray-500">
+                  <h2 className="text-base font-black uppercase tracking-wider text-black">Inquiry Dossier</h2>
+                  <p className="text-xs text-neutral-500">
                     Received {selectedMessage.created_at ? new Date(selectedMessage.created_at).toLocaleString() : ''}
                   </p>
                 </div>
@@ -678,7 +677,7 @@ export default function ContactPage() {
                 <div>
                   <button
                     onClick={() => handleCopy(selectedMessage.email, 'modal-email')}
-                    className="px-3 py-1.5 bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs"
+                    className="px-3 py-1.5 bg-white border border-gray-200 text-gray-700 hover:bg-gray-100 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm"
                   >
                     {copiedText === 'modal-email' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>Copy Email</span>
@@ -729,7 +728,7 @@ export default function ContactPage() {
                       setSelectedMessage(null);
                       openReplyModal(msg);
                     }}
-                    className="px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 active:scale-95 text-white rounded-xl text-xs font-extrabold transition-all shadow-sm flex items-center gap-2"
+                    className="px-5 py-2.5 bg-black hover:bg-neutral-800 active:scale-95 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-sm flex items-center gap-2"
                   >
                     <Send className="w-4 h-4" /> Reply via Zoho Mail
                   </button>
@@ -739,7 +738,7 @@ export default function ContactPage() {
                       setSelectedMessage(null);
                       confirmDelete(msg);
                     }}
-                    className="p-2 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors"
+                    className="p-2 text-neutral-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors"
                     title="Delete Message"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -753,22 +752,22 @@ export default function ContactPage() {
 
       {/* In-App Zoho Mail Reply Modal */}
       {replyModal.show && replyModal.message && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden border border-gray-100 animate-in zoom-in-95 duration-150 max-h-[92vh] flex flex-col">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden border border-neutral-200 max-h-[92vh] flex flex-col">
             {/* Modal Header */}
-            <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gradient-to-r from-blue-600 to-indigo-600 text-white shrink-0">
+            <div className="px-6 py-4 border-b border-neutral-800 flex justify-between items-center bg-[#141414] text-white shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-xs">
+                <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center">
                   <Send className="w-4 h-4 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm">Reply via Zoho Mail</h3>
-                  <p className="text-xs text-blue-100">Send direct response to {replyModal.message.name || replyModal.to}</p>
+                  <h3 className="font-bold text-sm uppercase tracking-wider">Reply via Zoho Mail</h3>
+                  <p className="text-xs text-neutral-400">Send direct response to {replyModal.message.name || replyModal.to}</p>
                 </div>
               </div>
               <button 
                 onClick={() => setReplyModal(prev => ({ ...prev, show: false }))} 
-                className="p-1.5 text-white/80 hover:text-white hover:bg-white/10 rounded-full transition-colors"
+                className="p-1.5 text-white/70 hover:text-white hover:bg-white/10 rounded-full transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -790,7 +789,7 @@ export default function ContactPage() {
               {/* To & Subject Details */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1">
                     Recipient Email
                   </label>
                   <input
@@ -798,11 +797,11 @@ export default function ContactPage() {
                     value={replyModal.to}
                     onChange={(e) => setReplyModal(prev => ({ ...prev, to: e.target.value }))}
                     required
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-mono focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    className="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-mono focus:bg-white focus:border-black focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1">
                     Subject Line
                   </label>
                   <input
@@ -810,15 +809,15 @@ export default function ContactPage() {
                     value={replyModal.subject}
                     onChange={(e) => setReplyModal(prev => ({ ...prev, subject: e.target.value }))}
                     required
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                    className="w-full px-3 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-medium focus:bg-white focus:border-black focus:outline-none"
                   />
                 </div>
               </div>
 
               {/* Original Inquiry Preview Collapsible */}
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs space-y-1">
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Customer Inquiry:</span>
-                <p className="text-slate-700 italic max-h-24 overflow-y-auto whitespace-pre-wrap leading-relaxed">
+              <div className="p-3 rounded-xl bg-neutral-50 border border-neutral-200 text-xs space-y-1">
+                <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wider">Customer Inquiry:</span>
+                <p className="text-neutral-700 italic max-h-24 overflow-y-auto whitespace-pre-wrap leading-relaxed">
                   "{replyModal.message.message}"
                 </p>
               </div>
@@ -826,27 +825,27 @@ export default function ContactPage() {
               {/* Quick Response Templates */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Quick Snippets:</span>
+                  <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wider">Quick Snippets:</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   <button
                     type="button"
                     onClick={() => applyReplySnippet('solved')}
-                    className="px-2.5 py-1 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-[11px] font-semibold transition-colors"
+                    className="px-2.5 py-1 bg-neutral-100 hover:bg-neutral-200 text-black rounded-lg text-[11px] font-semibold transition-colors"
                   >
                     ✓ Issue Solved
                   </button>
                   <button
                     type="button"
                     onClick={() => applyReplySnippet('order')}
-                    className="px-2.5 py-1 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-[11px] font-semibold transition-colors"
+                    className="px-2.5 py-1 bg-neutral-100 hover:bg-neutral-200 text-black rounded-lg text-[11px] font-semibold transition-colors"
                   >
                     📦 Order Update
                   </button>
                   <button
                     type="button"
                     onClick={() => applyReplySnippet('details')}
-                    className="px-2.5 py-1 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-[11px] font-semibold transition-colors"
+                    className="px-2.5 py-1 bg-neutral-100 hover:bg-neutral-200 text-black rounded-lg text-[11px] font-semibold transition-colors"
                   >
                     ℹ️ Need More Info
                   </button>
@@ -855,7 +854,7 @@ export default function ContactPage() {
 
               {/* Reply Body */}
               <div>
-                <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1">
                   Your Reply Message
                 </label>
                 <textarea
@@ -864,14 +863,14 @@ export default function ContactPage() {
                   onChange={(e) => setReplyModal(prev => ({ ...prev, replyText: e.target.value }))}
                   required
                   placeholder="Type your reply to the customer..."
-                  className="w-full px-3.5 py-2.5 bg-gray-50 focus:bg-white border border-gray-200 rounded-xl text-xs font-normal leading-relaxed focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all resize-y"
+                  className="w-full px-3.5 py-2.5 bg-neutral-50 focus:bg-white border border-neutral-200 rounded-xl text-xs font-normal leading-relaxed focus:border-black focus:outline-none transition-all resize-y"
                 />
               </div>
             </form>
 
             {/* Modal Footer */}
-            <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between gap-3 shrink-0">
-              <span className="text-[11px] text-gray-400 flex items-center gap-1">
+            <div className="px-6 py-4 bg-neutral-50 border-t border-neutral-200 flex items-center justify-between gap-3 shrink-0">
+              <span className="text-[11px] text-neutral-400 flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                 Sent via official Zoho SMTP
               </span>
@@ -880,7 +879,7 @@ export default function ContactPage() {
                 <button
                   type="button"
                   onClick={() => setReplyModal(prev => ({ ...prev, show: false }))}
-                  className="px-4 py-2 bg-gray-200/80 hover:bg-gray-300 text-gray-700 rounded-xl text-xs font-bold transition-colors"
+                  className="px-4 py-2 bg-neutral-200 hover:bg-neutral-300 text-black rounded-xl text-xs font-bold uppercase tracking-wider transition-colors"
                 >
                   Cancel
                 </button>
@@ -888,7 +887,7 @@ export default function ContactPage() {
                   type="submit"
                   form="zoho-reply-form"
                   disabled={replyModal.sending || !replyModal.replyText || !replyModal.to}
-                  className="px-5 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 active:scale-95 text-white rounded-xl text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 disabled:opacity-50"
+                  className="px-5 py-2 bg-black hover:bg-neutral-800 active:scale-95 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 disabled:opacity-50"
                 >
                   {replyModal.sending ? (
                     <>
@@ -910,7 +909,7 @@ export default function ContactPage() {
 
       {/* Delete Confirmation Modal */}
       {deleteModal.show && deleteModal.message && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center border border-gray-100 animate-in zoom-in-95 duration-150">
             <div className="w-14 h-14 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-rose-100">
               <Trash2 className="w-7 h-7 stroke-[1.75]" />

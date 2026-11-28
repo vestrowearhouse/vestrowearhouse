@@ -155,65 +155,70 @@ export default function ShippingPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
+        <Loader2 className="w-8 h-8 text-black animate-spin" />
       </div>
     );
   }
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">Shipping Management</h1>
+    <div className="max-w-7xl mx-auto space-y-6 pb-8">
+      <div className="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-bold tracking-[0.16em] uppercase text-neutral-400 mb-1">
+            Logistics & Rates
+          </p>
+          <h1 className="text-2xl font-black uppercase tracking-wider text-black">Shipping Management</h1>
+        </div>
         <div className="flex gap-2">
           <button 
             onClick={() => { setItemType('zone'); resetForm(); setShowModal(true); }}
-            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
+            className="px-4 py-2 bg-white border border-neutral-200 hover:border-black rounded-xl text-xs font-bold uppercase tracking-wider text-black flex items-center gap-2 transition-colors"
           >
             <Globe className="w-4 h-4" />
             Add Zone
           </button>
           <button 
             onClick={() => { setItemType('method'); resetForm(); setShowModal(true); }}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+            className="px-4 py-2 bg-black text-white rounded-xl hover:bg-neutral-800 text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors"
           >
-            <Plus className="w-5 h-5" />
+            <Plus className="w-4 h-4" />
             Add Method
           </button>
         </div>
       </div>
 
       {/* Shipping Zones */}
-      <div className="bg-white rounded-xl shadow-sm p-6 mb-6">
-        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          <Globe className="w-5 h-5" />
+      <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-6">
+        <h2 className="text-sm font-black uppercase tracking-wider text-black mb-4 flex items-center gap-2">
+          <Globe className="w-4 h-4" />
           Shipping Zones
         </h2>
         {zones.length === 0 ? (
-          <p className="text-gray-500 text-center py-8">No shipping zones defined</p>
+          <p className="text-neutral-400 text-xs text-center py-8">No shipping zones defined</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {zones.map((zone) => (
-              <div key={zone._id} className="border rounded-lg p-4">
+              <div key={zone._id} className="border border-neutral-200 hover:border-black transition-colors rounded-2xl p-4">
                 <div className="flex items-start justify-between mb-2">
-                  <h3 className="font-semibold">{zone.name}</h3>
+                  <h3 className="font-bold text-black">{zone.name}</h3>
                   <button
                     onClick={() => toggleActive(zone, 'zone')}
-                    className={zone.isActive ? 'text-green-600' : 'text-gray-400'}
+                    className={zone.isActive ? 'text-emerald-600' : 'text-neutral-400'}
                   >
                     {zone.isActive ? <ToggleRight className="w-5 h-5" /> : <ToggleLeft className="w-5 h-5" />}
                   </button>
                 </div>
-                <p className="text-sm text-gray-500 mb-2">{zone.countries?.join(', ')}</p>
-                <div className="flex gap-2">
+                <p className="text-xs text-neutral-500 mb-3">{zone.countries?.join(', ')}</p>
+                <div className="flex gap-3">
                   <button 
                     onClick={() => handleEdit(zone, 'zone')}
-                    className="text-blue-600 hover:underline text-sm"
+                    className="text-black hover:underline text-xs font-bold uppercase tracking-wider"
                   >
                     Edit
                   </button>
                   <button 
                     onClick={() => handleDelete(zone, 'zone')}
-                    className="text-red-600 hover:underline text-sm"
+                    className="text-rose-600 hover:underline text-xs font-bold uppercase tracking-wider"
                   >
                     Delete
                   </button>
@@ -225,73 +230,73 @@ export default function ShippingPage() {
       </div>
 
       {/* Shipping Methods */}
-      <div className="bg-white rounded-xl shadow-sm p-6">
-        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          <Truck className="w-5 h-5" />
+      <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-6">
+        <h2 className="text-sm font-black uppercase tracking-wider text-black mb-4 flex items-center gap-2">
+          <Truck className="w-4 h-4" />
           Shipping Methods
         </h2>
         {methods.length === 0 ? (
-          <p className="text-gray-500 text-center py-8">No shipping methods defined</p>
+          <p className="text-neutral-400 text-xs text-center py-8">No shipping methods defined</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-gray-50">
+              <thead className="bg-neutral-50 border-b border-neutral-200">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Method</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Type</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Cost</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Min Order</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Free Over</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Delivery</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Status</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase">Actions</th>
+                  <th className="px-4 py-3 text-left text-[10px] font-bold text-neutral-500 uppercase tracking-[0.14em]">Method</th>
+                  <th className="px-4 py-3 text-left text-[10px] font-bold text-neutral-500 uppercase tracking-[0.14em]">Type</th>
+                  <th className="px-4 py-3 text-left text-[10px] font-bold text-neutral-500 uppercase tracking-[0.14em]">Cost</th>
+                  <th className="px-4 py-3 text-left text-[10px] font-bold text-neutral-500 uppercase tracking-[0.14em]">Min Order</th>
+                  <th className="px-4 py-3 text-left text-[10px] font-bold text-neutral-500 uppercase tracking-[0.14em]">Free Over</th>
+                  <th className="px-4 py-3 text-left text-[10px] font-bold text-neutral-500 uppercase tracking-[0.14em]">Delivery</th>
+                  <th className="px-4 py-3 text-left text-[10px] font-bold text-neutral-500 uppercase tracking-[0.14em]">Status</th>
+                  <th className="px-4 py-3 text-left text-[10px] font-bold text-neutral-500 uppercase tracking-[0.14em]">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody className="divide-y divide-neutral-100 text-xs">
                 {methods.map((method) => (
-                  <tr key={method._id} className="hover:bg-gray-50">
+                  <tr key={method._id} className="hover:bg-neutral-50">
                     <td className="px-4 py-4">
-                      <div className="font-medium">{method.name}</div>
+                      <div className="font-bold text-black">{method.name}</div>
                       {method.description && (
-                        <div className="text-sm text-gray-500">{method.description}</div>
+                        <div className="text-[11px] text-neutral-500">{method.description}</div>
                       )}
                     </td>
                     <td className="px-4 py-4">
-                      <span className="flex items-center gap-1 capitalize">
+                      <span className="flex items-center gap-1 capitalize font-medium text-neutral-700">
                         {getTypeIcon(method.type)}
                         {method.type.replace('_', ' ')}
                       </span>
                     </td>
-                    <td className="px-4 py-4">৳{method.cost}</td>
-                    <td className="px-4 py-4">৳{method.minimumOrderAmount || 0}</td>
-                    <td className="px-4 py-4">
+                    <td className="px-4 py-4 font-mono font-bold text-black">৳{method.cost}</td>
+                    <td className="px-4 py-4 font-mono">৳{method.minimumOrderAmount || 0}</td>
+                    <td className="px-4 py-4 font-mono">
                       {method.freeShippingThreshold ? `৳${method.freeShippingThreshold}` : '-'}
                     </td>
                     <td className="px-4 py-4">
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-4 h-4 text-gray-400" />
+                      <span className="flex items-center gap-1 text-neutral-600">
+                        <Clock className="w-3.5 h-3.5 text-neutral-400" />
                         {method.estimatedDeliveryDays} days
                       </span>
                     </td>
                     <td className="px-4 py-4">
                       <button
                         onClick={() => toggleActive(method, 'method')}
-                        className={method.isActive ? 'text-green-600' : 'text-gray-400'}
+                        className={method.isActive ? 'text-emerald-600' : 'text-neutral-400'}
                       >
                         {method.isActive ? <ToggleRight className="w-5 h-5" /> : <ToggleLeft className="w-5 h-5" />}
                       </button>
                     </td>
                     <td className="px-4 py-4">
-                      <div className="flex gap-2">
+                      <div className="flex gap-1.5">
                         <button 
                           onClick={() => handleEdit(method, 'method')}
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
+                          className="p-2 text-neutral-600 hover:text-black hover:bg-neutral-100 rounded-lg"
                         >
                           <Edit className="w-4 h-4" />
                         </button>
                         <button 
                           onClick={() => handleDelete(method, 'method')}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                          className="p-2 text-rose-600 hover:bg-rose-50 rounded-lg"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -307,44 +312,44 @@ export default function ShippingPage() {
 
       {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl w-full max-w-xl">
-            <div className="flex items-center justify-between p-6 border-b">
-              <h2 className="text-xl font-bold text-gray-900">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl w-full max-w-xl border border-neutral-200 shadow-2xl">
+            <div className="flex items-center justify-between p-6 border-b border-neutral-200">
+              <h2 className="text-base font-black uppercase tracking-wider text-black">
                 {editingItem ? `Edit ${itemType === 'zone' ? 'Zone' : 'Method'}` : `Add ${itemType === 'zone' ? 'Zone' : 'Method'}`}
               </h2>
-              <button onClick={() => setShowModal(false)} className="p-2 hover:bg-gray-100 rounded-lg">
-                <X className="w-5 h-5 text-gray-600" />
+              <button onClick={() => setShowModal(false)} className="p-2 hover:bg-neutral-100 rounded-lg">
+                <X className="w-4 h-4 text-neutral-600" />
               </button>
             </div>
             
             <form onSubmit={handleSubmit} className="p-6 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-1">
                   {itemType === 'zone' ? 'Zone Name *' : 'Method Name *'}
                 </label>
                 <input
                   type="text"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 border border-neutral-200 rounded-xl focus:border-black focus:outline-none text-sm"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-1">Description</label>
                 <input
                   type="text"
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2 border border-neutral-200 rounded-xl focus:border-black focus:outline-none text-sm"
                 />
               </div>
 
               {itemType === 'zone' ? (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Countries (comma separated)</label>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-1">Countries (comma separated)</label>
                   <input
                     type="text"
                     value={formData.countries?.join(', ')}
@@ -352,18 +357,18 @@ export default function ShippingPage() {
                       ...formData, 
                       countries: e.target.value.split(',').map(c => c.trim()).filter(Boolean)
                     })}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-4 py-2 border border-neutral-200 rounded-xl focus:border-black focus:outline-none text-sm"
                     placeholder="Bangladesh, India, USA"
                   />
                 </div>
               ) : (
                 <>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Method Type</label>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-1">Method Type</label>
                     <select
                       value={formData.type}
                       onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-4 py-2 border border-neutral-200 rounded-xl focus:border-black focus:outline-none text-sm"
                     >
                       <option value="flat_rate">Flat Rate</option>
                       <option value="free_shipping">Free Shipping</option>
@@ -374,22 +379,22 @@ export default function ShippingPage() {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Shipping Cost (৳)</label>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-1">Shipping Cost (৳)</label>
                       <input
                         type="number"
                         value={formData.cost}
                         onChange={(e) => setFormData({ ...formData, cost: parseFloat(e.target.value) })}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-4 py-2 border border-neutral-200 rounded-xl focus:border-black focus:outline-none text-sm"
                         min="0"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Min Order Amount (৳)</label>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-1">Min Order Amount (৳)</label>
                       <input
                         type="number"
                         value={formData.minimumOrderAmount}
                         onChange={(e) => setFormData({ ...formData, minimumOrderAmount: parseFloat(e.target.value) })}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-4 py-2 border border-neutral-200 rounded-xl focus:border-black focus:outline-none text-sm"
                         min="0"
                       />
                     </div>
@@ -397,22 +402,22 @@ export default function ShippingPage() {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Free Shipping Threshold (৳)</label>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-1">Free Shipping Threshold (৳)</label>
                       <input
                         type="number"
                         value={formData.freeShippingThreshold}
                         onChange={(e) => setFormData({ ...formData, freeShippingThreshold: e.target.value })}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-4 py-2 border border-neutral-200 rounded-xl focus:border-black focus:outline-none text-sm"
                         placeholder="Leave empty to disable"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Estimated Delivery (days)</label>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-1">Estimated Delivery (days)</label>
                       <input
                         type="number"
                         value={formData.estimatedDeliveryDays}
                         onChange={(e) => setFormData({ ...formData, estimatedDeliveryDays: parseInt(e.target.value) })}
-                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-4 py-2 border border-neutral-200 rounded-xl focus:border-black focus:outline-none text-sm"
                         min="1"
                       />
                     </div>
@@ -426,9 +431,9 @@ export default function ShippingPage() {
                     type="checkbox"
                     checked={formData.isActive}
                     onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                    className="w-4 h-4 text-blue-600"
+                    className="w-4 h-4 accent-black"
                   />
-                  <span className="text-sm text-gray-700">Active</span>
+                  <span className="text-xs font-semibold text-neutral-700">Active</span>
                 </label>
                 {itemType === 'method' && (
                   <label className="flex items-center gap-2">
@@ -436,24 +441,24 @@ export default function ShippingPage() {
                       type="checkbox"
                       checked={formData.isDefault}
                       onChange={(e) => setFormData({ ...formData, isDefault: e.target.checked })}
-                      className="w-4 h-4 text-blue-600"
+                      className="w-4 h-4 accent-black"
                     />
-                    <span className="text-sm text-gray-700">Default Method</span>
+                    <span className="text-xs font-semibold text-neutral-700">Default Method</span>
                   </label>
                 )}
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t">
+              <div className="flex justify-end gap-3 pt-4 border-t border-neutral-200">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-gray-700"
+                  className="px-5 py-2 border border-neutral-200 rounded-xl hover:bg-neutral-50 text-xs font-bold uppercase tracking-wider text-neutral-700"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                  className="px-5 py-2 bg-black text-white rounded-xl hover:bg-neutral-800 text-xs font-bold uppercase tracking-wider"
                 >
                   {editingItem ? 'Update' : 'Create'}
                 </button>

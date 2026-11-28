@@ -169,25 +169,25 @@ export default function SettingsPage() {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center py-28 text-gray-500">
-        <Loader2 className="w-9 h-9 text-blue-600 animate-spin mb-3" />
-        <p className="text-sm font-medium">Loading system configurations...</p>
+      <div className="flex flex-col items-center justify-center py-28 text-neutral-500">
+        <Loader2 className="w-9 h-9 text-black animate-spin mb-3" />
+        <p className="text-xs font-bold uppercase tracking-wider">Loading system configurations...</p>
       </div>
     );
   }
 
   return (
-    <div className="w-full space-y-6">
+    <div className="max-w-7xl mx-auto space-y-6 pb-8">
       {/* Page Header with Quick Save */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-gray-200/80 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-neutral-200 shadow-sm">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-extrabold text-gray-900 tracking-tight">System Settings</h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200/60">
+            <h1 className="text-2xl font-black uppercase tracking-wider text-black">System Settings</h1>
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-neutral-100 text-black border border-neutral-200">
               Live Config
             </span>
           </div>
-          <p className="text-gray-500 text-sm mt-1">
+          <p className="text-neutral-500 text-xs mt-1">
             Manage global website branding, homepage modules, contact hotlines, and social profiles
           </p>
         </div>
@@ -197,7 +197,7 @@ export default function SettingsPage() {
             type="button"
             onClick={handleSubmit}
             disabled={saving}
-            className="px-5 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 font-bold text-sm flex items-center gap-2 disabled:opacity-70 transition shadow-sm"
+            className="px-5 py-2.5 bg-black text-white rounded-xl hover:bg-neutral-800 font-bold uppercase tracking-wider text-xs flex items-center gap-2 disabled:opacity-70 transition shadow-sm"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             <span>{saving ? 'Saving...' : 'Save Settings'}</span>
@@ -207,7 +207,7 @@ export default function SettingsPage() {
 
       {/* Alert / Notification Banner */}
       {message.text && (
-        <div className={`p-4 rounded-xl flex items-center gap-3 shadow-xs animate-in fade-in slide-in-from-top-2 duration-200 ${
+        <div className={`p-4 rounded-xl flex items-center gap-3 shadow-sm ${
           message.type === 'success' 
             ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' 
             : 'bg-rose-50 text-rose-800 border border-rose-200'
@@ -220,43 +220,43 @@ export default function SettingsPage() {
       <form onSubmit={handleSubmit} className="space-y-6">
         
         {/* ── 1. Homepage Modules & Section Visibility (Full Width Card) ── */}
-        <div className="bg-white p-6 rounded-2xl shadow-xs border border-gray-200/80">
-          <div className="flex items-center gap-3 mb-5 border-b border-gray-100 pb-4">
-            <div className="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-neutral-200">
+          <div className="flex items-center gap-3 mb-5 border-b border-neutral-100 pb-4">
+            <div className="w-10 h-10 bg-black text-white rounded-xl flex items-center justify-center">
               <Layers className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-gray-900">Homepage Modules & Section Visibility</h2>
-              <p className="text-xs text-gray-500">Show or hide specific promotional and navigation blocks from the website homepage</p>
+              <h2 className="text-sm font-black uppercase tracking-wider text-black">Homepage Modules & Section Visibility</h2>
+              <p className="text-xs text-neutral-500">Show or hide specific promotional and navigation blocks from the website homepage</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Quick Channels Shortcut Icons */}
-            <div className="flex flex-col justify-between p-4 bg-gray-50/80 hover:bg-gray-50 rounded-xl border border-gray-200/80 transition">
+            <div className="flex flex-col justify-between p-4 bg-neutral-50 hover:bg-white rounded-xl border border-neutral-200 transition">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   <div className="flex items-center gap-2">
-                    <Smartphone className="w-4 h-4 text-blue-600" />
-                    <h3 className="text-sm font-bold text-gray-900">Mobile Shortcut Icons</h3>
+                    <Smartphone className="w-4 h-4 text-black" />
+                    <h3 className="text-sm font-bold text-black">Mobile Shortcut Icons</h3>
                   </div>
                   <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
                     quickChannelsEnabled 
-                      ? 'bg-green-100 text-green-700 border border-green-200' 
-                      : 'bg-rose-100 text-rose-700 border border-rose-200'
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
+                      : 'bg-rose-50 text-rose-700 border border-rose-200'
                   }`}>
                     {quickChannelsEnabled ? '✓ Visible on Home' : '✕ Hidden from Home'}
                   </span>
                 </div>
-                <p className="text-xs text-gray-500 leading-relaxed">
+                <p className="text-xs text-neutral-500 leading-relaxed">
                   Controls the 10-icon shortcut grid (Mega Deals, Low Price, Flash Sale, etc.) on the mobile homepage.
                 </p>
               </div>
 
-              <div className="flex items-center justify-between gap-3 mt-4 pt-3 border-t border-gray-200/60">
+              <div className="flex items-center justify-between gap-3 mt-4 pt-3 border-t border-neutral-200">
                 <Link 
                   href="/admin/quick-channels" 
-                  className="text-xs font-semibold text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1"
+                  className="text-xs font-bold text-black hover:underline flex items-center gap-1"
                 >
                   Configure Icons &rarr;
                 </Link>
@@ -265,10 +265,10 @@ export default function SettingsPage() {
                   type="button"
                   disabled={togglingChannels}
                   onClick={handleToggleQuickChannels}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition shadow-xs flex items-center gap-1.5 ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition flex items-center gap-1.5 ${
                     quickChannelsEnabled
                       ? 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200'
-                      : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                      : 'bg-black text-white hover:bg-neutral-800'
                   }`}
                 >
                   {togglingChannels ? (
@@ -283,27 +283,27 @@ export default function SettingsPage() {
             </div>
 
             {/* Flash Sale Module Link */}
-            <div className="flex flex-col justify-between p-4 bg-gray-50/80 hover:bg-gray-50 rounded-xl border border-gray-200/80 transition">
+            <div className="flex flex-col justify-between p-4 bg-neutral-50 hover:bg-white rounded-xl border border-neutral-200 transition">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   <div className="flex items-center gap-2">
-                    <Zap className="w-4 h-4 text-amber-500" />
-                    <h3 className="text-sm font-bold text-gray-900">Flash Sale Countdown Section</h3>
+                    <Zap className="w-4 h-4 text-black" />
+                    <h3 className="text-sm font-bold text-black">Flash Sale Countdown Section</h3>
                   </div>
-                  <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                  <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                     Active Module
                   </span>
                 </div>
-                <p className="text-xs text-gray-500 leading-relaxed">
+                <p className="text-xs text-neutral-500 leading-relaxed">
                   Controls the live countdown timer, discount campaigns, and flash sale cards shown on the homepage.
                 </p>
               </div>
 
-              <div className="flex items-center justify-between gap-3 mt-4 pt-3 border-t border-gray-200/60">
-                <span className="text-xs text-gray-400">Homepage Banner Slot</span>
+              <div className="flex items-center justify-between gap-3 mt-4 pt-3 border-t border-neutral-200">
+                <span className="text-xs text-neutral-400">Homepage Banner Slot</span>
                 <Link 
                   href="/admin/flash-sale" 
-                  className="px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-xs font-bold text-gray-700 hover:bg-gray-100 transition shadow-2xs"
+                  className="px-3 py-1.5 bg-black text-white rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-neutral-800 transition"
                 >
                   Manage Flash Sale &rarr;
                 </Link>
@@ -319,64 +319,64 @@ export default function SettingsPage() {
           <div className="space-y-6">
             
             {/* General Settings */}
-            <div className="bg-white p-6 rounded-2xl shadow-xs border border-gray-200/80">
-              <div className="flex items-center gap-3 mb-5 border-b border-gray-100 pb-4">
-                <div className="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-neutral-200">
+              <div className="flex items-center gap-3 mb-5 border-b border-neutral-100 pb-4">
+                <div className="w-10 h-10 bg-black text-white rounded-xl flex items-center justify-center">
                   <Globe className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-gray-900">General Information</h2>
-                  <p className="text-xs text-gray-500">Site title, branding name, and search tagline</p>
+                  <h2 className="text-sm font-black uppercase tracking-wider text-black">General Information</h2>
+                  <p className="text-xs text-neutral-500">Site title, branding name, and search tagline</p>
                 </div>
               </div>
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Site Name</label>
+                  <label className="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1.5">Site Name</label>
                   <input 
                     type="text" 
                     name="site_name" 
                     value={formData.site_name} 
                     onChange={handleChange} 
-                    className="w-full px-3.5 py-2.5 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none transition" 
-                    placeholder="e.g. StellarMartBD" 
+                    className="w-full px-3.5 py-2.5 bg-neutral-50 hover:bg-white focus:bg-white border border-neutral-200 rounded-xl text-sm focus:border-black focus:ring-2 focus:ring-black/10 focus:outline-none transition" 
+                    placeholder="e.g. Vestro Wear House" 
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Site Tagline</label>
+                  <label className="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1.5">Site Tagline</label>
                   <input 
                     type="text" 
                     name="site_tagline" 
                     value={formData.site_tagline} 
                     onChange={handleChange} 
-                    className="w-full px-3.5 py-2.5 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none transition" 
-                    placeholder="e.g. Your Premium E-commerce Partner" 
+                    className="w-full px-3.5 py-2.5 bg-neutral-50 hover:bg-white focus:bg-white border border-neutral-200 rounded-xl text-sm focus:border-black focus:ring-2 focus:ring-black/10 focus:outline-none transition" 
+                    placeholder="e.g. Premium Luxury Streetwear" 
                   />
                 </div>
               </div>
             </div>
 
             {/* Branding & Logo */}
-            <div className="bg-white p-6 rounded-2xl shadow-xs border border-gray-200/80">
-              <div className="flex items-center gap-3 mb-5 border-b border-gray-100 pb-4">
-                <div className="p-2.5 bg-purple-50 text-purple-600 rounded-xl">
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-neutral-200">
+              <div className="flex items-center gap-3 mb-5 border-b border-neutral-100 pb-4">
+                <div className="w-10 h-10 bg-black text-white rounded-xl flex items-center justify-center">
                   <ImageIcon className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-gray-900">Branding & Logo</h2>
-                  <p className="text-xs text-gray-500">Website navbar header logo image</p>
+                  <h2 className="text-sm font-black uppercase tracking-wider text-black">Branding & Logo</h2>
+                  <p className="text-xs text-neutral-500">Website navbar header logo image</p>
                 </div>
               </div>
 
               <div className="space-y-4">
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider">Logo URL</label>
+                    <label className="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider">Logo URL</label>
                     <button
                       type="button"
                       onClick={() => logoInputRef.current?.click()}
                       disabled={uploadingLogo}
-                      className="text-xs font-bold text-purple-600 hover:text-purple-700 flex items-center gap-1"
+                      className="text-xs font-bold text-black hover:underline flex items-center gap-1"
                     >
                       {uploadingLogo ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
                       <span>{uploadingLogo ? 'Uploading...' : 'Upload New Logo'}</span>
@@ -394,18 +394,18 @@ export default function SettingsPage() {
                     name="logo_url" 
                     value={formData.logo_url} 
                     onChange={handleChange} 
-                    className="w-full px-3.5 py-2.5 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 focus:outline-none transition font-mono text-xs" 
+                    className="w-full px-3.5 py-2.5 bg-neutral-50 hover:bg-white focus:bg-white border border-neutral-200 rounded-xl focus:border-black focus:ring-2 focus:ring-black/10 focus:outline-none transition font-mono text-xs" 
                     placeholder="https://example.com/logo.png" 
                   />
                 </div>
 
                 {formData.logo_url && (
-                  <div className="p-4 bg-gray-50 rounded-xl border border-gray-200 flex items-center justify-between gap-4">
+                  <div className="p-4 bg-neutral-50 rounded-xl border border-neutral-200 flex items-center justify-between gap-4">
                     <div className="space-y-1">
-                      <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">Live Logo Preview</span>
-                      <span className="text-xs text-gray-400">Renders directly in header navbar</span>
+                      <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wider block">Live Logo Preview</span>
+                      <span className="text-xs text-neutral-400">Renders directly in header navbar</span>
                     </div>
-                    <div className="p-2.5 bg-white rounded-xl border border-gray-200 shadow-2xs shrink-0 max-w-[180px]">
+                    <div className="p-2.5 bg-white rounded-xl border border-neutral-200 shrink-0 max-w-[180px]">
                       <img 
                         src={formData.logo_url} 
                         alt="Logo Preview" 
@@ -424,57 +424,57 @@ export default function SettingsPage() {
           <div className="space-y-6">
             
             {/* Contact Details */}
-            <div className="bg-white p-6 rounded-2xl shadow-xs border border-gray-200/80">
-              <div className="flex items-center gap-3 mb-5 border-b border-gray-100 pb-4">
-                <div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-neutral-200">
+              <div className="flex items-center gap-3 mb-5 border-b border-neutral-100 pb-4">
+                <div className="w-10 h-10 bg-black text-white rounded-xl flex items-center justify-center">
                   <Mail className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-gray-900">Contact Details & Hotlines</h2>
-                  <p className="text-xs text-gray-500">Displayed in footer, contact page, and order help</p>
+                  <h2 className="text-sm font-black uppercase tracking-wider text-black">Contact Details & Hotlines</h2>
+                  <p className="text-xs text-neutral-500">Displayed in footer, contact page, and order help</p>
                 </div>
               </div>
 
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                      <Mail className="w-3.5 h-3.5 text-gray-400" /> Support Email
+                    <label className="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                      <Mail className="w-3.5 h-3.5 text-neutral-400" /> Support Email
                     </label>
                     <input 
                       type="email" 
                       name="email" 
                       value={formData.email} 
                       onChange={handleChange} 
-                      className="w-full px-3.5 py-2.5 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition" 
-                      placeholder="support@stellarmartbd.com" 
+                      className="w-full px-3.5 py-2.5 bg-neutral-50 hover:bg-white focus:bg-white border border-neutral-200 rounded-xl text-sm focus:border-black focus:ring-2 focus:ring-black/10 focus:outline-none transition" 
+                      placeholder="support@vestrowearhouse.shop" 
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                      <PhoneCall className="w-3.5 h-3.5 text-gray-400" /> Phone & WhatsApp
+                    <label className="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                      <PhoneCall className="w-3.5 h-3.5 text-neutral-400" /> Phone & WhatsApp
                     </label>
                     <input 
                       type="text" 
                       name="phone" 
                       value={formData.phone} 
                       onChange={handleChange} 
-                      className="w-full px-3.5 py-2.5 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition font-medium" 
+                      className="w-full px-3.5 py-2.5 bg-neutral-50 hover:bg-white focus:bg-white border border-neutral-200 rounded-xl text-sm focus:border-black focus:ring-2 focus:ring-black/10 focus:outline-none transition font-medium" 
                       placeholder="+880 1606-069754" 
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-gray-400" /> Office / Store Address
+                  <label className="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-neutral-400" /> Office / Store Address
                   </label>
                   <textarea 
                     name="address" 
                     value={formData.address} 
                     onChange={handleChange} 
                     rows="3" 
-                    className="w-full px-3.5 py-2.5 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition resize-none" 
+                    className="w-full px-3.5 py-2.5 bg-neutral-50 hover:bg-white focus:bg-white border border-neutral-200 rounded-xl text-sm focus:border-black focus:ring-2 focus:ring-black/10 focus:outline-none transition resize-none" 
                     placeholder="House #12, Road #5, Dhanmondi, Dhaka, Bangladesh"
                   />
                 </div>
@@ -482,49 +482,49 @@ export default function SettingsPage() {
             </div>
 
             {/* Social Media Links */}
-            <div className="bg-white p-6 rounded-2xl shadow-xs border border-gray-200/80">
-              <div className="flex items-center gap-3 mb-5 border-b border-gray-100 pb-4">
-                <div className="p-2.5 bg-orange-50 text-orange-600 rounded-xl">
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-neutral-200">
+              <div className="flex items-center gap-3 mb-5 border-b border-neutral-100 pb-4">
+                <div className="w-10 h-10 bg-black text-white rounded-xl flex items-center justify-center">
                   <Share2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-gray-900">Social Media Channels</h2>
-                  <p className="text-xs text-gray-500">Official social links shown on website footer</p>
+                  <h2 className="text-sm font-black uppercase tracking-wider text-black">Social Media Channels</h2>
+                  <p className="text-xs text-neutral-500">Official social links shown on website footer</p>
                 </div>
               </div>
 
               <div className="space-y-3.5">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Facebook Page</label>
+                  <label className="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1">Facebook Page</label>
                   <input 
                     type="url" 
                     name="facebook_url" 
                     value={formData.facebook_url} 
                     onChange={handleChange} 
-                    className="w-full px-3.5 py-2 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none transition font-mono text-xs" 
-                    placeholder="https://www.facebook.com/stellarmartbd" 
+                    className="w-full px-3.5 py-2 bg-neutral-50 hover:bg-white focus:bg-white border border-neutral-200 rounded-xl focus:border-black focus:ring-2 focus:ring-black/10 focus:outline-none transition font-mono text-xs" 
+                    placeholder="https://www.facebook.com/vestrowearhouse" 
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Instagram Profile</label>
+                  <label className="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1">Instagram Profile</label>
                   <input 
                     type="url" 
                     name="instagram_url" 
                     value={formData.instagram_url} 
                     onChange={handleChange} 
-                    className="w-full px-3.5 py-2 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none transition font-mono text-xs" 
-                    placeholder="https://www.instagram.com/stellarmartbd" 
+                    className="w-full px-3.5 py-2 bg-neutral-50 hover:bg-white focus:bg-white border border-neutral-200 rounded-xl focus:border-black focus:ring-2 focus:ring-black/10 focus:outline-none transition font-mono text-xs" 
+                    placeholder="https://www.instagram.com/vestrowearhouse" 
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">YouTube Channel</label>
+                  <label className="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1">YouTube Channel</label>
                   <input 
                     type="url" 
                     name="youtube_url" 
                     value={formData.youtube_url} 
                     onChange={handleChange} 
-                    className="w-full px-3.5 py-2 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none transition font-mono text-xs" 
-                    placeholder="https://www.youtube.com/@stellarmartbd" 
+                    className="w-full px-3.5 py-2 bg-neutral-50 hover:bg-white focus:bg-white border border-neutral-200 rounded-xl focus:border-black focus:ring-2 focus:ring-black/10 focus:outline-none transition font-mono text-xs" 
+                    placeholder="https://www.youtube.com/@vestrowearhouse" 
                   />
                 </div>
               </div>
@@ -535,17 +535,17 @@ export default function SettingsPage() {
         </div>
 
         {/* ── Bottom Save Action Bar ── */}
-        <div className="bg-white p-5 rounded-2xl border border-gray-200/80 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="text-xs text-gray-500">
-            Click <strong>Save All Settings</strong> to publish changes across the storefront instantly.
+        <div className="bg-white p-5 rounded-2xl border border-neutral-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="text-xs text-neutral-500">
+            Click <strong className="text-black">Save All Settings</strong> to publish changes across the storefront instantly.
           </div>
 
           <button 
             type="submit" 
             disabled={saving}
-            className="w-full sm:w-auto px-8 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-70 transition shadow-sm"
+            className="w-full sm:w-auto px-8 py-3 bg-black text-white rounded-xl hover:bg-neutral-800 font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 disabled:opacity-70 transition shadow-sm"
           >
-            {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             <span>{saving ? 'Saving System Settings...' : 'Save All Settings'}</span>
           </button>
         </div>

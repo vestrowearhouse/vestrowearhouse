@@ -261,7 +261,7 @@ const CategoryModal = ({ category, categories, onSave, onCancel, isSaving = fals
                 type="button" 
                 onClick={handleGenerateAIIcons}
                 disabled={isGeneratingIcon}
-                className="text-xs bg-purple-100 text-purple-700 hover:bg-purple-200 font-medium px-3 py-1.5 rounded flex items-center gap-1 transition-colors disabled:opacity-50"
+                className="text-xs bg-black text-white hover:bg-neutral-800 font-medium px-3 py-1.5 rounded-lg flex items-center gap-1 transition-colors disabled:opacity-50"
               >
                 {isGeneratingIcon ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
                 Generate with AI
@@ -610,13 +610,13 @@ const CategoryLayoutManager = ({ categories }) => {
     const hasOverride = typeof current === 'object' && current !== null && current.hasOverride;
 
     return (
-      <div key={`${type}-${index}`} className={`bg-gray-50 border ${hasOverride ? 'border-purple-300 bg-purple-50/30' : 'border-gray-200'} rounded-lg p-2 flex flex-col gap-1 items-center justify-center text-xs relative group`}>
+      <div key={`${type}-${index}`} className={`bg-neutral-50 border ${hasOverride ? 'border-black bg-neutral-100' : 'border-neutral-200'} rounded-lg p-2 flex flex-col gap-1 items-center justify-center text-xs relative group`}>
         <div className="flex justify-between w-full items-center">
-          <span className="text-gray-400 font-medium text-[10px]">Slot {index + 1}</span>
+          <span className="text-neutral-400 font-medium text-[10px]">Slot {index + 1}</span>
           {id && (
             <button 
               onClick={() => openSlotEditor(type, index)}
-              className="text-purple-600 hover:bg-purple-100 p-1 rounded transition-colors"
+              className="text-black hover:bg-neutral-200 p-1 rounded transition-colors"
               title="Customize Slot Icon"
             >
               <Edit size={12} />
@@ -671,7 +671,7 @@ const CategoryLayoutManager = ({ categories }) => {
                     type="button" 
                     onClick={handleGenerateAIIcons}
                     disabled={isGeneratingIcon}
-                    className="text-xs bg-purple-100 text-purple-700 hover:bg-purple-200 font-medium px-3 py-1.5 rounded flex items-center gap-1 transition-colors disabled:opacity-50"
+                    className="text-xs bg-black text-white hover:bg-neutral-800 font-medium px-3 py-1.5 rounded-lg flex items-center gap-1 transition-colors disabled:opacity-50"
                   >
                     {isGeneratingIcon ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
                     Generate with AI
@@ -951,7 +951,7 @@ export default function CategoriesPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/admin/categories/bulk"
-            className="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-medium py-2.5 px-4 rounded-lg shadow-sm transition-colors flex items-center gap-2 text-sm"
+            className="bg-neutral-100 hover:bg-neutral-200 text-black border border-neutral-200 font-medium py-2.5 px-4 rounded-lg shadow-sm transition-colors flex items-center gap-2 text-sm"
           >
             <span>📑</span>
             Bulk Add Categories
@@ -1109,7 +1109,7 @@ export default function CategoriesPage() {
               <button
                 onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                 disabled={currentPage === 1}
-                className="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 transition-all bg-white shadow-xs"
+                className="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 transition-all bg-white shadow-sm"
               >
                 <ChevronLeft className="w-3.5 h-3.5" /> Prev
               </button>
@@ -1137,7 +1137,7 @@ export default function CategoriesPage() {
               <button
                 onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                 disabled={currentPage === totalPages}
-                className="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 transition-all bg-white shadow-xs"
+                className="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 transition-all bg-white shadow-sm"
               >
                 Next <ChevronRight className="w-3.5 h-3.5" />
               </button>

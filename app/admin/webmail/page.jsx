@@ -436,7 +436,7 @@ export default function WebmailPage() {
       )}
 
       {/* Hero Header Banner */}
-      <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-sky-700 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+      <div className="bg-[#141414] border border-neutral-800 rounded-3xl p-6 sm:p-8 text-white shadow-sm relative overflow-hidden">
         <div className="absolute right-0 top-0 translate-x-12 -translate-y-12 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
@@ -448,14 +448,14 @@ export default function WebmailPage() {
               <Mail className="w-7 h-7 text-sky-300" />
               Webmail Hub & Inbox
             </h1>
-            <p className="text-blue-100 text-sm sm:text-base max-w-2xl font-light">
+            <p className="text-neutral-400 text-sm sm:text-base max-w-2xl font-light">
               আপনার ওয়েবসাইটের ইনবক্স থেকে সরাসরি কাস্টমারদের ইনকামিং মেসেজ পড়ুন এবং জোহো মেইল (<span className="font-semibold text-white">{SENDER_EMAIL}</span>) দিয়ে ফ্রি-তে সরাসরি রিপ্লাই দিন।
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             {/* Sender Badge */}
-            <div className="px-4 py-2.5 bg-emerald-500/20 text-emerald-100 rounded-2xl backdrop-blur-md flex items-center gap-2 text-xs font-bold border border-emerald-400/30 shadow-xs">
+            <div className="px-4 py-2.5 bg-emerald-500/20 text-emerald-100 rounded-2xl backdrop-blur-md flex items-center gap-2 text-xs font-bold border border-emerald-400/30 shadow-sm">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
               <span>{SENDER_EMAIL}</span>
             </div>
@@ -465,7 +465,7 @@ export default function WebmailPage() {
               href="https://mail.zoho.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 py-2.5 bg-white text-blue-700 hover:bg-blue-50 active:scale-95 rounded-2xl font-bold text-xs shadow-md transition-all flex items-center gap-1.5"
+              className="px-4 py-2.5 bg-white text-black hover:bg-neutral-200 active:scale-95 rounded-2xl font-bold text-xs shadow-md transition-all flex items-center gap-1.5"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               <span>Open Zoho.com</span>
@@ -475,14 +475,14 @@ export default function WebmailPage() {
       </div>
 
       {/* Main Mode Navigation (Inbox vs Compose) */}
-      <div className="flex items-center justify-between bg-white p-2 rounded-2xl border border-gray-200/80 shadow-xs">
+      <div className="flex items-center justify-between bg-white p-2 rounded-2xl border border-gray-200/80 shadow-sm">
         <div className="inline-flex gap-1.5 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setCurrentView('inbox')}
             className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all ${
               currentView === 'inbox'
-                ? 'bg-blue-600 text-white shadow-md'
+                ? 'bg-black text-white shadow-sm'
                 : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
             }`}
           >
@@ -490,7 +490,7 @@ export default function WebmailPage() {
             <span>📥 Inbox (ইনবক্স)</span>
             {unreadCount > 0 && (
               <span className={`px-2 py-0.5 rounded-full text-xs font-black ${
-                currentView === 'inbox' ? 'bg-white text-blue-700' : 'bg-rose-500 text-white'
+                currentView === 'inbox' ? 'bg-white text-black' : 'bg-rose-500 text-white'
               }`}>
                 {unreadCount}
               </span>
@@ -502,7 +502,7 @@ export default function WebmailPage() {
             onClick={() => setCurrentView('compose')}
             className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all ${
               currentView === 'compose'
-                ? 'bg-blue-600 text-white shadow-md'
+                ? 'bg-black text-white shadow-sm'
                 : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
             }`}
           >
@@ -518,7 +518,7 @@ export default function WebmailPage() {
             disabled={refreshing}
             className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 active:scale-95 transition-all disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-blue-600' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-black' : ''}`} />
             <span>Refresh</span>
           </button>
         )}
@@ -531,8 +531,8 @@ export default function WebmailPage() {
         <div className="space-y-6 animate-in fade-in duration-200">
           {/* Quick Metrics Row */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-neutral-100 text-black flex items-center justify-center shrink-0">
                 <Inbox className="w-6 h-6" />
               </div>
               <div>
@@ -541,7 +541,7 @@ export default function WebmailPage() {
               </div>
             </div>
 
-            <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs flex items-center gap-4">
+            <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
               <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
                 <Clock className="w-6 h-6" />
               </div>
@@ -551,7 +551,7 @@ export default function WebmailPage() {
               </div>
             </div>
 
-            <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs flex items-center gap-4">
+            <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
               <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
@@ -563,7 +563,7 @@ export default function WebmailPage() {
           </div>
 
           {/* Search & Filter Controls */}
-          <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-xs flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
             {/* Search Input */}
             <div className="relative w-full md:w-80">
               <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -572,7 +572,7 @@ export default function WebmailPage() {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search by sender, email, subject..."
-                className="w-full pl-10 pr-8 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium"
+                className="w-full pl-10 pr-8 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:border-black focus:outline-none transition-all font-medium"
               />
               {searchTerm && (
                 <button
@@ -590,7 +590,7 @@ export default function WebmailPage() {
                 onClick={() => setStatusFilter('all')}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                   statusFilter === 'all'
-                    ? 'bg-gray-900 text-white shadow-xs'
+                    ? 'bg-gray-900 text-white shadow-sm'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
@@ -601,7 +601,7 @@ export default function WebmailPage() {
                 onClick={() => setStatusFilter('unread')}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                   statusFilter === 'unread'
-                    ? 'bg-amber-500 text-white shadow-xs'
+                    ? 'bg-amber-500 text-white shadow-sm'
                     : 'bg-amber-50 text-amber-700 hover:bg-amber-100'
                 }`}
               >
@@ -612,7 +612,7 @@ export default function WebmailPage() {
                 onClick={() => setStatusFilter('replied')}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                   statusFilter === 'replied'
-                    ? 'bg-emerald-600 text-white shadow-xs'
+                    ? 'bg-emerald-600 text-white shadow-sm'
                     : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
                 }`}
               >
@@ -625,12 +625,12 @@ export default function WebmailPage() {
           <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
             {loadingMessages ? (
               <div className="py-20 flex flex-col items-center justify-center gap-3">
-                <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
+                <Loader2 className="w-8 h-8 text-black animate-spin" />
                 <p className="text-sm font-semibold text-gray-500">Loading incoming messages...</p>
               </div>
             ) : filteredMessages.length === 0 ? (
               <div className="py-16 px-4 text-center">
-                <div className="w-16 h-16 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center mx-auto mb-3">
+                <div className="w-16 h-16 rounded-full bg-neutral-100 text-black flex items-center justify-center mx-auto mb-3">
                   <Inbox className="w-8 h-8" />
                 </div>
                 <h3 className="text-base font-bold text-gray-800">No Messages Found</h3>
@@ -649,16 +649,16 @@ export default function WebmailPage() {
                   return (
                     <div
                       key={msg.id}
-                      className={`p-4 sm:p-5 transition-all hover:bg-blue-50/40 flex flex-col md:flex-row md:items-center justify-between gap-4 ${
+                      className={`p-4 sm:p-5 transition-all hover:bg-neutral-100/40 flex flex-col md:flex-row md:items-center justify-between gap-4 ${
                         isUnread ? 'bg-sky-50/30 font-medium' : 'bg-white'
                       }`}
                     >
                       {/* Sender Info & Snippet */}
                       <div className="flex items-start gap-3.5 flex-1 min-w-0">
                         {/* Avatar */}
-                        <div className={`w-10 h-10 rounded-2xl flex items-center justify-center text-sm font-extrabold shrink-0 shadow-xs ${
+                        <div className={`w-10 h-10 rounded-2xl flex items-center justify-center text-sm font-extrabold shrink-0 shadow-sm ${
                           isUnread 
-                            ? 'bg-blue-600 text-white' 
+                            ? 'bg-black text-white' 
                             : isReplied 
                             ? 'bg-emerald-100 text-emerald-700' 
                             : 'bg-gray-100 text-gray-600'
@@ -739,10 +739,10 @@ export default function WebmailPage() {
                         <button
                           type="button"
                           onClick={() => openReplyModal(msg)}
-                          className="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200/80 text-xs font-bold transition-all active:scale-95 flex items-center gap-1.5"
+                          className="px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-black border border-neutral-200 text-xs font-bold transition-all active:scale-95 flex items-center gap-1.5"
                           title="Send Reply via Zoho Mail"
                         >
-                          <CornerUpLeft className="w-3.5 h-3.5 text-blue-600" />
+                          <CornerUpLeft className="w-3.5 h-3.5 text-black" />
                           <span>Reply via Zoho</span>
                         </button>
 
@@ -777,19 +777,19 @@ export default function WebmailPage() {
           </div>
 
           {/* Free Sync Tip Card */}
-          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-3xl p-5 sm:p-6 text-gray-800 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="bg-gradient-to-r from-neutral-50 to-neutral-100 border border-neutral-200 rounded-3xl p-5 sm:p-6 text-gray-800 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-9 h-9 rounded-2xl bg-black text-white flex items-center justify-center shrink-0 mt-0.5">
                 <Info className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <h4 className="text-sm font-extrabold text-blue-950">
+                <h4 className="text-sm font-extrabold text-black">
                   How incoming messages work (100% Free Forever)
                 </h4>
-                <p className="text-xs text-blue-900/80 leading-relaxed max-w-3xl">
+                <p className="text-xs text-neutral-600 leading-relaxed max-w-3xl">
                   ১. আপনার ওয়েবসাইটের Contact Form এবং যেকোনো কাস্টমার ইনকোয়ারি সরাসরি এই ইনবক্সে জমা হয়।<br/>
-                  ২. আপনি এখান থেকেই <strong className="text-blue-950">Reply via Zoho</strong> বাটনে ক্লিক করে সরাসরি <code className="bg-white/80 px-1 py-0.5 rounded text-blue-900 font-mono text-[11px] font-bold">support@stellarmartbd.com</code> থেকে ফ্রি-তে গ্রাহককে রিপ্লাই পাঠাতে পারবেন।<br/>
-                  ৩. এছাড়াও যদি সরাসরি Zoho-তে আসা মেইল অটোমেটিক এখানে আনতে চান, Zoho Mail Settings &gt; Email Forwarding থেকে আপনার ইনবাউন্ড ওয়েবহুকে <code className="bg-white/80 px-1 py-0.5 rounded text-blue-900 font-mono text-[11px]">https://www.stellarmartbd.com/api/webhooks/inbound-email</code> ফরওয়ার্ড করতে পারেন।
+                  ২. আপনি এখান থেকেই <strong className="text-black">Reply via Zoho</strong> বাটনে ক্লিক করে সরাসরি <code className="bg-white/80 px-1 py-0.5 rounded text-black font-mono text-[11px] font-bold">support@stellarmartbd.com</code> থেকে ফ্রি-তে গ্রাহককে রিপ্লাই পাঠাতে পারবেন।<br/>
+                  ৩. এছাড়াও যদি সরাসরি Zoho-তে আসা মেইল অটোমেটিক এখানে আনতে চান, Zoho Mail Settings &gt; Email Forwarding থেকে আপনার ইনবাউন্ড ওয়েবহুকে <code className="bg-white/80 px-1 py-0.5 rounded text-black font-mono text-[11px]">https://www.stellarmartbd.com/api/webhooks/inbound-email</code> ফরওয়ার্ড করতে পারেন।
                 </p>
               </div>
             </div>
@@ -798,7 +798,7 @@ export default function WebmailPage() {
               href="https://mail.zoho.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-xs shrink-0 flex items-center gap-1.5 transition-all"
+              className="px-4 py-2 bg-black hover:bg-neutral-800 text-white text-xs font-bold rounded-xl shadow-sm shrink-0 flex items-center gap-1.5 transition-all"
             >
               <span>Zoho Mail Login</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -814,7 +814,7 @@ export default function WebmailPage() {
         <div className="space-y-6 animate-in fade-in duration-200">
           {/* Success Notification */}
           {sendStatus === 'success' && (
-            <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-4 rounded-2xl flex items-center gap-3 shadow-xs animate-in slide-in-from-top-2">
+            <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-5 py-4 rounded-2xl flex items-center gap-3 shadow-sm animate-in slide-in-from-top-2">
               <MailCheck className="w-6 h-6 text-emerald-600 shrink-0" />
               <div className="flex-1">
                 <h3 className="font-bold text-sm">Email Dispatched Successfully!</h3>
@@ -828,7 +828,7 @@ export default function WebmailPage() {
 
           {/* Error Notification */}
           {sendStatus === 'error' && (
-            <div className="bg-rose-50 border border-rose-200 text-rose-800 px-5 py-4 rounded-2xl flex items-start gap-3 shadow-xs animate-in slide-in-from-top-2">
+            <div className="bg-rose-50 border border-rose-200 text-rose-800 px-5 py-4 rounded-2xl flex items-start gap-3 shadow-sm animate-in slide-in-from-top-2">
               <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
               <div className="flex-1">
                 <h3 className="font-bold text-sm">Failed to Send Email</h3>
@@ -841,10 +841,10 @@ export default function WebmailPage() {
           )}
 
           {/* Template Quick Selector Bar */}
-          <div className="bg-white rounded-2xl p-4 border border-gray-100 shadow-xs">
+          <div className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div className="flex items-center justify-between mb-2.5">
               <span className="text-xs font-bold text-gray-500 uppercase tracking-wider flex items-center gap-1.5">
-                <FileText className="w-3.5 h-3.5 text-blue-600" />
+                <FileText className="w-3.5 h-3.5 text-black" />
                 Quick Templates
               </span>
               <span className="text-[11px] text-gray-400">Click a template to populate the message</span>
@@ -855,7 +855,7 @@ export default function WebmailPage() {
                   key={tmpl.id}
                   type="button"
                   onClick={() => handleTemplateSelect(tmpl)}
-                  className="px-3 py-1.5 rounded-xl border border-gray-200 hover:border-blue-400 hover:bg-blue-50/50 active:scale-95 text-xs font-semibold text-gray-700 transition-all flex items-center gap-1.5"
+                  className="px-3 py-1.5 rounded-xl border border-gray-200 hover:border-black hover:bg-neutral-50 active:scale-95 text-xs font-semibold text-gray-700 transition-all flex items-center gap-1.5"
                 >
                   <span>{tmpl.icon}</span>
                   <span>{tmpl.name}</span>
@@ -872,7 +872,7 @@ export default function WebmailPage() {
                 <span className="font-bold text-gray-800 text-sm">New Outgoing Message</span>
                 <span className="text-gray-300">|</span>
                 <span className="text-xs text-gray-500 font-mono flex items-center gap-1">
-                  <Mail className="w-3.5 h-3.5 text-blue-500" />
+                  <Mail className="w-3.5 h-3.5 text-black" />
                   From: <strong className="text-gray-700">{SENDER_EMAIL}</strong>
                 </span>
               </div>
@@ -883,7 +883,7 @@ export default function WebmailPage() {
                   type="button"
                   onClick={() => setComposeMode('compose')}
                   className={`px-3 py-1 rounded-lg transition-all ${
-                    composeMode === 'compose' ? 'bg-white text-gray-900 shadow-xs font-bold' : 'text-gray-600 hover:text-gray-900'
+                    composeMode === 'compose' ? 'bg-white text-gray-900 shadow-sm font-bold' : 'text-gray-600 hover:text-gray-900'
                   }`}
                 >
                   Compose
@@ -892,7 +892,7 @@ export default function WebmailPage() {
                   type="button"
                   onClick={() => setComposeMode('preview')}
                   className={`px-3 py-1 rounded-lg transition-all ${
-                    composeMode === 'preview' ? 'bg-white text-gray-900 shadow-xs font-bold' : 'text-gray-600 hover:text-gray-900'
+                    composeMode === 'preview' ? 'bg-white text-gray-900 shadow-sm font-bold' : 'text-gray-600 hover:text-gray-900'
                   }`}
                 >
                   Live Preview
@@ -915,7 +915,7 @@ export default function WebmailPage() {
                     onChange={(e) => setFormData(p => ({ ...p, to: e.target.value }))}
                     placeholder="customer@example.com"
                     required
-                    className="w-full px-4 py-2.5 bg-gray-50 hover:bg-gray-100/70 focus:bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-sm text-gray-900 font-medium placeholder-gray-400"
+                    className="w-full px-4 py-2.5 bg-gray-50 hover:bg-gray-100/70 focus:bg-white border border-gray-200 rounded-xl focus:border-black focus:outline-none transition-all text-sm text-gray-900 font-medium placeholder-gray-400"
                   />
                 </div>
 
@@ -932,7 +932,7 @@ export default function WebmailPage() {
                     onChange={(e) => setFormData(p => ({ ...p, subject: e.target.value }))}
                     placeholder="e.g. Update regarding your order #1234"
                     required
-                    className="w-full px-4 py-2.5 bg-gray-50 hover:bg-gray-100/70 focus:bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-sm text-gray-900 font-medium placeholder-gray-400"
+                    className="w-full px-4 py-2.5 bg-gray-50 hover:bg-gray-100/70 focus:bg-white border border-gray-200 rounded-xl focus:border-black focus:outline-none transition-all text-sm text-gray-900 font-medium placeholder-gray-400"
                   />
                 </div>
 
@@ -953,7 +953,7 @@ export default function WebmailPage() {
                     rows={11}
                     placeholder="Write your email here..."
                     required
-                    className="w-full px-4 py-3 bg-gray-50 hover:bg-gray-100/70 focus:bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-sm text-gray-900 font-normal leading-relaxed resize-y placeholder-gray-400"
+                    className="w-full px-4 py-3 bg-gray-50 hover:bg-gray-100/70 focus:bg-white border border-gray-200 rounded-xl focus:border-black focus:outline-none transition-all text-sm text-gray-900 font-normal leading-relaxed resize-y placeholder-gray-400"
                   />
                 </div>
 
@@ -976,7 +976,7 @@ export default function WebmailPage() {
                     <button
                       type="submit"
                       disabled={sendStatus === 'sending' || !formData.to || !formData.subject || !formData.message}
-                      className="flex items-center justify-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 active:scale-95 text-white px-7 py-2.5 rounded-xl font-bold text-xs shadow-md transition-all disabled:opacity-50 disabled:pointer-events-none"
+                      className="flex items-center justify-center gap-2 bg-black hover:bg-neutral-800 active:scale-95 text-white px-7 py-2.5 rounded-xl font-bold text-xs shadow-md transition-all disabled:opacity-50 disabled:pointer-events-none"
                     >
                       {sendStatus === 'sending' ? (
                         <>
@@ -998,15 +998,15 @@ export default function WebmailPage() {
               <div className="p-6 bg-gray-50/50">
                 <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-gray-200 shadow-md overflow-hidden">
                   {/* Preview Email Header */}
-                  <div className="bg-gradient-to-r from-blue-700 to-sky-600 p-6 text-white text-left flex items-center gap-3">
+                  <div className="bg-[#141414] p-6 text-white text-left flex items-center gap-3">
                     <img
                       src="/icons/icon-192x192.png"
                       alt="Stellar Mart BD"
-                      className="w-11 h-11 rounded-xl bg-white p-0.5 object-contain border border-white/40 shadow-xs"
+                      className="w-11 h-11 rounded-xl bg-white p-0.5 object-contain border border-white/40 shadow-sm"
                     />
                     <div>
                       <h3 className="text-xl font-black tracking-tight m-0">Stellar Mart BD</h3>
-                      <p className="text-xs text-blue-100 font-light mt-0.5">Customer Care & Support</p>
+                      <p className="text-xs text-neutral-400 font-light mt-0.5">Customer Care & Support</p>
                     </div>
                   </div>
 
@@ -1033,7 +1033,7 @@ export default function WebmailPage() {
                   <button
                     type="button"
                     onClick={() => setComposeMode('compose')}
-                    className="text-xs font-bold text-blue-600 hover:text-blue-800 underline"
+                    className="text-xs font-bold text-black hover:text-black underline"
                   >
                     ← Back to Editing Message
                   </button>
@@ -1048,11 +1048,11 @@ export default function WebmailPage() {
       {/* ================= MODAL: MESSAGE VIEWER ================= */}
       {/* ========================================================= */}
       {selectedMessage && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
           <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl border border-gray-100 space-y-5 animate-in zoom-in-95 max-h-[90vh] flex flex-col">
             <div className="flex items-start justify-between border-b border-gray-100 pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center font-extrabold text-base">
+                <div className="w-11 h-11 rounded-2xl bg-neutral-200 text-black flex items-center justify-center font-extrabold text-base">
                   {(selectedMessage.name || 'C').charAt(0).toUpperCase()}
                 </div>
                 <div>
@@ -1135,7 +1135,7 @@ export default function WebmailPage() {
                     setSelectedMessage(null);
                     openReplyModal(msg);
                   }}
-                  className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold shadow-md transition-all"
+                  className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-black hover:bg-neutral-800 active:scale-95 text-white text-xs font-bold shadow-md transition-all"
                 >
                   <CornerUpLeft className="w-3.5 h-3.5" />
                   <span>Reply via Zoho Mail</span>
@@ -1150,13 +1150,13 @@ export default function WebmailPage() {
       {/* ================= MODAL: ZOHO IN-APP REPLY ============== */}
       {/* ========================================================= */}
       {replyModal.show && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200 overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200 overflow-y-auto">
           <div className="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl border border-gray-100 space-y-4 animate-in zoom-in-95 my-auto max-h-[92vh] flex flex-col">
             {/* Modal Header */}
             <div className="flex items-start justify-between border-b border-gray-100 pb-3">
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[11px] font-bold">
-                  <Sparkles className="w-3 h-3 text-blue-600" />
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-neutral-100 text-black text-[11px] font-bold">
+                  <Sparkles className="w-3 h-3 text-black" />
                   Zoho Mail Dispatch
                 </div>
                 <h3 className="font-extrabold text-lg text-gray-900 flex items-center gap-2">
@@ -1198,14 +1198,14 @@ export default function WebmailPage() {
                 <button
                   type="button"
                   onClick={() => applyReplySnippet('order')}
-                  className="px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors border border-blue-200/80"
+                  className="px-2.5 py-1 rounded-lg text-xs font-medium bg-neutral-100 text-black hover:bg-neutral-200 transition-colors border border-neutral-200"
                 >
                   📦 Order Update
                 </button>
                 <button
                   type="button"
                   onClick={() => applyReplySnippet('details')}
-                  className="px-2.5 py-1 rounded-lg text-xs font-medium bg-purple-50 text-purple-700 hover:bg-purple-100 transition-colors border border-purple-200/80"
+                  className="px-2.5 py-1 rounded-lg text-xs font-medium bg-neutral-100 text-black hover:bg-neutral-200 transition-colors border border-neutral-200"
                 >
                   🔍 Need Phone/Order ID
                 </button>
@@ -1223,7 +1223,7 @@ export default function WebmailPage() {
                   value={replyModal.to}
                   onChange={(e) => setReplyModal(prev => ({ ...prev, to: e.target.value }))}
                   required
-                  className="w-full px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs sm:text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                  className="w-full px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs sm:text-sm font-medium focus:bg-white focus:border-black focus:outline-none"
                 />
               </div>
 
@@ -1236,7 +1236,7 @@ export default function WebmailPage() {
                   value={replyModal.subject}
                   onChange={(e) => setReplyModal(prev => ({ ...prev, subject: e.target.value }))}
                   required
-                  className="w-full px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs sm:text-sm font-medium focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                  className="w-full px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs sm:text-sm font-medium focus:bg-white focus:border-black focus:outline-none"
                 />
               </div>
 
@@ -1250,7 +1250,7 @@ export default function WebmailPage() {
                   onChange={(e) => setReplyModal(prev => ({ ...prev, replyText: e.target.value }))}
                   required
                   placeholder="Type your response here..."
-                  className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs sm:text-sm font-normal focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 leading-relaxed"
+                  className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs sm:text-sm font-normal focus:bg-white focus:border-black focus:outline-none leading-relaxed"
                 />
               </div>
 
@@ -1277,7 +1277,7 @@ export default function WebmailPage() {
                 <button
                   type="submit"
                   disabled={replyModal.sending || !replyModal.to || !replyModal.replyText}
-                  className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 active:scale-95 text-white px-6 py-2 rounded-xl text-xs font-bold shadow-md transition-all disabled:opacity-50"
+                  className="flex items-center gap-2 bg-black hover:bg-neutral-800 active:scale-95 text-white px-6 py-2 rounded-xl text-xs font-bold shadow-md transition-all disabled:opacity-50"
                 >
                   {replyModal.sending ? (
                     <>
@@ -1301,7 +1301,7 @@ export default function WebmailPage() {
       {/* ================= MODAL: CONFIRM DELETE ================= */}
       {/* ========================================================= */}
       {deleteModal.show && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gray-100 space-y-4 animate-in zoom-in-95 text-center">
             <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
               <Trash2 className="w-6 h-6" />

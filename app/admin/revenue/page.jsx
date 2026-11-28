@@ -152,11 +152,8 @@ export default function PlatformRevenuePage() {
   if (loading) {
     return (
       <div className="flex flex-col justify-center items-center h-96 gap-4">
-        <div className="relative">
-          <RefreshCw className="w-10 h-10 animate-spin text-emerald-600" />
-          <div className="w-3 h-3 rounded-full bg-emerald-500 absolute -top-1 -right-1 animate-ping" />
-        </div>
-        <p className="text-sm text-gray-500 font-medium">Gathering real-time revenue intelligence...</p>
+        <RefreshCw className="w-9 h-9 animate-spin text-black" />
+        <p className="text-xs text-neutral-500 font-bold uppercase tracking-wider">Gathering real-time revenue intelligence...</p>
       </div>
     );
   }
@@ -171,7 +168,7 @@ export default function PlatformRevenuePage() {
         <p className="text-sm text-rose-600 mb-5">{errorMsg || data?.error || 'Unable to retrieve live database revenue metrics.'}</p>
         <button
           onClick={() => fetchRevenue(false)}
-          className="px-5 py-2.5 bg-rose-600 text-white rounded-xl text-xs font-bold hover:bg-rose-700 active:scale-95 transition-all shadow-sm"
+          className="px-5 py-2.5 bg-black text-white rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-neutral-800 active:scale-95 transition-all"
         >
           Try Again
         </button>
@@ -180,7 +177,7 @@ export default function PlatformRevenuePage() {
   }
 
   const { metrics = {}, recentOrders = [], paymentMethods = [] } = data;
-  const COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6'];
+  const COLORS = ['#000000', '#404040', '#737373', '#a3a3a3'];
   const hasPaymentData = paymentMethods.length > 0 && paymentMethods.some(p => Number(p.value) > 0);
   const hasGrowthData = filteredGrowth.length > 0;
 
@@ -188,18 +185,17 @@ export default function PlatformRevenuePage() {
   const pendingRevenue = Math.max(0, (metrics.grossRevenue || 0) - (metrics.netRevenue || 0));
 
   return (
-    <div className="w-full space-y-6 pb-12">
-      {/* Header Banner */}
-      <div className="bg-gradient-to-r from-emerald-800 via-teal-800 to-cyan-800 rounded-2xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
-        <div className="absolute right-0 top-0 translate-x-12 -translate-y-12 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="max-w-7xl mx-auto space-y-6 pb-12">
+      {/* Header Banner (Vestro Luxury Dark Card) */}
+      <div className="bg-[#141414] border border-neutral-800 rounded-2xl p-6 sm:p-8 text-white shadow-sm relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/15 backdrop-blur-md rounded-full text-xs font-semibold tracking-wide uppercase">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/10 rounded-full text-[10px] font-bold tracking-[0.16em] uppercase text-neutral-300">
+              <Sparkles className="w-3.5 h-3.5 text-white" />
               Financial Analytics & Revenue Control
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Platform Revenue & Sales</h1>
-            <p className="text-emerald-100 text-sm sm:text-base max-w-3xl font-light">
+            <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-wider">Platform Revenue & Sales</h1>
+            <p className="text-neutral-400 text-xs sm:text-sm max-w-3xl">
               Real-time audit of gross order volumes, net realized earnings from fulfilled deliveries, average customer basket value, and payment method distribution.
             </p>
           </div>
@@ -208,7 +204,7 @@ export default function PlatformRevenuePage() {
             <button
               onClick={() => fetchRevenue(true)}
               disabled={refreshing}
-              className="p-3 bg-white/15 hover:bg-white/25 active:scale-95 text-white rounded-xl backdrop-blur-md transition-all duration-150 flex items-center gap-2 text-xs font-bold"
+              className="p-3 bg-white/10 hover:bg-white/20 active:scale-95 text-white rounded-xl transition-all duration-150 flex items-center gap-2 text-xs font-bold uppercase tracking-wider"
               title="Sync latest orders"
             >
               <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
@@ -216,7 +212,7 @@ export default function PlatformRevenuePage() {
             </button>
             <button
               onClick={exportToCSV}
-              className="px-4 py-3 bg-white/15 hover:bg-white/25 active:scale-95 text-white rounded-xl backdrop-blur-md transition-all duration-150 flex items-center gap-2 text-xs font-bold"
+              className="px-4 py-3 bg-white/10 hover:bg-white/20 active:scale-95 text-white rounded-xl transition-all duration-150 flex items-center gap-2 text-xs font-bold uppercase tracking-wider"
               title="Download CSV report"
             >
               <Download className="w-4 h-4" />
@@ -224,7 +220,7 @@ export default function PlatformRevenuePage() {
             </button>
             <Link
               href="/admin/orders"
-              className="px-5 py-3 bg-white text-emerald-800 hover:bg-emerald-50 active:scale-95 rounded-xl font-bold text-xs shadow-md transition-all duration-150 flex items-center gap-1.5"
+              className="px-5 py-3 bg-white text-black hover:bg-neutral-200 active:scale-95 rounded-xl font-bold uppercase tracking-wider text-xs shadow-sm transition-all duration-150 flex items-center gap-1.5"
             >
               <span>Manage Orders</span>
               <ArrowUpRight className="w-4 h-4" />
@@ -236,28 +232,28 @@ export default function PlatformRevenuePage() {
       {/* 4-Card Executive KPI Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
         {/* Gross Sales */}
-        <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white rounded-2xl p-5 border border-neutral-200 hover:border-black shadow-sm transition-all">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Gross Sales Volume</span>
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-[0.14em]">Gross Sales Volume</span>
+            <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center">
               <Activity className="w-5 h-5" />
             </div>
           </div>
           <div className="mt-4 flex items-baseline gap-1">
-            <span className="text-lg font-bold text-blue-600">৳</span>
-            <span className="text-2xl sm:text-3xl font-black text-gray-900">{(metrics.grossRevenue || 0).toLocaleString()}</span>
+            <span className="text-lg font-bold text-black">৳</span>
+            <span className="text-2xl sm:text-3xl font-black text-black">{(metrics.grossRevenue || 0).toLocaleString()}</span>
           </div>
-          <div className="mt-2 flex items-center justify-between text-xs text-gray-500">
+          <div className="mt-2 flex items-center justify-between text-xs text-neutral-500">
             <span>Total placed orders:</span>
-            <span className="font-bold text-gray-800">{metrics.totalOrders || 0} orders</span>
+            <span className="font-bold text-black">{metrics.totalOrders || 0} orders</span>
           </div>
         </div>
 
         {/* Net Realized Revenue */}
-        <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white rounded-2xl p-5 border border-neutral-200 hover:border-black shadow-sm transition-all">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Net Realized Revenue</span>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-[0.14em]">Net Realized Revenue</span>
+            <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center">
               <DollarSign className="w-5 h-5" />
             </div>
           </div>
@@ -265,19 +261,19 @@ export default function PlatformRevenuePage() {
             <span className="text-lg font-bold text-emerald-600">৳</span>
             <span className="text-2xl sm:text-3xl font-black text-emerald-600">{(metrics.netRevenue || 0).toLocaleString()}</span>
           </div>
-          <div className="mt-2 flex items-center justify-between text-xs text-gray-500">
+          <div className="mt-2 flex items-center justify-between text-xs text-neutral-500">
             <span className="inline-flex items-center gap-1 text-emerald-600 font-semibold">
               <ShieldCheck className="w-3.5 h-3.5" /> Completed
             </span>
-            <span className="font-bold text-gray-800">{metrics.completedOrders || 0} delivered</span>
+            <span className="font-bold text-black">{metrics.completedOrders || 0} delivered</span>
           </div>
         </div>
 
         {/* In-Pipeline / Pending */}
-        <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white rounded-2xl p-5 border border-neutral-200 hover:border-black shadow-sm transition-all">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">In-Pipeline Value</span>
-            <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-[0.14em]">In-Pipeline Value</span>
+            <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center">
               <Clock className="w-5 h-5" />
             </div>
           </div>
@@ -285,27 +281,27 @@ export default function PlatformRevenuePage() {
             <span className="text-lg font-bold text-amber-600">৳</span>
             <span className="text-2xl sm:text-3xl font-black text-amber-600">{pendingRevenue.toLocaleString()}</span>
           </div>
-          <div className="mt-2 flex items-center justify-between text-xs text-gray-500">
+          <div className="mt-2 flex items-center justify-between text-xs text-neutral-500">
             <span>Pending delivery:</span>
-            <span className="font-bold text-gray-800">{Math.max(0, (metrics.totalOrders || 0) - (metrics.completedOrders || 0))} orders</span>
+            <span className="font-bold text-black">{Math.max(0, (metrics.totalOrders || 0) - (metrics.completedOrders || 0))} orders</span>
           </div>
         </div>
 
         {/* Average Order Value */}
-        <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white rounded-2xl p-5 border border-neutral-200 hover:border-black shadow-sm transition-all">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Avg. Order Value (AOV)</span>
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-[0.14em]">Avg. Order Value (AOV)</span>
+            <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center">
               <PieChartIcon className="w-5 h-5" />
             </div>
           </div>
           <div className="mt-4 flex items-baseline gap-1">
-            <span className="text-lg font-bold text-indigo-600">৳</span>
-            <span className="text-2xl sm:text-3xl font-black text-gray-900">{(metrics.aov || 0).toLocaleString()}</span>
+            <span className="text-lg font-bold text-black">৳</span>
+            <span className="text-2xl sm:text-3xl font-black text-black">{(metrics.aov || 0).toLocaleString()}</span>
           </div>
-          <div className="mt-2 flex items-center justify-between text-xs text-gray-500">
+          <div className="mt-2 flex items-center justify-between text-xs text-neutral-500">
             <span>Average per order:</span>
-            <span className="font-bold text-gray-800">Basket Benchmark</span>
+            <span className="font-bold text-black">Basket Benchmark</span>
           </div>
         </div>
       </div>
@@ -313,18 +309,18 @@ export default function PlatformRevenuePage() {
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left 2 Cols: Revenue Growth Timeline */}
-        <div className="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col justify-between">
+        <div className="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-neutral-200 p-6 flex flex-col justify-between">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
-              <h3 className="text-base sm:text-lg font-extrabold text-gray-900 flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-emerald-600" />
+              <h3 className="text-base font-black uppercase tracking-wider text-black flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-black" />
                 Revenue Growth Timeline
               </h3>
-              <p className="text-xs text-gray-500 mt-0.5">Daily sales accumulation from valid customer orders</p>
+              <p className="text-xs text-neutral-500 mt-0.5">Daily sales accumulation from valid customer orders</p>
             </div>
 
             {/* Timeframe pill tabs */}
-            <div className="inline-flex bg-gray-100 p-1 rounded-xl text-xs font-semibold self-start sm:self-auto">
+            <div className="inline-flex bg-neutral-100 p-1 rounded-xl text-xs font-bold self-start sm:self-auto">
               {[
                 { id: '7d', label: '7 Days' },
                 { id: '30d', label: '30 Days' },
@@ -335,8 +331,8 @@ export default function PlatformRevenuePage() {
                   onClick={() => setTimeframe(tab.id)}
                   className={`px-3 py-1.5 rounded-lg transition-all ${
                     timeframe === tab.id
-                      ? 'bg-white text-gray-900 shadow-sm'
-                      : 'text-gray-500 hover:text-gray-800'
+                      ? 'bg-black text-white shadow-sm'
+                      : 'text-neutral-500 hover:text-black'
                   }`}
                 >
                   {tab.label}
@@ -351,23 +347,23 @@ export default function PlatformRevenuePage() {
                 <AreaChart data={filteredGrowth} margin={{ top: 10, right: 20, left: 10, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorNetRevenue" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.6}/>
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0.02}/>
+                      <stop offset="5%" stopColor="#000000" stopOpacity={0.28}/>
+                      <stop offset="95%" stopColor="#000000" stopOpacity={0.02}/>
                     </linearGradient>
                   </defs>
                   <XAxis 
                     dataKey="date" 
-                    tick={{ fontSize: 11, fill: '#6b7280' }} 
+                    tick={{ fontSize: 11, fill: '#737373' }} 
                     tickLine={false}
-                    axisLine={{ stroke: '#e5e7eb' }}
+                    axisLine={{ stroke: '#e5e5e5' }}
                   />
                   <YAxis 
-                    tick={{ fontSize: 11, fill: '#6b7280' }} 
+                    tick={{ fontSize: 11, fill: '#737373' }} 
                     tickLine={false}
-                    axisLine={{ stroke: '#e5e7eb' }}
+                    axisLine={{ stroke: '#e5e5e5' }}
                     tickFormatter={(val) => `৳${val >= 1000 ? `${Math.round(val / 1000)}k` : val}`}
                   />
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
                   <RechartsTooltip 
                     formatter={(value) => [`৳ ${Number(value).toLocaleString()}`, 'Daily Revenue']}
                     labelFormatter={(label) => `Date: ${label}`}
@@ -375,7 +371,7 @@ export default function PlatformRevenuePage() {
                       backgroundColor: '#ffffff', 
                       borderRadius: '12px', 
                       boxShadow: '0 10px 25px -5px rgba(0,0,0,0.1)', 
-                      border: '1px solid #e2e8f0',
+                      border: '1px solid #e5e5e5',
                       fontSize: '12px',
                       fontWeight: 600
                     }}
@@ -383,7 +379,7 @@ export default function PlatformRevenuePage() {
                   <Area 
                     type="monotone" 
                     dataKey="revenue" 
-                    stroke="#10b981" 
+                    stroke="#000000" 
                     strokeWidth={2.5}
                     fillOpacity={1} 
                     fill="url(#colorNetRevenue)" 
@@ -391,23 +387,23 @@ export default function PlatformRevenuePage() {
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full flex flex-col items-center justify-center text-gray-400 text-sm space-y-2">
-                <Activity className="w-10 h-10 text-gray-200 stroke-[1.5]" />
-                <p className="font-medium text-gray-500">No revenue data for this timeframe</p>
-                <p className="text-xs text-gray-400">Switch timeframe to view historical orders.</p>
+              <div className="h-full flex flex-col items-center justify-center text-neutral-400 text-sm space-y-2">
+                <Activity className="w-10 h-10 text-neutral-200 stroke-[1.5]" />
+                <p className="font-medium text-neutral-500">No revenue data for this timeframe</p>
+                <p className="text-xs text-neutral-400">Switch timeframe to view historical orders.</p>
               </div>
             )}
           </div>
         </div>
 
         {/* Right 1 Col: Payment Distribution Donut */}
-        <div className="lg:col-span-1 bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col justify-between">
+        <div className="lg:col-span-1 bg-white rounded-2xl shadow-sm border border-neutral-200 p-6 flex flex-col justify-between">
           <div>
-            <h3 className="text-base sm:text-lg font-extrabold text-gray-900 flex items-center gap-2">
-              <Wallet className="w-5 h-5 text-blue-600" />
+            <h3 className="text-base font-black uppercase tracking-wider text-black flex items-center gap-2">
+              <Wallet className="w-5 h-5 text-black" />
               Payment Distribution
             </h3>
-            <p className="text-xs text-gray-500 mt-0.5">Order volume split across payment channels</p>
+            <p className="text-xs text-neutral-500 mt-0.5">Order volume split across payment channels</p>
           </div>
 
           <div className="relative h-60 w-full flex items-center justify-center my-2">
@@ -480,29 +476,29 @@ export default function PlatformRevenuePage() {
       </div>
 
       {/* Recent Transactions Table */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 overflow-hidden">
         {/* Table Toolbar */}
-        <div className="p-5 border-b border-gray-100 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+        <div className="p-5 border-b border-neutral-200 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
           <div>
-            <h3 className="text-base sm:text-lg font-extrabold text-gray-900">Recent Transactions</h3>
-            <p className="text-xs text-gray-500 mt-0.5">Real order events and customer checkout settlements</p>
+            <h3 className="text-base font-black uppercase tracking-wider text-black">Recent Transactions</h3>
+            <p className="text-xs text-neutral-500 mt-0.5">Real order events and customer checkout settlements</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             {/* Search Input */}
             <div className="relative flex-1 sm:w-64">
-              <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search ID or customer..."
-                className="w-full pl-9 pr-8 py-2 text-xs bg-gray-50 hover:bg-gray-100/80 focus:bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all font-medium"
+                className="w-full pl-9 pr-8 py-2 text-xs bg-neutral-50 hover:bg-white focus:bg-white border border-neutral-200 rounded-xl focus:outline-none focus:border-black transition-all font-medium"
               />
               {searchQuery && (
                 <button 
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-gray-400 hover:text-gray-600"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-neutral-400 hover:text-black"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -514,7 +510,7 @@ export default function PlatformRevenuePage() {
               value={methodFilter}
               onChange={(e) => setMethodFilter(e.target.value)}
               aria-label="Filter transactions by payment method"
-              className="px-3 py-2 text-xs font-semibold bg-gray-50 border border-gray-200 rounded-xl text-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="px-3 py-2 text-xs font-bold bg-neutral-50 border border-neutral-200 rounded-xl text-black focus:outline-none focus:border-black"
             >
               <option value="all">All Methods</option>
               <option value="cod">Cash on Delivery</option>
@@ -527,7 +523,7 @@ export default function PlatformRevenuePage() {
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               aria-label="Filter transactions by order status"
-              className="px-3 py-2 text-xs font-semibold bg-gray-50 border border-gray-200 rounded-xl text-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="px-3 py-2 text-xs font-bold bg-neutral-50 border border-neutral-200 rounded-xl text-black focus:outline-none focus:border-black"
             >
               <option value="all">All Statuses</option>
               <option value="completed">Completed / Delivered</option>
@@ -536,7 +532,7 @@ export default function PlatformRevenuePage() {
               <option value="cancelled">Cancelled</option>
             </select>
 
-            <span className="text-xs font-bold px-3 py-2 bg-gray-100 text-gray-700 rounded-xl">
+            <span className="text-xs font-bold px-3 py-2 bg-black text-white rounded-xl">
               {filteredOrders.length} {filteredOrders.length === 1 ? 'Order' : 'Orders'}
             </span>
           </div>
@@ -545,7 +541,7 @@ export default function PlatformRevenuePage() {
         {/* Transactions Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
-            <thead className="bg-gray-50/75 border-b border-gray-100 text-gray-500 text-xs uppercase font-semibold tracking-wider">
+            <thead className="bg-neutral-50 border-b border-neutral-200 text-neutral-500 text-[10px] uppercase font-bold tracking-[0.14em]">
               <tr>
                 <th className="px-6 py-4">Order ID</th>
                 <th className="px-6 py-4">Customer</th>
@@ -556,13 +552,13 @@ export default function PlatformRevenuePage() {
                 <th className="px-6 py-4 text-right">View</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 text-sm">
+            <tbody className="divide-y divide-neutral-100 text-sm">
               {filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="py-12 text-center text-gray-400">
-                    <ShoppingBag className="w-8 h-8 mx-auto mb-2 text-gray-300" />
-                    <p className="font-semibold text-gray-600">No matching transactions found</p>
-                    <p className="text-xs text-gray-400 mt-0.5">Try clearing filters or adjusting your search query.</p>
+                  <td colSpan="7" className="py-12 text-center text-neutral-400">
+                    <ShoppingBag className="w-8 h-8 mx-auto mb-2 text-neutral-300" />
+                    <p className="font-semibold text-neutral-600">No matching transactions found</p>
+                    <p className="text-xs text-neutral-400 mt-0.5">Try clearing filters or adjusting your search query.</p>
                   </td>
                 </tr>
               ) : (
@@ -574,16 +570,16 @@ export default function PlatformRevenuePage() {
                   const methodText = String(order.method || 'COD').toUpperCase();
 
                   return (
-                    <tr key={order.id} className="hover:bg-emerald-50/20 transition-colors group">
+                    <tr key={order.id} className="hover:bg-neutral-50 transition-colors group">
                       {/* Order ID */}
                       <td className="px-6 py-4">
-                        <div className="inline-flex items-center gap-2 bg-gray-50 hover:bg-blue-50 border border-gray-200 rounded-lg px-2.5 py-1 transition-colors">
-                          <span className="font-mono text-xs font-bold text-blue-700 tracking-wide">
+                        <div className="inline-flex items-center gap-2 bg-neutral-100 border border-neutral-200 rounded-lg px-2.5 py-1 transition-colors">
+                          <span className="font-mono text-xs font-bold text-black tracking-wide">
                             {order.id}
                           </span>
                           <button
                             onClick={() => handleCopy(order.id)}
-                            className="text-gray-400 hover:text-blue-600 transition-colors p-0.5"
+                            className="text-neutral-400 hover:text-black transition-colors p-0.5"
                             title="Copy Order ID"
                           >
                             {isCopied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
@@ -594,65 +590,53 @@ export default function PlatformRevenuePage() {
                       {/* Customer */}
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-100 to-teal-100 text-emerald-800 font-bold text-xs flex items-center justify-center shrink-0 border border-emerald-200/60">
+                          <div className="w-8 h-8 rounded-full bg-black text-white font-bold text-xs flex items-center justify-center shrink-0">
                             {order.customer ? order.customer.charAt(0).toUpperCase() : 'C'}
                           </div>
                           <div>
-                            <p className="font-semibold text-gray-900 leading-tight">{order.customer || 'Guest Customer'}</p>
-                            <span className="text-[11px] text-gray-400">Verified Buyer</span>
+                            <p className="font-bold text-black leading-tight text-xs">{order.customer || 'Guest Customer'}</p>
+                            <span className="text-[11px] text-neutral-400">Verified Buyer</span>
                           </div>
                         </div>
                       </td>
 
                       {/* Date */}
-                      <td className="px-6 py-4 text-xs text-gray-500 font-medium">
+                      <td className="px-6 py-4 text-xs text-neutral-500 font-medium">
                         <div className="flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-gray-400" />
+                          <Calendar className="w-3.5 h-3.5 text-neutral-400" />
                           <span>{order.date}</span>
                         </div>
                       </td>
 
-                      {/* Amount (Styled Taka to prevent 'i' glyph glitch) */}
+                      {/* Amount */}
                       <td className="px-6 py-4">
-                        <div className="font-bold text-gray-900 flex items-center gap-0.5 text-sm">
-                          <span className="text-emerald-700 font-extrabold text-sm">৳</span>
+                        <div className="font-black text-black flex items-center gap-0.5 text-sm">
+                          <span>৳</span>
                           <span>{Number(order.amount || 0).toLocaleString()}</span>
                         </div>
                       </td>
 
                       {/* Payment Method */}
                       <td className="px-6 py-4">
-                        {methodText.includes('BKASH') || methodText.includes('NAGAD') ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-pink-50 text-pink-700 border border-pink-200">
-                            <Wallet className="w-3 h-3" />
-                            {order.method}
-                          </span>
-                        ) : methodText.includes('COD') || methodText.includes('CASH') ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                            <CreditCard className="w-3 h-3" />
-                            Cash on Delivery
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200">
-                            <CreditCard className="w-3 h-3" />
-                            {order.method}
-                          </span>
-                        )}
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-neutral-100 text-black border border-neutral-200">
+                          {methodText.includes('BKASH') || methodText.includes('NAGAD') ? <Wallet className="w-3 h-3" /> : <CreditCard className="w-3 h-3" />}
+                          {methodText.includes('COD') || methodText.includes('CASH') ? 'Cash on Delivery' : order.method}
+                        </span>
                       </td>
 
                       {/* Status */}
                       <td className="px-6 py-4 text-center">
-                        <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold capitalize border shadow-xs ${
+                        <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border ${
                           isDelivered ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
                           isPending ? 'bg-amber-50 text-amber-700 border-amber-200' :
                           isCancelled ? 'bg-rose-50 text-rose-700 border-rose-200' :
-                          'bg-blue-50 text-blue-700 border-blue-200'
+                          'bg-neutral-100 text-black border-neutral-300'
                         }`}>
                           <span className={`w-1.5 h-1.5 rounded-full ${
                             isDelivered ? 'bg-emerald-500' :
                             isPending ? 'bg-amber-500 animate-pulse' :
                             isCancelled ? 'bg-rose-500' :
-                            'bg-blue-500'
+                            'bg-black'
                           }`} />
                           {order.status}
                         </span>
@@ -662,7 +646,7 @@ export default function PlatformRevenuePage() {
                       <td className="px-6 py-4 text-right">
                         <Link
                           href={`/admin/orders`}
-                          className="inline-flex items-center gap-1 p-2 text-gray-400 hover:text-emerald-700 hover:bg-emerald-50 rounded-xl transition-all"
+                          className="inline-flex items-center gap-1 p-2 text-neutral-400 hover:text-black hover:bg-neutral-100 rounded-xl transition-all"
                           title="View order in Orders Dashboard"
                         >
                           <ArrowUpRight className="w-4 h-4" />

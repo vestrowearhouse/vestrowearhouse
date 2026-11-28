@@ -69,18 +69,18 @@ export default function BuildLogsPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-12">
+    <div className="max-w-7xl mx-auto space-y-6 pb-12">
       {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-xs border border-gray-100">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-neutral-200">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-black text-gray-900 tracking-tight">CI/CD & Deployment Telemetry</h1>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs">
+            <h1 className="text-2xl font-black uppercase tracking-wider text-black">CI/CD & Deployment Telemetry</h1>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
               Live Pipeline Active
             </span>
           </div>
-          <p className="text-gray-500 text-sm mt-1">
+          <p className="text-neutral-500 text-xs mt-1">
             Real-time deployment tracking, build execution steps, edge compilation logs, and Vercel release history.
           </p>
         </div>
@@ -89,16 +89,16 @@ export default function BuildLogsPage() {
           <button
             onClick={fetchBuildLogs}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 rounded-xl text-xs font-bold transition-all shadow-xs active:scale-95 disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-neutral-50 text-black border border-neutral-200 hover:border-black rounded-xl text-xs font-bold uppercase tracking-wider transition-all active:scale-95 disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-blue-600' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-black' : ''}`} />
             Refresh Pipeline
           </button>
           <a
             href="https://vercel.com/stellermartbd-2168s-projects/stellarmartbd"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs"
+            className="flex items-center gap-1.5 px-4 py-2 bg-black hover:bg-neutral-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all"
           >
             Vercel Console
             <ExternalLink className="w-3.5 h-3.5" />
@@ -108,43 +108,43 @@ export default function BuildLogsPage() {
 
       {/* KPI Ribbon (4 Cards) */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+        <div className="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center shrink-0">
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-xs text-gray-400 font-medium block">Latest Status</span>
-            <span className="text-sm font-bold text-gray-900 truncate block">READY (Production)</span>
+            <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">Latest Status</span>
+            <span className="text-sm font-black text-black truncate block">READY (Production)</span>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+        <div className="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center shrink-0">
             <Clock className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-xs text-gray-400 font-medium block">Avg. Build Time</span>
-            <span className="text-sm font-bold text-gray-900 truncate block">{stats?.avgBuildTime || '51s'}</span>
+            <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">Avg. Build Time</span>
+            <span className="text-sm font-black text-black truncate block">{stats?.avgBuildTime || '51s'}</span>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+        <div className="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center shrink-0">
             <Zap className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-xs text-gray-400 font-medium block">Build Success</span>
-            <span className="text-sm font-bold text-gray-900 truncate block">{stats?.successRate || '100%'}</span>
+            <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">Build Success</span>
+            <span className="text-sm font-black text-black truncate block">{stats?.successRate || '100%'}</span>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+        <div className="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center shrink-0">
             <Server className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-xs text-gray-400 font-medium block">Release Target</span>
-            <span className="text-sm font-bold text-gray-900 truncate block">Production (iad1)</span>
+            <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">Release Target</span>
+            <span className="text-sm font-black text-black truncate block">Production (iad1)</span>
           </div>
         </div>
       </div>
@@ -153,10 +153,10 @@ export default function BuildLogsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Left: Deployment Release List */}
-        <div className="bg-white p-5 rounded-2xl shadow-xs border border-gray-100 flex flex-col space-y-3">
-          <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-            <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">Release History</span>
-            <span className="text-xs text-gray-400 font-medium">{deployments.length} Builds</span>
+        <div className="bg-white p-5 rounded-2xl shadow-sm border border-neutral-200 flex flex-col space-y-3">
+          <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
+            <span className="text-xs font-black text-black uppercase tracking-wider">Release History</span>
+            <span className="text-xs text-neutral-400 font-bold">{deployments.length} Builds</span>
           </div>
 
           <div className="space-y-2.5 overflow-y-auto max-h-[480px] pr-1">
@@ -168,23 +168,23 @@ export default function BuildLogsPage() {
                   onClick={() => setSelectedDeployment(dep)}
                   className={`p-3.5 rounded-xl border transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-blue-50/70 border-blue-200 shadow-xs'
-                      : 'bg-gray-50/70 hover:bg-gray-100/80 border-gray-200/80'
+                      ? 'bg-neutral-900 text-white border-black shadow-sm'
+                      : 'bg-neutral-50 hover:bg-neutral-100 border-neutral-200 text-black'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
+                    <span className={`inline-flex items-center gap-1.5 text-xs font-bold ${isSelected ? 'text-emerald-400' : 'text-emerald-700'}`}>
                       <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                       READY
                     </span>
-                    <span className="text-[11px] text-gray-400 font-medium">{formatTimeAgo(dep.created_at)}</span>
+                    <span className={`text-[11px] font-medium ${isSelected ? 'text-neutral-400' : 'text-neutral-500'}`}>{formatTimeAgo(dep.created_at)}</span>
                   </div>
 
-                  <p className="text-xs font-bold text-gray-800 line-clamp-2 leading-snug">
+                  <p className={`text-xs font-bold line-clamp-2 leading-snug ${isSelected ? 'text-white' : 'text-neutral-900'}`}>
                     {dep.commit_message}
                   </p>
 
-                  <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-200/60 text-[10px] text-gray-400 font-mono">
+                  <div className={`flex items-center justify-between mt-2 pt-2 border-t text-[10px] font-mono ${isSelected ? 'border-neutral-800 text-neutral-400' : 'border-neutral-200 text-neutral-500'}`}>
                     <span className="truncate max-w-[140px]">{dep.deployment_id}</span>
                     <span>{dep.duration_sec || 50}s build</span>
                   </div>

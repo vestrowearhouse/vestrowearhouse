@@ -349,17 +349,17 @@ export default function PagesManagement() {
       )}
 
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
-        <div className="absolute right-0 top-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="bg-[#141414] border border-neutral-800 rounded-2xl p-6 sm:p-8 text-white shadow-sm relative overflow-hidden">
+        <div className="absolute right-0 top-0 w-96 h-96 bg-white/5 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-white/10 backdrop-blur-md rounded-xl border border-white/20">
-                <FileText className="w-7 h-7 text-blue-200" />
+              <div className="p-2.5 bg-white/10 backdrop-blur-sm rounded-xl border border-white/15">
+                <FileText className="w-7 h-7 text-white" />
               </div>
               <div>
-                <h1 className="text-2xl sm:text-3xl font-black tracking-tight">Pages Management (CMS)</h1>
-                <p className="text-blue-100 text-sm">Design, publish, and optimize dynamic storefront pages, policy documents, and knowledge base</p>
+                <h1 className="text-2xl sm:text-3xl font-black tracking-tight uppercase">Pages Management (CMS)</h1>
+                <p className="text-neutral-400 text-sm">Design, publish, and optimize dynamic storefront pages, policy documents, and knowledge base</p>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
@@ -403,9 +403,9 @@ export default function PagesManagement() {
             </button>
             <button
               onClick={() => handleOpenModal()}
-              className="px-5 py-2.5 bg-white text-blue-900 hover:bg-blue-50 rounded-xl font-bold text-sm transition-all flex items-center gap-2 shadow-lg shadow-black/10 hover:shadow-xl hover:scale-105 transform duration-150"
+              className="px-5 py-2.5 bg-white text-black hover:bg-neutral-200 rounded-xl font-bold text-sm transition-all flex items-center gap-2 shadow-sm"
             >
-              <Plus className="w-5 h-5 text-blue-700" />
+              <Plus className="w-5 h-5 text-black" />
               <span>Add New Page</span>
             </button>
           </div>
@@ -414,62 +414,62 @@ export default function PagesManagement() {
 
       {/* KPI 4-Card Matrix */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white p-5 rounded-2xl border border-neutral-200 hover:border-black shadow-sm transition-colors">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Total CMS Pages</span>
-            <div className="p-2 bg-blue-50 rounded-xl text-blue-600">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-400">Total CMS Pages</span>
+            <div className="w-10 h-10 bg-black rounded-xl text-white flex items-center justify-center">
               <FileText className="w-5 h-5" />
             </div>
           </div>
-          <div className="text-3xl font-black text-gray-900">{stats.total}</div>
-          <p className="text-xs text-gray-500 mt-1">Catalog of custom & dynamic pages</p>
+          <div className="text-3xl font-black text-black">{stats.total}</div>
+          <p className="text-xs text-neutral-500 mt-1">Catalog of custom & dynamic pages</p>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white p-5 rounded-2xl border border-neutral-200 hover:border-black shadow-sm transition-colors">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Published Live</span>
-            <div className="p-2 bg-emerald-50 rounded-xl text-emerald-600">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-400">Published Live</span>
+            <div className="w-10 h-10 bg-emerald-50 rounded-xl text-emerald-600 flex items-center justify-center">
               <CheckCircle2 className="w-5 h-5" />
             </div>
           </div>
           <div className="text-3xl font-black text-emerald-600">{stats.published}</div>
-          <p className="text-xs text-gray-500 mt-1">Publicly accessible on storefront</p>
+          <p className="text-xs text-neutral-500 mt-1">Publicly accessible on storefront</p>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white p-5 rounded-2xl border border-neutral-200 hover:border-black shadow-sm transition-colors">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Drafts / Inactive</span>
-            <div className="p-2 bg-amber-50 rounded-xl text-amber-600">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-400">Drafts / Inactive</span>
+            <div className="w-10 h-10 bg-amber-50 rounded-xl text-amber-600 flex items-center justify-center">
               <Clock className="w-5 h-5" />
             </div>
           </div>
           <div className="text-3xl font-black text-amber-600">{stats.drafts}</div>
-          <p className="text-xs text-gray-500 mt-1">Unpublished content in progress</p>
+          <p className="text-xs text-neutral-500 mt-1">Unpublished content in progress</p>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white p-5 rounded-2xl border border-neutral-200 hover:border-black shadow-sm transition-colors">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-gray-400">SEO Health</span>
-            <div className="p-2 bg-indigo-50 rounded-xl text-indigo-600">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-400">SEO Health</span>
+            <div className="w-10 h-10 bg-neutral-100 border border-neutral-200 rounded-xl text-black flex items-center justify-center">
               <Sparkles className="w-5 h-5" />
             </div>
           </div>
-          <div className="text-3xl font-black text-indigo-600">{stats.seoPercentage}%</div>
-          <p className="text-xs text-gray-500 mt-1">Pages with complete meta details</p>
+          <div className="text-3xl font-black text-black">{stats.seoPercentage}%</div>
+          <p className="text-xs text-neutral-500 mt-1">Pages with complete meta details</p>
         </div>
       </div>
 
       {/* Filter and Control Bar */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-4 flex flex-col md:flex-row items-center justify-between gap-4">
         {/* Search */}
         <div className="relative w-full md:w-96">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
           <input
             type="text"
             placeholder="Search pages by title, slug, or meta..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+            className="w-full pl-10 pr-4 py-2.5 bg-neutral-50 border border-neutral-200 rounded-xl text-sm focus:bg-white focus:border-black outline-none transition-all"
           />
           {searchTerm && (
             <button 
@@ -487,8 +487,8 @@ export default function PagesManagement() {
             onClick={() => setStatusFilter('all')}
             className={`flex-1 md:flex-none px-4 py-2 text-xs font-bold rounded-lg transition-all ${
               statusFilter === 'all'
-                ? 'bg-white text-gray-900 shadow-sm'
-                : 'text-gray-600 hover:text-gray-900'
+                ? 'bg-black text-white shadow-sm'
+                : 'text-neutral-600 hover:text-black'
             }`}
           >
             All ({pages.length})
@@ -517,15 +517,15 @@ export default function PagesManagement() {
       </div>
 
       {/* Main Pages Table */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm overflow-hidden">
         {loading ? (
           <div className="flex flex-col items-center justify-center p-16 space-y-4">
-            <Loader2 className="w-10 h-10 text-blue-600 animate-spin" />
-            <p className="text-gray-500 font-medium text-sm">Loading dynamic pages...</p>
+            <Loader2 className="w-10 h-10 text-black animate-spin" />
+            <p className="text-neutral-500 font-medium text-sm">Loading dynamic pages...</p>
           </div>
         ) : filteredPages.length === 0 ? (
           <div className="text-center py-16 px-4 space-y-4">
-            <div className="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto">
+            <div className="w-16 h-16 bg-neutral-100 text-black rounded-2xl flex items-center justify-center mx-auto">
               <BookOpen className="w-8 h-8" />
             </div>
             <div className="max-w-md mx-auto space-y-1">
@@ -550,7 +550,7 @@ export default function PagesManagement() {
                 <>
                   <button
                     onClick={() => handleOpenModal()}
-                    className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2"
+                    className="px-5 py-2.5 bg-black hover:bg-neutral-800 text-white rounded-xl text-sm font-bold shadow-sm transition-all flex items-center gap-2"
                   >
                     <Plus className="w-4 h-4" /> Create First Page
                   </button>
@@ -587,11 +587,11 @@ export default function PagesManagement() {
                       {/* Page Information */}
                       <td className="px-6 py-4">
                         <div className="flex items-start gap-3">
-                          <div className="p-2 bg-blue-50 text-blue-600 rounded-xl mt-0.5 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                          <div className="p-2 bg-neutral-100 text-black rounded-xl mt-0.5 group-hover:bg-black group-hover:text-white transition-colors">
                             <FileText className="w-4 h-4" />
                           </div>
                           <div>
-                            <div className="font-bold text-gray-900 group-hover:text-blue-600 transition-colors">
+                            <div className="font-bold text-black transition-colors">
                               {page.title_en}
                             </div>
                             {page.title_bn && (
@@ -614,7 +614,7 @@ export default function PagesManagement() {
                           </span>
                           <button
                             onClick={() => handleCopyLink(page.slug)}
-                            className="p-1 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                            className="p-1 text-neutral-400 hover:text-black hover:bg-neutral-100 rounded transition-colors"
                             title="Copy Public Link"
                           >
                             {copiedSlug === page.slug ? (
@@ -675,7 +675,7 @@ export default function PagesManagement() {
                               setPreviewPage(page);
                               setPreviewDevice('desktop');
                             }}
-                            className="p-2 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors"
+                            className="p-2 text-neutral-500 hover:text-black hover:bg-neutral-100 rounded-xl transition-colors"
                             title="Preview Page"
                           >
                             <Eye className="w-4 h-4" />
@@ -686,7 +686,7 @@ export default function PagesManagement() {
                             href={publicUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-colors"
+                            className="p-2 text-neutral-500 hover:text-black hover:bg-neutral-100 rounded-xl transition-colors"
                             title="Open in new tab"
                           >
                             <ExternalLink className="w-4 h-4" />
@@ -725,37 +725,37 @@ export default function PagesManagement() {
         <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-3 sm:p-6 backdrop-blur-sm overflow-y-auto">
           <div className="bg-white rounded-3xl w-full max-w-5xl my-auto max-h-[92vh] flex flex-col shadow-2xl border border-gray-100 overflow-hidden">
             {/* Modal Header */}
-            <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-gray-50 to-white">
+            <div className="px-6 py-4 border-b border-neutral-100 flex items-center justify-between bg-neutral-50">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-blue-100 text-blue-700 rounded-xl">
+                <div className="p-2 bg-black text-white rounded-xl">
                   <FileText className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900">
+                  <h2 className="text-xl font-black text-black">
                     {editingId ? 'Edit Dynamic Page' : 'Create New CMS Page'}
                   </h2>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-xs text-neutral-500">
                     {formData.slug ? `/p/${formData.slug}` : 'Auto-generated URL slug'}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors"
+                className="p-2 text-neutral-400 hover:text-black hover:bg-neutral-200 rounded-full transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Modal Subnav Tabs */}
-            <div className="px-6 border-b border-gray-100 bg-gray-50/50 flex items-center gap-6 text-sm">
+            <div className="px-6 border-b border-neutral-100 bg-neutral-50/50 flex items-center gap-6 text-sm">
               <button
                 type="button"
                 onClick={() => setActiveEditorTab('content')}
                 className={`py-3 font-bold border-b-2 transition-colors ${
                   activeEditorTab === 'content'
-                    ? 'border-blue-600 text-blue-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-800'
+                    ? 'border-black text-black'
+                    : 'border-transparent text-neutral-500 hover:text-black'
                 }`}
               >
                 1. Content & Details
@@ -765,8 +765,8 @@ export default function PagesManagement() {
                 onClick={() => setActiveEditorTab('seo')}
                 className={`py-3 font-bold border-b-2 transition-colors ${
                   activeEditorTab === 'seo'
-                    ? 'border-blue-600 text-blue-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-800'
+                    ? 'border-black text-black'
+                    : 'border-transparent text-neutral-500 hover:text-black'
                 }`}
               >
                 2. SEO & Social Meta
@@ -776,8 +776,8 @@ export default function PagesManagement() {
                 onClick={() => setActiveEditorTab('settings')}
                 className={`py-3 font-bold border-b-2 transition-colors ${
                   activeEditorTab === 'settings'
-                    ? 'border-blue-600 text-blue-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-800'
+                    ? 'border-black text-black'
+                    : 'border-transparent text-neutral-500 hover:text-black'
                 }`}
               >
                 3. Publishing Status
@@ -791,30 +791,30 @@ export default function PagesManagement() {
                 {activeEditorTab === 'content' && (
                   <div className="space-y-5">
                     {/* Preset Template Selector */}
-                    <div className="bg-blue-50/60 border border-blue-100 p-4 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                      <div className="flex items-center gap-2 text-xs font-semibold text-blue-900">
-                        <LayoutTemplate className="w-4 h-4 text-blue-600" />
+                    <div className="bg-neutral-50 border border-neutral-200 p-4 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                      <div className="flex items-center gap-2 text-xs font-bold text-black">
+                        <LayoutTemplate className="w-4 h-4 text-black" />
                         <span>Quick Load Pre-written Policy Templates:</span>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           onClick={() => handleLoadPresetTemplate('faq')}
-                          className="px-3 py-1 bg-white hover:bg-blue-100 text-blue-700 text-xs font-bold rounded-lg border border-blue-200 transition-colors"
+                          className="px-3 py-1 bg-white hover:bg-black hover:text-white text-black text-xs font-bold rounded-lg border border-neutral-200 transition-colors"
                         >
                           FAQ Page
                         </button>
                         <button
                           type="button"
                           onClick={() => handleLoadPresetTemplate('shipping')}
-                          className="px-3 py-1 bg-white hover:bg-blue-100 text-blue-700 text-xs font-bold rounded-lg border border-blue-200 transition-colors"
+                          className="px-3 py-1 bg-white hover:bg-black hover:text-white text-black text-xs font-bold rounded-lg border border-neutral-200 transition-colors"
                         >
                           Shipping Policy
                         </button>
                         <button
                           type="button"
                           onClick={() => handleLoadPresetTemplate('returns')}
-                          className="px-3 py-1 bg-white hover:bg-blue-100 text-blue-700 text-xs font-bold rounded-lg border border-blue-200 transition-colors"
+                          className="px-3 py-1 bg-white hover:bg-black hover:text-white text-black text-xs font-bold rounded-lg border border-neutral-200 transition-colors"
                         >
                           Return & Refund
                         </button>
@@ -839,7 +839,7 @@ export default function PagesManagement() {
                               meta_title: prev.meta_title ? prev.meta_title : newTitle
                             }));
                           }}
-                          className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-sm transition-all"
+                          className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-black outline-none text-sm transition-all"
                           placeholder="e.g. Return & Exchange Policy"
                         />
                       </div>
@@ -852,7 +852,7 @@ export default function PagesManagement() {
                           type="text"
                           value={formData.title_bn}
                           onChange={(e) => setFormData({ ...formData, title_bn: e.target.value })}
-                          className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-sm transition-all"
+                          className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-black outline-none text-sm transition-all"
                           placeholder="e.g. রিটার্ন ও পরিবর্তন নীতিমালা"
                         />
                       </div>
@@ -866,7 +866,7 @@ export default function PagesManagement() {
                         <button
                           type="button"
                           onClick={() => setFormData({ ...formData, slug: handleSlugGenerate(formData.title_en) })}
-                          className="text-xs text-blue-600 font-semibold hover:underline"
+                          className="text-xs text-black font-bold hover:underline"
                         >
                           Auto-generate from Title
                         </button>
@@ -880,7 +880,7 @@ export default function PagesManagement() {
                           required
                           value={formData.slug}
                           onChange={(e) => setFormData({ ...formData, slug: handleSlugGenerate(e.target.value) })}
-                          className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-r-xl font-mono text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                          className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-r-xl font-mono text-sm focus:bg-white focus:border-black outline-none transition-all"
                           placeholder="return-refund-policy"
                         />
                       </div>
@@ -919,7 +919,7 @@ export default function PagesManagement() {
                         rows="12"
                         value={formData.content_en}
                         onChange={(e) => setFormData({ ...formData, content_en: e.target.value })}
-                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl font-mono text-xs focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl font-mono text-xs focus:bg-white focus:border-black outline-none transition-all"
                         placeholder="<h1>Welcome to StellarMartBD Policies</h1><p>Write standard HTML content or paragraphs here...</p>"
                       />
                     </div>
@@ -933,7 +933,7 @@ export default function PagesManagement() {
                         rows="6"
                         value={formData.content_bn}
                         onChange={(e) => setFormData({ ...formData, content_bn: e.target.value })}
-                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-xs focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-xs focus:bg-white focus:border-black outline-none transition-all"
                         placeholder="বাংলায় বিস্তারিত বিবরণ লিখুন (ঐচ্ছিক)..."
                       />
                     </div>
@@ -943,9 +943,9 @@ export default function PagesManagement() {
                 {/* TAB 2: SEO & SOCIAL */}
                 {activeEditorTab === 'seo' && (
                   <div className="space-y-6">
-                    <div className="bg-slate-900 text-white p-5 rounded-2xl space-y-3">
-                      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-300">
-                        <Sparkles className="w-4 h-4 text-blue-400" />
+                    <div className="bg-[#141414] border border-neutral-800 text-white p-5 rounded-2xl space-y-3">
+                      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-300">
+                        <Sparkles className="w-4 h-4 text-white" />
                         <span>Google Search Result Preview</span>
                       </div>
                       <div className="bg-white text-gray-900 p-4 rounded-xl space-y-1 shadow-inner">
@@ -974,7 +974,7 @@ export default function PagesManagement() {
                         type="text"
                         value={formData.meta_title}
                         onChange={(e) => setFormData({ ...formData, meta_title: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-sm transition-all"
+                        className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-black outline-none text-sm transition-all"
                         placeholder="e.g. Return & Exchange Policy | StellarMartBD"
                       />
                     </div>
@@ -992,7 +992,7 @@ export default function PagesManagement() {
                         rows="4"
                         value={formData.meta_description}
                         onChange={(e) => setFormData({ ...formData, meta_description: e.target.value })}
-                        className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none text-sm transition-all"
+                        className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-black outline-none text-sm transition-all"
                         placeholder="e.g. Understand our simple 7-day return policy, warranty terms, and rapid refund process on StellarMartBD."
                       />
                     </div>
@@ -1020,12 +1020,12 @@ export default function PagesManagement() {
                       </label>
                     </div>
 
-                    <div className="p-4 bg-blue-50/50 rounded-2xl border border-blue-100 flex items-start gap-3">
-                      <AlertCircle className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
-                      <div className="text-xs text-blue-900 space-y-1">
+                    <div className="p-4 bg-neutral-50 rounded-2xl border border-neutral-200 flex items-start gap-3">
+                      <AlertCircle className="w-5 h-5 text-black shrink-0 mt-0.5" />
+                      <div className="text-xs text-neutral-800 space-y-1">
                         <span className="font-bold">Pro Tip for Site Navigation:</span>
                         <p>
-                          Once published, you can link this page in your website footer or announcement bars simply by referencing its path: <code className="bg-white px-1.5 py-0.5 rounded font-mono text-blue-800">/p/{formData.slug || 'your-slug'}</code>.
+                          Once published, you can link this page in your website footer or announcement bars simply by referencing its path: <code className="bg-white px-1.5 py-0.5 rounded font-mono text-black border border-neutral-200">/p/{formData.slug || 'your-slug'}</code>.
                         </p>
                       </div>
                     </div>
@@ -1058,7 +1058,7 @@ export default function PagesManagement() {
                   form="pageForm"
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center gap-2 disabled:opacity-60"
+                  className="px-6 py-2.5 bg-black hover:bg-neutral-800 text-white rounded-xl font-bold text-sm shadow-sm transition-all flex items-center gap-2 disabled:opacity-60"
                 >
                   {isSubmitting ? (
                     <>
@@ -1083,14 +1083,14 @@ export default function PagesManagement() {
         <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-3 sm:p-6 backdrop-blur-md">
           <div className="bg-white rounded-3xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-gray-100">
             {/* Preview Toolbar */}
-            <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+            <div className="px-6 py-4 bg-[#141414] border-b border-neutral-800 text-white flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-white/10 rounded-xl">
-                  <Eye className="w-4 h-4 text-blue-300" />
+                  <Eye className="w-4 h-4 text-white" />
                 </div>
                 <div>
                   <h3 className="text-sm font-bold truncate max-w-sm">{previewPage.title_en}</h3>
-                  <p className="text-[11px] text-gray-400 font-mono">/p/{previewPage.slug}</p>
+                  <p className="text-[11px] text-neutral-400 font-mono">/p/{previewPage.slug}</p>
                 </div>
               </div>
 
@@ -1099,14 +1099,14 @@ export default function PagesManagement() {
                 <div className="flex items-center bg-white/10 p-1 rounded-xl">
                   <button
                     onClick={() => setPreviewDevice('desktop')}
-                    className={`p-1.5 rounded-lg transition-colors ${previewDevice === 'desktop' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white'}`}
+                    className={`p-1.5 rounded-lg transition-colors ${previewDevice === 'desktop' ? 'bg-white text-black' : 'text-neutral-400 hover:text-white'}`}
                     title="Desktop View"
                   >
                     <Monitor className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => setPreviewDevice('mobile')}
-                    className={`p-1.5 rounded-lg transition-colors ${previewDevice === 'mobile' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white'}`}
+                    className={`p-1.5 rounded-lg transition-colors ${previewDevice === 'mobile' ? 'bg-white text-black' : 'text-neutral-400 hover:text-white'}`}
                     title="Mobile View"
                   >
                     <Smartphone className="w-4 h-4" />
@@ -1140,26 +1140,26 @@ export default function PagesManagement() {
                 }`}
               >
                 {/* Header Banner */}
-                <div className="bg-gradient-to-r from-blue-700 to-indigo-800 text-white p-6 sm:p-8">
-                  <div className="text-xs text-blue-200 mb-2 flex items-center gap-1">
+                <div className="bg-[#141414] text-white p-6 sm:p-8">
+                  <div className="text-xs text-neutral-400 mb-2 flex items-center gap-1">
                     <span>Home</span> &gt; <span>Pages</span> &gt; <span className="text-white font-medium">{previewPage.title_en}</span>
                   </div>
                   <h1 className="text-2xl sm:text-3xl font-black">{previewPage.title_en}</h1>
-                  {previewPage.title_bn && <p className="text-blue-200 text-sm mt-1">{previewPage.title_bn}</p>}
+                  {previewPage.title_bn && <p className="text-neutral-400 text-sm mt-1">{previewPage.title_bn}</p>}
                 </div>
 
                 {/* Body Content */}
                 <div className="p-6 sm:p-8">
                   <article
-                    className="prose prose-blue max-w-none text-gray-800 text-sm leading-relaxed prose-headings:font-bold prose-headings:text-gray-900 prose-ul:list-disc prose-ul:pl-5"
+                    className="prose max-w-none text-neutral-800 text-sm leading-relaxed prose-headings:font-bold prose-headings:text-black prose-ul:list-disc prose-ul:pl-5"
                     dangerouslySetInnerHTML={{ __html: previewPage.content_en }}
                   />
 
                   {previewPage.content_bn && (
-                    <div className="mt-8 pt-6 border-t border-gray-200">
-                      <h4 className="font-bold text-gray-900 text-sm mb-3">বাংলা সংস্করণ</h4>
+                    <div className="mt-8 pt-6 border-t border-neutral-200">
+                      <h4 className="font-bold text-black text-sm mb-3">বাংলা সংস্করণ</h4>
                       <article
-                        className="prose prose-blue max-w-none text-gray-700 text-sm leading-relaxed"
+                        className="prose max-w-none text-neutral-700 text-sm leading-relaxed"
                         dangerouslySetInnerHTML={{ __html: previewPage.content_bn }}
                       />
                     </div>

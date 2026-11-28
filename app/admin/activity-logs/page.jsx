@@ -78,13 +78,13 @@ export default function ActivityLogsPage() {
 
     if (cat === 'orders' || act.includes('ORDER')) {
       return {
-        bg: 'bg-purple-50 text-purple-700 border-purple-200',
+        bg: 'bg-neutral-900 text-white border-black',
         icon: <ShoppingCart className="w-3.5 h-3.5" />
       };
     }
     if (cat === 'products' || act.includes('PRODUCT')) {
       return {
-        bg: 'bg-sky-50 text-sky-700 border-sky-200',
+        bg: 'bg-neutral-100 text-neutral-900 border-neutral-300',
         icon: <Package className="w-3.5 h-3.5" />
       };
     }
@@ -96,7 +96,7 @@ export default function ActivityLogsPage() {
     }
     if (cat === 'settings' || act.includes('SETTING')) {
       return {
-        bg: 'bg-blue-50 text-blue-700 border-blue-200',
+        bg: 'bg-neutral-100 text-black border-neutral-300',
         icon: <Settings className="w-3.5 h-3.5" />
       };
     }
@@ -107,7 +107,7 @@ export default function ActivityLogsPage() {
       };
     }
     return {
-      bg: 'bg-gray-100 text-gray-700 border-gray-200',
+      bg: 'bg-neutral-100 text-neutral-700 border-neutral-200',
       icon: <Layers className="w-3.5 h-3.5" />
     };
   };
@@ -128,18 +128,18 @@ export default function ActivityLogsPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-12">
+    <div className="max-w-7xl mx-auto space-y-6 pb-12">
       {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-xs border border-gray-100">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-neutral-200">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-black text-gray-900 tracking-tight">Audit & Activity Logs</h1>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 shadow-xs">
-              <ShieldCheck className="w-4 h-4 text-blue-600" />
+            <h1 className="text-2xl font-black uppercase tracking-wider text-black">Audit & Activity Logs</h1>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-neutral-100 text-black border border-neutral-200">
+              <ShieldCheck className="w-3.5 h-3.5 text-black" />
               Database Audit Trail
             </span>
           </div>
-          <p className="text-gray-500 text-sm mt-1">
+          <p className="text-neutral-500 text-xs mt-1">
             Real-time tracking of admin actions, configuration modifications, database transactions, and security events.
           </p>
         </div>
@@ -148,25 +148,25 @@ export default function ActivityLogsPage() {
           <button
             onClick={fetchLogs}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 rounded-xl text-xs font-bold transition-all shadow-xs active:scale-95 disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-black hover:bg-neutral-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all active:scale-95 disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-blue-600' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh Logs
           </button>
         </div>
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="bg-white p-4 rounded-2xl shadow-xs border border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="bg-white p-4 rounded-2xl shadow-sm border border-neutral-200 flex flex-col sm:flex-row items-center justify-between gap-4">
         {/* Search */}
         <div className="relative w-full sm:max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
           <input
             type="text"
             placeholder="Search by action, description, actor, or IP..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-gray-50/70 border border-gray-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all font-medium"
+            className="w-full pl-10 pr-4 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs focus:outline-none focus:border-black focus:bg-white transition-all font-medium"
           />
         </div>
 
@@ -183,10 +183,10 @@ export default function ActivityLogsPage() {
             <button
               key={cat.id}
               onClick={() => setSelectedCategory(cat.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider whitespace-nowrap transition-all ${
                 selectedCategory === cat.id
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200/80'
+                  ? 'bg-black text-white'
+                  : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 hover:text-black'
               }`}
             >
               {cat.label}
@@ -196,10 +196,10 @@ export default function ActivityLogsPage() {
       </div>
 
       {/* Activity Table */}
-      <div className="bg-white rounded-2xl shadow-xs border border-gray-100 overflow-hidden">
+      <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-gray-50 text-gray-500 font-bold uppercase tracking-wider border-b border-gray-100">
+            <thead className="bg-neutral-50 text-neutral-500 font-bold uppercase tracking-[0.14em] text-[10px] border-b border-neutral-200">
               <tr>
                 <th className="px-6 py-3.5">Action Event</th>
                 <th className="px-6 py-3.5 min-w-[320px]">Activity Description</th>
@@ -209,11 +209,11 @@ export default function ActivityLogsPage() {
                 <th className="px-4 py-3.5 text-center">Inspect</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 font-medium">
+            <tbody className="divide-y divide-neutral-100 font-medium">
               {loading ? (
                 <tr>
-                  <td colSpan="6" className="px-6 py-12 text-center text-gray-400">
-                    <RefreshCw className="w-5 h-5 animate-spin mx-auto text-blue-600 mb-2" />
+                  <td colSpan="6" className="px-6 py-12 text-center text-neutral-400">
+                    <RefreshCw className="w-5 h-5 animate-spin mx-auto text-black mb-2" />
                     Loading activity ledger...
                   </td>
                 </tr>
@@ -277,7 +277,7 @@ export default function ActivityLogsPage() {
                       <td className="px-4 py-4 text-center whitespace-nowrap">
                         <button
                           onClick={() => setSelectedLog(log)}
-                          className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                          className="p-1.5 text-neutral-400 hover:text-black hover:bg-neutral-100 rounded-lg transition-colors"
                           title="Inspect raw audit details"
                         >
                           <Eye className="w-4 h-4" />
@@ -294,17 +294,17 @@ export default function ActivityLogsPage() {
 
       {/* Log Detail Modal */}
       {selectedLog && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden border border-gray-100 animate-in zoom-in-95 duration-150 max-h-[85vh] flex flex-col">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden border border-neutral-200 max-h-[85vh] flex flex-col">
             {/* Modal Header */}
-            <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/70">
+            <div className="px-6 py-4 border-b border-neutral-200 flex justify-between items-center bg-neutral-50">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs">
+                <div className="w-8 h-8 rounded-xl bg-black text-white flex items-center justify-center">
                   <FileCode className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-gray-900">Audit Log Details</h3>
-                  <p className="text-[11px] text-gray-500">{selectedLog.action}</p>
+                  <h3 className="font-black uppercase tracking-wider text-xs text-black">Audit Log Details</h3>
+                  <p className="text-[11px] text-neutral-500">{selectedLog.action}</p>
                 </div>
               </div>
               <button

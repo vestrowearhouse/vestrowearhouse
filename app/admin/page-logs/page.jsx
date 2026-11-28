@@ -106,18 +106,18 @@ export default function PageLogsPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-12">
+    <div className="max-w-7xl mx-auto space-y-6 pb-12">
       {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-xs border border-gray-100">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-neutral-200">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-black text-gray-900 tracking-tight">Route & Page Logs</h1>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-xs">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+            <h1 className="text-2xl font-black uppercase tracking-wider text-black">Route & Page Logs</h1>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
               Route Telemetry
             </span>
           </div>
-          <p className="text-gray-500 text-sm mt-1">
+          <p className="text-neutral-500 text-xs mt-1">
             Monitor 404 Missing URLs, 500 Server Exceptions, and storefront route health in real-time.
           </p>
         </div>
@@ -126,14 +126,14 @@ export default function PageLogsPage() {
           <button
             onClick={fetchLogs}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-gray-50 hover:bg-gray-100 text-gray-700 border border-gray-200 rounded-xl text-xs font-bold transition-all shadow-xs active:scale-95 disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-neutral-50 text-black border border-neutral-200 hover:border-black rounded-xl text-xs font-bold uppercase tracking-wider transition-all active:scale-95 disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-blue-600' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-black' : ''}`} />
             Refresh
           </button>
           <button
             onClick={handleClearLogs}
-            className="flex items-center gap-2 px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition-all shadow-xs active:scale-95"
+            className="flex items-center gap-2 px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold uppercase tracking-wider transition-all active:scale-95"
           >
             <Trash2 className="w-3.5 h-3.5" />
             Clear Logs
@@ -143,7 +143,7 @@ export default function PageLogsPage() {
 
       {/* Action Notification */}
       {message && (
-        <div className={`p-4 rounded-xl text-sm font-medium flex items-center gap-3 border shadow-xs ${
+        <div className={`p-4 rounded-xl text-sm font-medium flex items-center gap-3 border ${
           message.type === 'success' 
             ? 'bg-emerald-50 text-emerald-800 border-emerald-200' 
             : 'bg-rose-50 text-rose-800 border-rose-200'
@@ -155,49 +155,49 @@ export default function PageLogsPage() {
 
       {/* KPI Ribbon (4 Cards) */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+        <div className="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center shrink-0">
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-xs text-gray-400 font-medium block">Route Health</span>
-            <span className="text-sm font-bold text-gray-900 truncate block">
+            <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">Route Health</span>
+            <span className="text-sm font-black text-black truncate block">
               {stats?.systemStatus || 'Healthy'}
             </span>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+        <div className="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center shrink-0">
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-xs text-gray-400 font-medium block">404 Warnings</span>
-            <span className="text-sm font-bold text-gray-900 truncate block">
+            <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">404 Warnings</span>
+            <span className="text-sm font-black text-black truncate block">
               {stats?.count404 || 0} Events
             </span>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+        <div className="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center shrink-0">
             <XCircle className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-xs text-gray-400 font-medium block">500 Exceptions</span>
-            <span className="text-sm font-bold text-gray-900 truncate block">
+            <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">500 Exceptions</span>
+            <span className="text-sm font-black text-black truncate block">
               {stats?.count500 || 0} Critical
             </span>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-xs flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+        <div className="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center shrink-0">
             <Globe className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-xs text-gray-400 font-medium block">Active Routes</span>
-            <span className="text-sm font-bold text-gray-900 truncate block">
+            <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">Active Routes</span>
+            <span className="text-sm font-black text-black truncate block">
               {stats?.scannedRoutes && stats.scannedRoutes !== 'N/A' ? `${stats.scannedRoutes} Monitored` : 'N/A'}
             </span>
           </div>
@@ -205,16 +205,16 @@ export default function PageLogsPage() {
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="bg-white p-4 rounded-2xl shadow-xs border border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="bg-white p-4 rounded-2xl shadow-sm border border-neutral-200 flex flex-col sm:flex-row items-center justify-between gap-4">
         {/* Search */}
         <div className="relative w-full sm:max-w-md">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
           <input
             type="text"
             placeholder="Search route paths (e.g. /shop, /cart, /admin)..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-gray-50/70 border border-gray-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all font-medium"
+            className="w-full pl-10 pr-4 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs focus:outline-none focus:border-black focus:bg-white transition-all font-medium"
           />
         </div>
 
@@ -228,10 +228,10 @@ export default function PageLogsPage() {
             <button
               key={item.id}
               onClick={() => setFilterCode(item.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
                 filterCode === item.id
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200/80'
+                  ? 'bg-black text-white'
+                  : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 hover:text-black'
               }`}
             >
               {item.label}
@@ -241,10 +241,10 @@ export default function PageLogsPage() {
       </div>
 
       {/* Page Logs Table */}
-      <div className="bg-white rounded-2xl shadow-xs border border-gray-100 overflow-hidden">
+      <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-gray-50 text-gray-500 font-bold uppercase tracking-wider border-b border-gray-100">
+            <thead className="bg-neutral-50 text-neutral-500 font-bold uppercase tracking-[0.14em] text-[10px] border-b border-neutral-200">
               <tr>
                 <th className="px-6 py-3.5">HTTP Code</th>
                 <th className="px-6 py-3.5">Route Path</th>
@@ -253,11 +253,11 @@ export default function PageLogsPage() {
                 <th className="px-6 py-3.5 text-right">Timestamp</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 font-medium">
+            <tbody className="divide-y divide-neutral-100 font-medium">
               {loading ? (
                 <tr>
-                  <td colSpan="5" className="px-6 py-12 text-center text-gray-400">
-                    <RefreshCw className="w-5 h-5 animate-spin mx-auto text-blue-600 mb-2" />
+                  <td colSpan="5" className="px-6 py-12 text-center text-neutral-400">
+                    <RefreshCw className="w-5 h-5 animate-spin mx-auto text-black mb-2" />
                     Checking route telemetry...
                   </td>
                 </tr>

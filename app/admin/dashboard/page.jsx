@@ -397,7 +397,7 @@ export default function AdminDashboard() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto text-xs font-medium text-neutral-600 bg-white px-3.5 py-1.5 rounded-full border border-neutral-200 shadow-2xs">
+        <div className="flex items-center gap-2 self-start sm:self-auto text-xs font-medium text-neutral-600 bg-white px-3.5 py-1.5 rounded-full border border-neutral-200 shadow-sm">
           <RefreshCw
             className={`w-3.5 h-3.5 text-black ${
               isRefreshing ? 'animate-spin' : ''
@@ -432,7 +432,7 @@ export default function AdminDashboard() {
             {/* USERS */}
             <Link
               href="/admin/users"
-              className="bg-white rounded-2xl p-5 sm:p-6 border border-neutral-200 hover:border-black transition-all duration-200 shadow-2xs group"
+              className="bg-white rounded-2xl p-5 sm:p-6 border border-neutral-200 hover:border-black transition-all duration-200 shadow-sm group"
             >
               <div className="flex items-center justify-between mb-4">
                 <div className="w-11 h-11 rounded-xl bg-black text-white flex items-center justify-center group-hover:scale-105 transition-transform">
@@ -451,7 +451,7 @@ export default function AdminDashboard() {
             {/* PRODUCTS */}
             <Link
               href="/admin/products"
-              className="bg-white rounded-2xl p-5 sm:p-6 border border-neutral-200 hover:border-black transition-all duration-200 shadow-2xs group"
+              className="bg-white rounded-2xl p-5 sm:p-6 border border-neutral-200 hover:border-black transition-all duration-200 shadow-sm group"
             >
               <div className="flex items-center justify-between mb-4">
                 <div className="w-11 h-11 rounded-xl bg-black text-white flex items-center justify-center group-hover:scale-105 transition-transform">
@@ -470,7 +470,7 @@ export default function AdminDashboard() {
             {/* CATEGORIES */}
             <Link
               href="/admin/categories"
-              className="bg-white rounded-2xl p-5 sm:p-6 border border-neutral-200 hover:border-black transition-all duration-200 shadow-2xs group"
+              className="bg-white rounded-2xl p-5 sm:p-6 border border-neutral-200 hover:border-black transition-all duration-200 shadow-sm group"
             >
               <div className="flex items-center justify-between mb-4">
                 <div className="w-11 h-11 rounded-xl bg-black text-white flex items-center justify-center group-hover:scale-105 transition-transform">
@@ -489,7 +489,7 @@ export default function AdminDashboard() {
             {/* ORDERS */}
             <Link
               href="/admin/orders"
-              className="bg-white rounded-2xl p-5 sm:p-6 border border-neutral-200 hover:border-black transition-all duration-200 shadow-2xs group"
+              className="bg-white rounded-2xl p-5 sm:p-6 border border-neutral-200 hover:border-black transition-all duration-200 shadow-sm group"
             >
               <div className="flex items-center justify-between mb-4">
                 <div className="w-11 h-11 rounded-xl bg-black text-white flex items-center justify-center group-hover:scale-105 transition-transform">
@@ -509,7 +509,7 @@ export default function AdminDashboard() {
           {/* ANALYTICS CHARTS */}
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
             {/* SALES LINE CHART */}
-            <div className="xl:col-span-2 bg-white rounded-2xl p-6 border border-neutral-200 shadow-2xs">
+            <div className="xl:col-span-2 bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm">
               <div className="flex items-center justify-between mb-6">
                 <div>
                   <h2 className="text-base font-black uppercase tracking-wider text-black">
@@ -538,7 +538,7 @@ export default function AdminDashboard() {
             </div>
 
             {/* CATEGORIES PIE CHART */}
-            <div className="bg-white rounded-2xl p-6 border border-neutral-200 shadow-2xs">
+            <div className="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm">
               <div className="mb-6">
                 <h2 className="text-base font-black uppercase tracking-wider text-black">
                   Catalogue Share
@@ -587,7 +587,7 @@ export default function AdminDashboard() {
           {/* BAR CHART & BANNER STATUS */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* WEEKLY ORDERS */}
-            <div className="lg:col-span-2 bg-white rounded-2xl p-6 border border-neutral-200 shadow-2xs">
+            <div className="lg:col-span-2 bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm">
               <div className="flex items-center justify-between mb-6">
                 <div>
                   <h2 className="text-base font-black uppercase tracking-wider text-black">
@@ -616,7 +616,7 @@ export default function AdminDashboard() {
             </div>
 
             {/* BANNER STATUS */}
-            <div className="bg-white rounded-2xl p-6 border border-neutral-200 shadow-2xs flex flex-col justify-between">
+            <div className="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-6">
                   <h2 className="text-base font-black uppercase tracking-wider text-black">
@@ -647,7 +647,7 @@ export default function AdminDashboard() {
               <div className="pt-4 border-t border-neutral-100">
                 <Link
                   href="/admin/banners"
-                  className="w-full py-2.5 px-4 bg-black hover:bg-neutral-800 text-white font-bold text-xs uppercase tracking-wider rounded-lg flex items-center justify-center transition-colors shadow-2xs"
+                  className="w-full py-2.5 px-4 bg-black hover:bg-neutral-800 text-white font-bold text-xs uppercase tracking-wider rounded-lg flex items-center justify-center transition-colors shadow-sm"
                 >
                   Edit Homepage Sliders
                 </Link>
@@ -656,7 +656,7 @@ export default function AdminDashboard() {
           </div>
 
           {/* QUICK ACTIONS */}
-          <div className="bg-white rounded-2xl p-6 border border-neutral-200 shadow-2xs">
+          <div className="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm">
             <h2 className="text-base font-black uppercase tracking-wider text-black mb-5">
               Quick Management Shortcuts
             </h2>

@@ -1,9 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { 
-  TrendingUp, TrendingDown, DollarSign, ShoppingCart, Users, Target, Mail, Share2, Megaphone,
-  BarChart3, PieChart, Calendar, Filter, Download, RefreshCw, Eye, MousePointer, ArrowUp, ArrowDown
+import {
+  DollarSign, ShoppingCart, Target,
+  BarChart3, Download, ArrowUp, ArrowDown
 } from 'lucide-react';
 
 export default function MarketingIntelPage() {
@@ -43,140 +43,107 @@ export default function MarketingIntelPage() {
 
   if (loading) {
     return (
-      <div className="animate-pulse">
-        <div className="h-8 bg-gray-200 rounded w-1/4 mb-2"></div>
-        <div className="h-4 bg-gray-200 rounded w-1/3 mb-6"></div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          {[1, 2, 3, 4].map(i => <div key={i} className="h-32 bg-gray-200 rounded-xl"></div>)}
+      <div className="max-w-7xl mx-auto animate-pulse space-y-6">
+        <div className="h-20 bg-white border border-neutral-200 rounded-2xl" />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map(i => <div key={i} className="h-32 bg-white border border-neutral-200 rounded-2xl" />)}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="h-64 bg-gray-200 rounded-xl"></div>
-          <div className="h-64 bg-gray-200 rounded-xl"></div>
+          <div className="h-64 bg-white border border-neutral-200 rounded-2xl" />
+          <div className="h-64 bg-white border border-neutral-200 rounded-2xl" />
         </div>
       </div>
     );
   }
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
+    <div className="max-w-7xl mx-auto space-y-6 pb-8">
+      <div className="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Marketing Intelligence</h1>
-          <p className="text-gray-500">Track your marketing performance and ROI</p>
+          <p className="text-[11px] font-bold tracking-[0.16em] uppercase text-neutral-400 mb-1">
+            Growth & ROI
+          </p>
+          <h1 className="text-2xl font-black uppercase tracking-wider text-black">Marketing Intelligence</h1>
+          <p className="text-xs text-neutral-500 mt-1">Track campaign performance and channel attribution</p>
         </div>
         <div className="flex gap-2">
           <select
             value={timeRange}
             onChange={(e) => setTimeRange(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-4 py-2 bg-white border border-neutral-200 rounded-xl text-xs font-bold uppercase tracking-wider text-black focus:outline-none focus:border-black"
           >
             <option value="7">Last 7 days</option>
             <option value="30">Last 30 days</option>
             <option value="90">Last 90 days</option>
           </select>
-          <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2">
-            <Download className="w-4 h-4" />
+          <button className="px-4 py-2 bg-black hover:bg-neutral-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors">
+            <Download className="w-3.5 h-3.5" />
             Export
           </button>
         </div>
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white rounded-xl p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <div className="p-3 bg-green-100 rounded-lg">
-              <DollarSign className="w-6 h-6 text-green-600" />
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        {[
+          { label: 'Total Revenue', val: `৳${kpiData.revenue.value.toLocaleString()}`, meta: kpiData.revenue, Icon: DollarSign },
+          { label: 'Total Orders', val: kpiData.orders.value.toLocaleString(), meta: kpiData.orders, Icon: ShoppingCart },
+          { label: 'Conversion Rate', val: `${kpiData.conversionRate.value}%`, meta: kpiData.conversionRate, Icon: Target },
+          { label: 'Avg Order Value', val: `৳${kpiData.avgOrderValue.value}`, meta: kpiData.avgOrderValue, Icon: BarChart3 },
+        ].map(({ label, val, meta, Icon }) => (
+          <div key={label} className="bg-white rounded-2xl p-6 border border-neutral-200 hover:border-black transition-all shadow-sm">
+            <div className="flex items-center justify-between mb-4">
+              <div className="w-11 h-11 bg-black text-white rounded-xl flex items-center justify-center">
+                <Icon className="w-5 h-5" />
+              </div>
+              <span className={`flex items-center text-xs font-bold ${meta.trend === 'up' ? 'text-emerald-600' : 'text-red-600'}`}>
+                {meta.trend === 'up' ? <ArrowUp className="w-3.5 h-3.5 mr-0.5" /> : <ArrowDown className="w-3.5 h-3.5 mr-0.5" />}
+                {Math.abs(meta.change)}%
+              </span>
             </div>
-            <span className={`flex items-center text-sm ${kpiData.revenue.trend === 'up' ? 'text-green-500' : 'text-red-500'}`}>
-              {kpiData.revenue.trend === 'up' ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
-              {Math.abs(kpiData.revenue.change)}%
-            </span>
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-400">{label}</p>
+            <p className="text-2xl font-black text-black mt-1">{val}</p>
           </div>
-          <p className="text-sm text-gray-500">Total Revenue</p>
-          <p className="text-2xl font-bold">৳{kpiData.revenue.value.toLocaleString()}</p>
-        </div>
-
-        <div className="bg-white rounded-xl p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <div className="p-3 bg-blue-100 rounded-lg">
-              <ShoppingCart className="w-6 h-6 text-blue-600" />
-            </div>
-            <span className={`flex items-center text-sm ${kpiData.orders.trend === 'up' ? 'text-green-500' : 'text-red-500'}`}>
-              {kpiData.orders.trend === 'up' ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
-              {Math.abs(kpiData.orders.change)}%
-            </span>
-          </div>
-          <p className="text-sm text-gray-500">Total Orders</p>
-          <p className="text-2xl font-bold">{kpiData.orders.value.toLocaleString()}</p>
-        </div>
-
-        <div className="bg-white rounded-xl p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <div className="p-3 bg-purple-100 rounded-lg">
-              <Target className="w-6 h-6 text-purple-600" />
-            </div>
-            <span className={`flex items-center text-sm ${kpiData.conversionRate.trend === 'up' ? 'text-green-500' : 'text-red-500'}`}>
-              {kpiData.conversionRate.trend === 'up' ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
-              {Math.abs(kpiData.conversionRate.change)}%
-            </span>
-          </div>
-          <p className="text-sm text-gray-500">Conversion Rate</p>
-          <p className="text-2xl font-bold">{kpiData.conversionRate.value}%</p>
-        </div>
-
-        <div className="bg-white rounded-xl p-6 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <div className="p-3 bg-orange-100 rounded-lg">
-              <BarChart3 className="w-6 h-6 text-orange-600" />
-            </div>
-            <span className={`flex items-center text-sm ${kpiData.avgOrderValue.trend === 'up' ? 'text-green-500' : 'text-red-500'}`}>
-              {kpiData.avgOrderValue.trend === 'up' ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
-              {Math.abs(kpiData.avgOrderValue.change)}%
-            </span>
-          </div>
-          <p className="text-sm text-gray-500">Avg Order Value</p>
-          <p className="text-2xl font-bold">৳{kpiData.avgOrderValue.value}</p>
-        </div>
+        ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Marketing Campaigns */}
-        <div className="bg-white rounded-xl shadow-sm overflow-hidden">
-          <div className="p-6 border-b">
-            <h2 className="text-lg font-semibold">Active Campaigns</h2>
+        <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm overflow-hidden">
+          <div className="p-6 border-b border-neutral-200">
+            <h2 className="text-base font-black uppercase tracking-wider text-black">Active Campaigns</h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-gray-50">
+              <thead className="bg-neutral-50 border-b border-neutral-200">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Campaign</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Status</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Budget</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">ROI</th>
+                  <th className="px-6 py-3.5 text-left text-[10px] font-bold text-neutral-500 uppercase tracking-[0.14em]">Campaign</th>
+                  <th className="px-6 py-3.5 text-left text-[10px] font-bold text-neutral-500 uppercase tracking-[0.14em]">Status</th>
+                  <th className="px-6 py-3.5 text-left text-[10px] font-bold text-neutral-500 uppercase tracking-[0.14em]">Budget</th>
+                  <th className="px-6 py-3.5 text-left text-[10px] font-bold text-neutral-500 uppercase tracking-[0.14em]">ROI</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody className="divide-y divide-neutral-100 text-xs">
                 {campaigns.map((campaign) => (
-                  <tr key={campaign.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 font-medium">{campaign.name}</td>
+                  <tr key={campaign.id} className="hover:bg-neutral-50">
+                    <td className="px-6 py-4 font-bold text-black">{campaign.name}</td>
                     <td className="px-6 py-4">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        campaign.status === 'active' ? 'bg-green-100 text-green-800' :
-                        campaign.status === 'paused' ? 'bg-yellow-100 text-yellow-800' :
-                        'bg-gray-100 text-gray-800'
+                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
+                        campaign.status === 'active' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+                        campaign.status === 'paused' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                        'bg-neutral-100 text-neutral-600 border-neutral-200'
                       }`}>
                         {campaign.status}
                       </span>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-sm">৳{campaign.spent.toLocaleString()} / ৳{campaign.budget.toLocaleString()}</div>
-                      <div className="w-24 bg-gray-200 rounded-full h-1.5 mt-1">
-                        <div className="bg-blue-500 h-1.5 rounded-full" style={{ width: `${(campaign.spent / campaign.budget) * 100}%` }} />
+                      <div className="text-xs font-mono text-neutral-700">৳{campaign.spent.toLocaleString()} / ৳{campaign.budget.toLocaleString()}</div>
+                      <div className="w-24 bg-neutral-200 rounded-full h-1.5 mt-1.5 overflow-hidden">
+                        <div className="bg-black h-1.5 rounded-full" style={{ width: `${(campaign.spent / campaign.budget) * 100}%` }} />
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="text-green-600 font-medium">{campaign.roi}%</span>
+                      <span className="text-emerald-600 font-bold">{campaign.roi}%</span>
                     </td>
                   </tr>
                 ))}
@@ -186,18 +153,18 @@ export default function MarketingIntelPage() {
         </div>
 
         {/* Channel Performance */}
-        <div className="bg-white rounded-xl shadow-sm p-6">
-          <h2 className="text-lg font-semibold mb-4">Channel Performance</h2>
+        <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-6">
+          <h2 className="text-base font-black uppercase tracking-wider text-black mb-4">Channel Performance</h2>
           <div className="space-y-4">
             {channels.map((channel, index) => (
               <div key={index}>
-                <div className="flex justify-between text-sm mb-1">
-                  <span className="font-medium">{channel.channel}</span>
-                  <span className="text-gray-600">৳{channel.revenue.toLocaleString()} ({channel.percentage}%)</span>
+                <div className="flex justify-between text-xs mb-1.5">
+                  <span className="font-bold text-neutral-800">{channel.channel}</span>
+                  <span className="text-neutral-500 font-mono">৳{channel.revenue.toLocaleString()} ({channel.percentage}%)</span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
-                  <div 
-                    className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full"
+                <div className="w-full bg-neutral-100 rounded-full h-2 overflow-hidden">
+                  <div
+                    className="bg-black h-2 rounded-full transition-all"
                     style={{ width: `${channel.percentage}%` }}
                   />
                 </div>
@@ -208,29 +175,29 @@ export default function MarketingIntelPage() {
       </div>
 
       {/* Top Products */}
-      <div className="bg-white rounded-xl shadow-sm overflow-hidden">
-        <div className="p-6 border-b">
-          <h2 className="text-lg font-semibold">Top Performing Products</h2>
+      <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm overflow-hidden">
+        <div className="p-6 border-b border-neutral-200">
+          <h2 className="text-base font-black uppercase tracking-wider text-black">Top Performing Products</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-gray-50">
+            <thead className="bg-neutral-50 border-b border-neutral-200">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Product</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Sales</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Revenue</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase">Growth</th>
+                <th className="px-6 py-3.5 text-left text-[10px] font-bold text-neutral-500 uppercase tracking-[0.14em]">Product</th>
+                <th className="px-6 py-3.5 text-left text-[10px] font-bold text-neutral-500 uppercase tracking-[0.14em]">Sales</th>
+                <th className="px-6 py-3.5 text-left text-[10px] font-bold text-neutral-500 uppercase tracking-[0.14em]">Revenue</th>
+                <th className="px-6 py-3.5 text-left text-[10px] font-bold text-neutral-500 uppercase tracking-[0.14em]">Growth</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody className="divide-y divide-neutral-100 text-xs">
               {topProducts.map((product) => (
-                <tr key={product.id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 font-medium">{product.name}</td>
-                  <td className="px-6 py-4">{product.sales}</td>
-                  <td className="px-6 py-4">৳{product.revenue.toLocaleString()}</td>
+                <tr key={product.id} className="hover:bg-neutral-50">
+                  <td className="px-6 py-4 font-bold text-black">{product.name}</td>
+                  <td className="px-6 py-4 font-mono">{product.sales}</td>
+                  <td className="px-6 py-4 font-mono font-bold text-black">৳{product.revenue.toLocaleString()}</td>
                   <td className="px-6 py-4">
-                    <span className={`flex items-center ${product.growth >= 0 ? 'text-green-500' : 'text-red-500'}`}>
-                      {product.growth >= 0 ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
+                    <span className={`flex items-center font-bold ${product.growth >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                      {product.growth >= 0 ? <ArrowUp className="w-3.5 h-3.5 mr-0.5" /> : <ArrowDown className="w-3.5 h-3.5 mr-0.5" />}
                       {Math.abs(product.growth)}%
                     </span>
                   </td>

@@ -218,9 +218,9 @@ export default function SkuManagementPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-gray-200 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold text-blue-600 uppercase tracking-wider mb-1">
+          <div className="flex items-center gap-2 text-[11px] font-bold text-neutral-500 uppercase tracking-[0.14em] mb-1">
             <Tag className="w-4 h-4" />
             <span>Master Catalog Codes</span>
           </div>
@@ -257,7 +257,7 @@ export default function SkuManagementPage() {
             onClick={() => { setActiveTab('categories'); setSearchFilter(''); }}
             className={`px-4 py-3 font-semibold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
               activeTab === 'categories'
-                ? 'border-blue-600 text-blue-600 font-bold'
+                ? 'border-black text-black font-bold'
                 : 'border-transparent text-gray-500 hover:text-gray-700'
             }`}
           >
@@ -269,7 +269,7 @@ export default function SkuManagementPage() {
             onClick={() => { setActiveTab('sizes'); setSearchFilter(''); }}
             className={`px-4 py-3 font-semibold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
               activeTab === 'sizes'
-                ? 'border-blue-600 text-blue-600 font-bold'
+                ? 'border-black text-black font-bold'
                 : 'border-transparent text-gray-500 hover:text-gray-700'
             }`}
           >
@@ -281,7 +281,7 @@ export default function SkuManagementPage() {
             onClick={() => { setActiveTab('colors'); setSearchFilter(''); }}
             className={`px-4 py-3 font-semibold text-xs sm:text-sm border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
               activeTab === 'colors'
-                ? 'border-blue-600 text-blue-600 font-bold'
+                ? 'border-black text-black font-bold'
                 : 'border-transparent text-gray-500 hover:text-gray-700'
             }`}
           >
@@ -295,7 +295,7 @@ export default function SkuManagementPage() {
           {activeTab === 'categories' && (
             <button
               onClick={() => setShowCatModal(true)}
-              className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700 flex items-center gap-1.5"
+              className="px-3 py-1.5 bg-black text-white rounded-lg text-xs font-bold hover:bg-neutral-800 flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Category</span>
@@ -304,7 +304,7 @@ export default function SkuManagementPage() {
           {activeTab === 'sizes' && (
             <button
               onClick={() => setShowSizeModal(true)}
-              className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700 flex items-center gap-1.5"
+              className="px-3 py-1.5 bg-black text-white rounded-lg text-xs font-bold hover:bg-neutral-800 flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Size</span>
@@ -313,7 +313,7 @@ export default function SkuManagementPage() {
           {activeTab === 'colors' && (
             <button
               onClick={() => setShowColorModal(true)}
-              className="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700 flex items-center gap-1.5"
+              className="px-3 py-1.5 bg-black text-white rounded-lg text-xs font-bold hover:bg-neutral-800 flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Color</span>
@@ -331,14 +331,14 @@ export default function SkuManagementPage() {
             value={searchFilter}
             onChange={(e) => setSearchFilter(e.target.value)}
             placeholder={`Filter ${activeTab} by code, name...`}
-            className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+            className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-xs sm:text-sm focus:border-black outline-none"
           />
         </div>
       </div>
 
       {/* TAB 1: CATEGORIES TABLE */}
       {activeTab === 'categories' && (
-        <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-xs">
+        <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs sm:text-sm">
               <thead className="bg-gray-50 border-b border-gray-200 text-gray-600 uppercase text-[11px] font-bold">
@@ -354,7 +354,7 @@ export default function SkuManagementPage() {
               <tbody className="divide-y divide-gray-100">
                 {filteredCats.map((c) => (
                   <tr key={c.code} className="hover:bg-slate-50/60 transition">
-                    <td className="px-5 py-3.5 font-mono font-extrabold text-blue-700">
+                    <td className="px-5 py-3.5 font-mono font-extrabold text-black">
                       {c.code}
                     </td>
                     <td className="px-5 py-3.5 font-bold text-gray-900">
@@ -396,7 +396,7 @@ export default function SkuManagementPage() {
                             }).then(() => fetchData());
                           }
                         }}
-                        className="text-xs text-blue-600 hover:text-blue-800 font-bold px-2 py-1 rounded hover:bg-blue-50"
+                        className="text-xs text-black hover:text-neutral-700 font-bold px-2 py-1 rounded hover:bg-neutral-100"
                       >
                         Edit
                       </button>
@@ -411,7 +411,7 @@ export default function SkuManagementPage() {
 
       {/* TAB 2: SIZES TABLE */}
       {activeTab === 'sizes' && (
-        <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-xs">
+        <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs sm:text-sm">
               <thead className="bg-gray-50 border-b border-gray-200 text-gray-600 uppercase text-[11px] font-bold">
@@ -424,7 +424,7 @@ export default function SkuManagementPage() {
               <tbody className="divide-y divide-gray-100">
                 {filteredSizes.map((s) => (
                   <tr key={s.code} className="hover:bg-slate-50/60 transition">
-                    <td className="px-5 py-3.5 font-mono font-extrabold text-blue-700">
+                    <td className="px-5 py-3.5 font-mono font-extrabold text-black">
                       {s.code}
                     </td>
                     <td className="px-5 py-3.5 font-bold text-gray-900">
@@ -448,7 +448,7 @@ export default function SkuManagementPage() {
 
       {/* TAB 3: COLORS TABLE */}
       {activeTab === 'colors' && (
-        <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-xs">
+        <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs sm:text-sm">
               <thead className="bg-gray-50 border-b border-gray-200 text-gray-600 uppercase text-[11px] font-bold">
@@ -463,12 +463,12 @@ export default function SkuManagementPage() {
               <tbody className="divide-y divide-gray-100">
                 {filteredColors.map((col) => (
                   <tr key={col.code} className="hover:bg-slate-50/60 transition">
-                    <td className="px-5 py-3.5 font-mono font-extrabold text-blue-700">
+                    <td className="px-5 py-3.5 font-mono font-extrabold text-black">
                       {col.code}
                     </td>
                     <td className="px-5 py-3.5">
                       <div
-                        className="w-6 h-6 rounded-full border border-gray-300 shadow-2xs"
+                        className="w-6 h-6 rounded-full border border-gray-300 shadow-sm"
                         style={{ background: col.hex || '#ccc' }}
                       />
                     </td>
@@ -545,7 +545,7 @@ export default function SkuManagementPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700"
+                  className="px-4 py-2 bg-black text-white rounded-lg text-xs font-bold hover:bg-neutral-800"
                 >
                   {saving ? 'Saving...' : 'Save Category'}
                 </button>
@@ -594,7 +594,7 @@ export default function SkuManagementPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700"
+                  className="px-4 py-2 bg-black text-white rounded-lg text-xs font-bold hover:bg-neutral-800"
                 >
                   {saving ? 'Saving...' : 'Save Size'}
                 </button>
@@ -662,7 +662,7 @@ export default function SkuManagementPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold hover:bg-blue-700"
+                  className="px-4 py-2 bg-black text-white rounded-lg text-xs font-bold hover:bg-neutral-800"
                 >
                   {saving ? 'Saving...' : 'Save Color'}
                 </button>

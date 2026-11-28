@@ -153,8 +153,8 @@ export default function MediaPage() {
   });
 
   const getFileIcon = (type) => {
-    if (type?.includes('image')) return <ImageIcon className="w-8 h-8 text-blue-500" />;
-    if (type?.includes('video')) return <Film className="w-8 h-8 text-purple-500" />;
+    if (type?.includes('image')) return <ImageIcon className="w-8 h-8 text-black" />;
+    if (type?.includes('video')) return <Film className="w-8 h-8 text-neutral-700" />;
     return <File className="w-8 h-8 text-gray-500" />;
   };
 
@@ -182,7 +182,7 @@ export default function MediaPage() {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold text-gray-900">Media Library</h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-neutral-100 text-black border border-neutral-200">
               Cloudinary Powered
             </span>
           </div>
@@ -195,10 +195,10 @@ export default function MediaPage() {
           <button
             onClick={() => fetchMedia(true)}
             disabled={isRefreshing || isLoading}
-            className="px-3.5 py-2 bg-white hover:bg-gray-50 text-gray-700 rounded-xl border border-gray-200 shadow-xs flex items-center gap-2 text-sm font-semibold transition"
+            className="px-3.5 py-2 bg-white hover:bg-gray-50 text-gray-700 rounded-xl border border-gray-200 shadow-sm flex items-center gap-2 text-sm font-semibold transition"
             title="Cloudinary থেকে নতুন ইমেজগুলো রিফ্রেশ করুন"
           >
-            <RefreshCw className={`w-4 h-4 text-blue-600 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 text-black ${isRefreshing ? 'animate-spin' : ''}`} />
             <span>{isRefreshing ? 'Syncing...' : 'Sync Cloudinary'}</span>
           </button>
 
@@ -212,7 +212,7 @@ export default function MediaPage() {
           <button 
             onClick={handleUpload}
             disabled={isUploading}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl shadow-xs flex items-center gap-2 text-sm font-semibold transition"
+            className="px-4 py-2 bg-black hover:bg-neutral-800 text-white rounded-xl shadow-sm flex items-center gap-2 text-sm font-semibold transition"
           >
             {isUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
             <span>{isUploading ? 'Uploading...' : 'Upload Files'}</span>
@@ -221,7 +221,7 @@ export default function MediaPage() {
       </div>
 
       {/* Storage & Cloud Info Banner */}
-      <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-sky-600 rounded-2xl p-5 md:p-6 text-white shadow-lg relative overflow-hidden">
+      <div className="bg-[#141414] border border-neutral-800 rounded-2xl p-5 md:p-6 text-white shadow-lg relative overflow-hidden">
         <div className="absolute right-0 top-0 bottom-0 opacity-10 pointer-events-none flex items-center">
           <Cloud className="w-64 h-64 -mr-16" />
         </div>
@@ -238,7 +238,7 @@ export default function MediaPage() {
                   Live Sync
                 </span>
               </div>
-              <p className="text-xs md:text-sm text-blue-100 mt-0.5">
+              <p className="text-xs md:text-sm text-neutral-400 mt-0.5">
                 Cloud Name: <span className="font-mono font-bold text-white">{usageStats?.cloudName || 'do56bvtzt'}</span> •{' '}
                 Total Assets: <span className="font-bold text-white">{usageStats?.objectsCount || mediaFiles.length} files</span> •{' '}
                 Storage: <span className="font-bold text-white">{formatStorageSize(totalStorageBytes)}</span>
@@ -247,7 +247,7 @@ export default function MediaPage() {
           </div>
 
           <div className="w-full md:w-64 bg-white/10 backdrop-blur-md p-3.5 rounded-xl border border-white/20">
-            <div className="flex justify-between text-xs mb-1.5 font-medium text-blue-100">
+            <div className="flex justify-between text-xs mb-1.5 font-medium text-neutral-400">
               <span>Account Quota ({usageStats?.plan || 'Free'})</span>
               <span className="font-bold text-white">{creditsPercentage}% Used</span>
             </div>
@@ -257,7 +257,7 @@ export default function MediaPage() {
                 style={{ width: `${Math.max(2, Math.min(100, Number(creditsPercentage)))}%` }} 
               />
             </div>
-            <p className="text-[11px] text-blue-200 mt-1.5 flex justify-between">
+            <p className="text-[11px] text-neutral-400 mt-1.5 flex justify-between">
               <span>Used: {storageUsedMb} MB</span>
               <span>Credits: {usageStats?.creditsUsed || 0.34} / {usageStats?.creditsLimit || 25}</span>
             </p>
@@ -266,7 +266,7 @@ export default function MediaPage() {
       </div>
 
       {/* Filters & Folder Selector */}
-      <div className="bg-white rounded-2xl shadow-xs border border-gray-200/80 p-4">
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-200/80 p-4">
         <div className="flex flex-wrap items-center gap-3">
           {/* Search bar */}
           <div className="flex-1 min-w-[220px]">
@@ -277,7 +277,7 @@ export default function MediaPage() {
                 placeholder="Search images by name or path..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                className="w-full pl-9 pr-4 py-2 bg-gray-50 hover:bg-white focus:bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-black transition"
               />
             </div>
           </div>
@@ -288,7 +288,7 @@ export default function MediaPage() {
             <select
               value={selectedFolder}
               onChange={(e) => setSelectedFolder(e.target.value)}
-              className="px-3 py-2 bg-gray-50 hover:bg-white border border-gray-200 rounded-xl text-xs md:text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="px-3 py-2 bg-gray-50 hover:bg-white border border-gray-200 rounded-xl text-xs md:text-sm font-medium text-gray-700 focus:outline-none focus:border-black"
             >
               <option value="all">📁 All Folders ({mediaFiles.length} items)</option>
               {availableFolders.filter(f => f !== 'all').map((folder) => (
@@ -303,7 +303,7 @@ export default function MediaPage() {
           <select
             value={mediaType}
             onChange={(e) => setMediaType(e.target.value)}
-            className="px-3 py-2 bg-gray-50 hover:bg-white border border-gray-200 rounded-xl text-xs md:text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-3 py-2 bg-gray-50 hover:bg-white border border-gray-200 rounded-xl text-xs md:text-sm font-medium text-gray-700 focus:outline-none focus:border-black"
           >
             <option value="all">All File Types</option>
             <option value="image">Images</option>
@@ -314,14 +314,14 @@ export default function MediaPage() {
           <div className="flex border border-gray-200 rounded-xl overflow-hidden p-0.5 bg-gray-50 ml-auto">
             <button
               onClick={() => setViewMode('grid')}
-              className={`p-1.5 rounded-lg transition ${viewMode === 'grid' ? 'bg-white shadow-xs text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
+              className={`p-1.5 rounded-lg transition ${viewMode === 'grid' ? 'bg-black shadow-sm text-white' : 'text-gray-500 hover:text-gray-700'}`}
               title="Grid View"
             >
               <Grid className="w-4 h-4" />
             </button>
             <button
               onClick={() => setViewMode('list')}
-              className={`p-1.5 rounded-lg transition ${viewMode === 'list' ? 'bg-white shadow-xs text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
+              className={`p-1.5 rounded-lg transition ${viewMode === 'list' ? 'bg-black shadow-sm text-white' : 'text-gray-500 hover:text-gray-700'}`}
               title="List View"
             >
               <List className="w-4 h-4" />
@@ -338,7 +338,7 @@ export default function MediaPage() {
           {selectedFolder !== 'all' && (
             <button
               onClick={() => setSelectedFolder('all')}
-              className="text-blue-600 hover:underline font-medium"
+              className="text-black hover:underline font-medium"
             >
               Show all folders
             </button>
@@ -348,14 +348,14 @@ export default function MediaPage() {
 
       {/* Media Grid / List */}
       {isLoading ? (
-        <div className="flex flex-col justify-center items-center h-72 bg-white rounded-2xl border border-gray-100 p-8 shadow-xs">
-          <Loader2 className="w-10 h-10 animate-spin text-blue-600 mb-3" />
+        <div className="flex flex-col justify-center items-center h-72 bg-white rounded-2xl border border-gray-100 p-8 shadow-sm">
+          <Loader2 className="w-10 h-10 animate-spin text-black mb-3" />
           <p className="text-sm font-medium text-gray-600">Connecting to Cloudinary...</p>
           <p className="text-xs text-gray-400">Fetching all uploaded media assets</p>
         </div>
       ) : filteredFiles.length === 0 ? (
         <div className="text-center py-16 bg-white rounded-2xl border border-dashed border-gray-200 p-8">
-          <div className="w-16 h-16 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 bg-neutral-100 text-black rounded-full flex items-center justify-center mx-auto mb-4">
             <Cloud className="w-8 h-8" />
           </div>
           <h3 className="text-base font-bold text-gray-900">No media files found</h3>
@@ -364,7 +364,7 @@ export default function MediaPage() {
           </p>
           <button
             onClick={handleUpload}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition"
+            className="px-4 py-2 bg-black hover:bg-neutral-800 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition"
           >
             <Upload className="w-3.5 h-3.5" />
             Upload First Image
@@ -375,11 +375,11 @@ export default function MediaPage() {
           {filteredFiles.map((file) => (
             <div 
               key={file.publicId || file.id} 
-              className="bg-white rounded-2xl border border-gray-200/80 shadow-2xs overflow-hidden group hover:shadow-md hover:border-blue-200 transition-all flex flex-col"
+              className="bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden group hover:shadow-md hover:border-black transition-all flex flex-col"
             >
               {/* Media Preview Box */}
               <div 
-                className="aspect-square bg-slate-50 relative flex items-center justify-center overflow-hidden cursor-pointer"
+                className="aspect-square bg-neutral-50 relative flex items-center justify-center overflow-hidden cursor-pointer"
                 onClick={() => setPreviewImage(file)}
               >
                 {file.type?.includes('image') ? (
@@ -404,7 +404,7 @@ export default function MediaPage() {
                       e.stopPropagation();
                       setPreviewImage(file);
                     }}
-                    className="p-2 bg-white text-gray-800 rounded-xl hover:bg-blue-50 transition shadow-sm"
+                    className="p-2 bg-white text-gray-800 rounded-xl hover:bg-neutral-100 transition shadow-sm"
                     title="View Full Resolution"
                   >
                     <Eye className="w-4 h-4" />
@@ -415,7 +415,7 @@ export default function MediaPage() {
                       e.stopPropagation();
                       copyToClipboard(file.url, file.publicId || file.id);
                     }}
-                    className="p-2 bg-white text-gray-800 rounded-xl hover:bg-blue-50 transition shadow-sm"
+                    className="p-2 bg-white text-gray-800 rounded-xl hover:bg-neutral-100 transition shadow-sm"
                     title="Copy URL"
                   >
                     {copiedId === (file.publicId || file.id) ? (
@@ -429,7 +429,7 @@ export default function MediaPage() {
                     target="_blank"
                     rel="noreferrer"
                     onClick={(e) => e.stopPropagation()}
-                    className="p-2 bg-white text-gray-800 rounded-xl hover:bg-blue-50 transition shadow-sm"
+                    className="p-2 bg-white text-gray-800 rounded-xl hover:bg-neutral-100 transition shadow-sm"
                     title="Open in new tab"
                   >
                     <ExternalLink className="w-4 h-4" />
@@ -438,7 +438,7 @@ export default function MediaPage() {
 
                 {/* Folder Tag */}
                 {file.folder && file.folder !== '(root)' && (
-                  <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-black/60 backdrop-blur-xs text-white max-w-[85%] truncate">
+                  <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-black/60 backdrop-blur-sm text-white max-w-[85%] truncate">
                     {file.folder.split('/').pop()}
                   </span>
                 )}
@@ -465,7 +465,7 @@ export default function MediaPage() {
                   <button
                     type="button"
                     onClick={() => copyToClipboard(file.url, file.publicId || file.id)}
-                    className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1"
+                    className="text-[11px] font-semibold text-black hover:underline flex items-center gap-1"
                   >
                     {copiedId === (file.publicId || file.id) ? (
                       <>
@@ -494,10 +494,10 @@ export default function MediaPage() {
         </div>
       ) : (
         /* List View */
-        <div className="bg-white rounded-2xl shadow-xs border border-gray-200/80 overflow-hidden">
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200/80 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 border-b border-gray-200 text-gray-600 uppercase tracking-wider text-[11px] font-semibold">
+              <thead className="bg-neutral-50 border-b border-gray-200 text-gray-600 uppercase tracking-wider text-[11px] font-semibold">
                 <tr>
                   <th className="px-5 py-3">Preview & Name</th>
                   <th className="px-4 py-3">Folder</th>
@@ -508,7 +508,7 @@ export default function MediaPage() {
               </thead>
               <tbody className="divide-y divide-gray-100 font-medium">
                 {filteredFiles.map((file) => (
-                  <tr key={file.publicId || file.id} className="hover:bg-slate-50/70 transition">
+                  <tr key={file.publicId || file.id} className="hover:bg-neutral-50/70 transition">
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
                         <div 
@@ -543,7 +543,7 @@ export default function MediaPage() {
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => copyToClipboard(file.url, file.publicId || file.id)}
-                          className="p-1.5 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
+                          className="p-1.5 text-neutral-600 hover:text-black hover:bg-neutral-100 rounded-lg transition"
                           title="Copy Link"
                         >
                           {copiedId === (file.publicId || file.id) ? (
@@ -588,7 +588,7 @@ export default function MediaPage() {
       {/* Full Resolution Image Preview Modal */}
       {previewImage && (
         <div 
-          className="fixed inset-0 bg-black/80 backdrop-blur-xs z-[100] flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4"
           onClick={() => setPreviewImage(null)}
         >
           <div 
@@ -608,7 +608,7 @@ export default function MediaPage() {
               </button>
             </div>
 
-            <div className="p-4 bg-slate-900 flex items-center justify-center overflow-auto max-h-[60vh]">
+            <div className="p-4 bg-[#141414] flex items-center justify-center overflow-auto max-h-[60vh]">
               {previewImage.type?.includes('image') ? (
                 <img 
                   src={previewImage.url} 
@@ -650,7 +650,7 @@ export default function MediaPage() {
                   href={previewImage.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition flex items-center gap-1.5"
+                  className="px-3.5 py-1.5 bg-black hover:bg-neutral-800 text-white rounded-xl font-bold transition flex items-center gap-1.5"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>Open Full Size</span>

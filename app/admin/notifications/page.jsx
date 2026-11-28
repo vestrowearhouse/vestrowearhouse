@@ -262,16 +262,16 @@ export default function NotificationControlCenter() {
         };
       case 'event':
         return {
-          bg: 'bg-purple-50 text-purple-700 border-purple-200',
-          badge: 'bg-purple-100 text-purple-800',
-          dot: 'bg-purple-500',
+          bg: 'bg-neutral-900 text-white border-neutral-800',
+          badge: 'bg-black text-white',
+          dot: 'bg-black',
           icon: Sparkles
         };
       default:
         return {
-          bg: 'bg-blue-50 text-blue-700 border-blue-200',
-          badge: 'bg-blue-100 text-blue-800',
-          dot: 'bg-blue-500',
+          bg: 'bg-neutral-100 text-neutral-800 border-neutral-200',
+          badge: 'bg-neutral-200 text-black',
+          dot: 'bg-neutral-600',
           icon: Info
         };
     }
@@ -290,17 +290,17 @@ export default function NotificationControlCenter() {
       )}
 
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-indigo-700 via-purple-700 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
-        <div className="absolute right-0 top-0 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="bg-[#141414] border border-neutral-800 rounded-2xl p-6 sm:p-8 text-white shadow-sm relative overflow-hidden">
+        <div className="absolute right-0 top-0 w-96 h-96 bg-white/5 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-white/10 backdrop-blur-md rounded-xl border border-white/20">
-                <Bell className="w-7 h-7 text-indigo-200" />
+              <div className="p-2.5 bg-white/10 backdrop-blur-sm rounded-xl border border-white/15">
+                <Bell className="w-7 h-7 text-white" />
               </div>
               <div>
-                <h1 className="text-2xl sm:text-3xl font-black tracking-tight">Notification Control Center</h1>
-                <p className="text-indigo-100 text-sm">Broadcast platform announcements or dispatch targeted alerts to customers and merchants</p>
+                <h1 className="text-2xl sm:text-3xl font-black tracking-tight uppercase">Notification Control Center</h1>
+                <p className="text-neutral-400 text-sm">Broadcast platform announcements or dispatch targeted alerts to customers and merchants</p>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
@@ -340,48 +340,48 @@ export default function NotificationControlCenter() {
 
       {/* KPI 4-Card Matrix */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white p-5 rounded-2xl border border-neutral-200 hover:border-black shadow-sm transition-colors">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Total Dispatched</span>
-            <div className="p-2 bg-indigo-50 rounded-xl text-indigo-600">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-400">Total Dispatched</span>
+            <div className="w-10 h-10 bg-black rounded-xl text-white flex items-center justify-center">
               <Megaphone className="w-5 h-5" />
             </div>
           </div>
-          <div className="text-3xl font-black text-gray-900">{stats.totalSent}</div>
-          <p className="text-xs text-gray-500 mt-1">Platform broadcasts & targeted alerts</p>
+          <div className="text-3xl font-black text-black">{stats.totalSent}</div>
+          <p className="text-xs text-neutral-500 mt-1">Platform broadcasts & targeted alerts</p>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white p-5 rounded-2xl border border-neutral-200 hover:border-black shadow-sm transition-colors">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Customer Audience</span>
-            <div className="p-2 bg-emerald-50 rounded-xl text-emerald-600">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-400">Customer Audience</span>
+            <div className="w-10 h-10 bg-emerald-50 rounded-xl text-emerald-600 flex items-center justify-center">
               <Users className="w-5 h-5" />
             </div>
           </div>
-          <div className="text-3xl font-black text-emerald-600">{stats.customerCount}</div>
-          <p className="text-xs text-gray-500 mt-1">Registered shopper profiles</p>
+          <div className="text-3xl font-black text-black">{stats.customerCount}</div>
+          <p className="text-xs text-neutral-500 mt-1">Registered shopper profiles</p>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white p-5 rounded-2xl border border-neutral-200 hover:border-black shadow-sm transition-colors">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Merchant Network</span>
-            <div className="p-2 bg-purple-50 rounded-xl text-purple-600">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-400">Merchant Network</span>
+            <div className="w-10 h-10 bg-neutral-100 border border-neutral-200 rounded-xl text-black flex items-center justify-center">
               <Store className="w-5 h-5" />
             </div>
           </div>
-          <div className="text-3xl font-black text-purple-600">{stats.vendorCount}</div>
-          <p className="text-xs text-gray-500 mt-1">Active verified merchant shops</p>
+          <div className="text-3xl font-black text-black">{stats.vendorCount}</div>
+          <p className="text-xs text-neutral-500 mt-1">Active verified merchant shops</p>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+        <div className="bg-white p-5 rounded-2xl border border-neutral-200 hover:border-black shadow-sm transition-colors">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-gray-400">High-Priority Alerts</span>
-            <div className="p-2 bg-rose-50 rounded-xl text-rose-600">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-400">High-Priority Alerts</span>
+            <div className="w-10 h-10 bg-rose-50 rounded-xl text-rose-600 flex items-center justify-center">
               <ShieldAlert className="w-5 h-5" />
             </div>
           </div>
           <div className="text-3xl font-black text-rose-600">{stats.urgentCount}</div>
-          <p className="text-xs text-gray-500 mt-1">Warnings and urgent policy notices</p>
+          <p className="text-xs text-neutral-500 mt-1">Warnings and urgent policy notices</p>
         </div>
       </div>
 
@@ -389,13 +389,13 @@ export default function NotificationControlCenter() {
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
         {/* Left Column: Composer Studio (5 Cols) */}
         <div className="xl:col-span-5 space-y-6">
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-5">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-4">
-              <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                <Send className="w-5 h-5 text-indigo-600" />
+          <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-neutral-100 pb-4">
+              <h2 className="text-lg font-black text-black flex items-center gap-2 uppercase tracking-tight">
+                <Send className="w-5 h-5 text-black" />
                 <span>Compose Message</span>
               </h2>
-              <span className="text-xs text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full font-semibold">
+              <span className="text-[11px] text-black bg-neutral-100 border border-neutral-200 px-2.5 py-1 rounded-full font-bold uppercase tracking-wider">
                 Live Dispatch
               </span>
             </div>
@@ -414,7 +414,7 @@ export default function NotificationControlCenter() {
                   }
                 }}
                 defaultValue=""
-                className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium text-gray-700 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
+                className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-medium text-gray-700 focus:bg-white focus:border-black focus:outline-none transition-all"
               >
                 <option value="" disabled>-- Select a pre-built notification template --</option>
                 {PRESET_TEMPLATES.map((tpl, i) => (
@@ -435,7 +435,7 @@ export default function NotificationControlCenter() {
                     setTargetType(e.target.value);
                     setSelectedIds([]);
                   }}
-                  className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-medium transition-all"
+                  className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-black focus:outline-none text-sm font-medium transition-all"
                 >
                   <option value="all">📢 Broadcast to Everyone (Customers + Vendors)</option>
                   <option value="all_users">👥 All Registered Customers Only</option>
@@ -452,10 +452,10 @@ export default function NotificationControlCenter() {
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
-                    { id: 'info', label: 'Info', icon: Info, color: 'bg-blue-50 text-blue-700 border-blue-300 ring-blue-500' },
-                    { id: 'warning', label: 'Warning', icon: AlertCircle, color: 'bg-amber-50 text-amber-700 border-amber-300 ring-amber-500' },
-                    { id: 'event', label: 'Event', icon: Sparkles, color: 'bg-purple-50 text-purple-700 border-purple-300 ring-purple-500' },
-                    { id: 'alert', label: 'Alert', icon: ShieldAlert, color: 'bg-rose-50 text-rose-700 border-rose-300 ring-rose-500' }
+                    { id: 'info', label: 'Info', icon: Info, color: 'bg-black text-white border-black' },
+                    { id: 'warning', label: 'Warning', icon: AlertCircle, color: 'bg-amber-50 text-amber-700 border-amber-300' },
+                    { id: 'event', label: 'Event', icon: Sparkles, color: 'bg-neutral-800 text-white border-neutral-800' },
+                    { id: 'alert', label: 'Alert', icon: ShieldAlert, color: 'bg-rose-50 text-rose-700 border-rose-300' }
                   ].map(t => {
                     const Icon = t.icon;
                     const isSelected = formData.type === t.id;
@@ -465,7 +465,7 @@ export default function NotificationControlCenter() {
                         type="button"
                         onClick={() => setFormData({ ...formData, type: t.id })}
                         className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 ${
-                          isSelected ? `${t.color} ring-2 shadow-sm` : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
+                          isSelected ? `${t.color} shadow-sm` : 'bg-white text-neutral-600 border-neutral-200 hover:bg-neutral-50 hover:border-black'
                         }`}
                       >
                         <Icon className="w-3.5 h-3.5" />
@@ -492,7 +492,7 @@ export default function NotificationControlCenter() {
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   placeholder="e.g. Special Holiday Shipping Schedule"
-                  className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition-all"
+                  className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-black focus:outline-none text-sm transition-all"
                   required
                 />
               </div>
@@ -513,27 +513,27 @@ export default function NotificationControlCenter() {
                   rows="4"
                   maxLength={500}
                   placeholder="Write clear, friendly instructions or announcements for recipients..."
-                  className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm resize-none transition-all"
+                  className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-black focus:outline-none text-sm resize-none transition-all"
                   required
                 />
               </div>
 
               {/* Real-time Recipient Preview Box */}
-              <div className="p-3.5 bg-gray-50 rounded-xl border border-gray-200 space-y-1.5">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
-                  <Bell className="w-3 h-3 text-indigo-500" />
+              <div className="p-3.5 bg-neutral-50 rounded-xl border border-neutral-200 space-y-1.5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 flex items-center gap-1.5">
+                  <Bell className="w-3 h-3 text-black" />
                   <span>Preview as Recipient</span>
                 </div>
-                <div className="bg-white p-3 rounded-lg border border-gray-100 shadow-sm space-y-1">
+                <div className="bg-white p-3 rounded-lg border border-neutral-200 shadow-sm space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-gray-900 truncate">
+                    <span className="text-xs font-bold text-black truncate">
                       {formData.title || 'Notification Title'}
                     </span>
                     <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${getTypeStyle(formData.type).badge}`}>
                       {formData.type}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-600 line-clamp-2">
+                  <p className="text-xs text-neutral-600 line-clamp-2">
                     {formData.message || 'Notification content will appear here...'}
                   </p>
                 </div>
@@ -542,7 +542,7 @@ export default function NotificationControlCenter() {
               <button 
                 type="submit" 
                 disabled={sending}
-                className="w-full py-3 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-xl font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+                className="w-full py-3 bg-black hover:bg-neutral-800 text-white rounded-xl font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-60"
               >
                 {sending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
                 <span>{sending ? 'Broadcasting Notice...' : 'Send Notification'}</span>
@@ -555,33 +555,33 @@ export default function NotificationControlCenter() {
         <div className="xl:col-span-7 space-y-6">
           {(targetType === 'single_user' || targetType === 'single_vendor') ? (
             /* Mode 1: Directory Selection */
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col min-h-[640px]">
-              <div className="p-5 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white flex items-center justify-between">
+            <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 overflow-hidden flex flex-col min-h-[640px]">
+              <div className="p-5 border-b border-neutral-100 bg-neutral-50 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
+                  <div className="p-2 bg-black text-white rounded-xl">
                     {targetType === 'single_vendor' ? <Store className="w-5 h-5" /> : <Users className="w-5 h-5" />}
                   </div>
                   <div>
-                    <h2 className="font-bold text-gray-900">
+                    <h2 className="font-bold text-black">
                       Select {targetType === 'single_vendor' ? 'Target Merchants' : 'Target Customers'}
                     </h2>
-                    <p className="text-xs text-gray-500">Pick one or multiple recipients to receive this alert</p>
+                    <p className="text-xs text-neutral-500">Pick one or multiple recipients to receive this alert</p>
                   </div>
                 </div>
-                <span className="text-xs font-bold text-indigo-700 bg-indigo-100 px-3 py-1.5 rounded-xl">
+                <span className="text-xs font-bold text-white bg-black px-3 py-1.5 rounded-xl">
                   {selectedIds.length} Selected
                 </span>
               </div>
               
-              <div className="p-4 border-b border-gray-100 bg-gray-50/50">
+              <div className="p-4 border-b border-neutral-100 bg-neutral-50/50">
                 <div className="relative">
-                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
                   <input
                     type="text"
                     placeholder={`Search ${targetType === 'single_vendor' ? 'merchants by shop, email, phone...' : 'customers by name, email...'}`}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
+                    className="w-full pl-10 pr-4 py-2.5 bg-white border border-neutral-200 rounded-xl text-sm focus:outline-none focus:border-black transition-all"
                   />
                   {searchTerm && (
                     <button 
@@ -597,8 +597,8 @@ export default function NotificationControlCenter() {
               <div className="flex-1 overflow-y-auto max-h-[500px]">
                 {loading ? (
                   <div className="flex flex-col justify-center items-center h-64 space-y-3">
-                    <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
-                    <p className="text-xs text-gray-500">Loading directory...</p>
+                    <Loader2 className="w-8 h-8 animate-spin text-black" />
+                    <p className="text-xs text-neutral-500">Loading directory...</p>
                   </div>
                 ) : filteredList.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-64 text-gray-500 p-6 text-center space-y-2">
@@ -613,7 +613,7 @@ export default function NotificationControlCenter() {
                         <th className="px-4 py-3 w-12 text-center">
                           <input 
                             type="checkbox" 
-                            className="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer"
+                            className="rounded accent-black w-4 h-4 cursor-pointer"
                             checked={filteredList.length > 0 && selectedIds.length === filteredList.length}
                             onChange={(e) => {
                               if (e.target.checked) {
@@ -635,7 +635,7 @@ export default function NotificationControlCenter() {
                         return (
                           <tr 
                             key={item.id} 
-                            className={`hover:bg-indigo-50/50 cursor-pointer transition-colors ${isSelected ? 'bg-indigo-50/40' : ''}`}
+                            className={`hover:bg-neutral-50 cursor-pointer transition-colors ${isSelected ? 'bg-neutral-100' : ''}`}
                             onClick={() => toggleSelection(item.id)}
                           >
                             <td className="px-4 py-3 text-center" onClick={(e) => e.stopPropagation()}>
@@ -643,7 +643,7 @@ export default function NotificationControlCenter() {
                                 type="checkbox" 
                                 checked={isSelected}
                                 onChange={() => toggleSelection(item.id)}
-                                className="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer"
+                                className="rounded accent-black w-4 h-4 cursor-pointer"
                               />
                             </td>
                             <td className="px-4 py-3">
@@ -656,9 +656,9 @@ export default function NotificationControlCenter() {
                             </td>
                             <td className="px-4 py-3">
                               <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider ${
-                                item.role === 'admin' ? 'bg-purple-100 text-purple-700' :
-                                targetType === 'single_vendor' ? 'bg-orange-100 text-orange-700' :
-                                'bg-blue-100 text-blue-700'
+                                item.role === 'admin' ? 'bg-black text-white' :
+                                targetType === 'single_vendor' ? 'bg-neutral-800 text-white' :
+                                'bg-neutral-100 text-black border border-neutral-200'
                               }`}>
                                 {item.role || 'Vendor'}
                               </span>
@@ -675,21 +675,21 @@ export default function NotificationControlCenter() {
             /* Mode 2: Broadcast Mode & History Ledger */
             <div className="space-y-6">
               {/* Broadcast Mode Info Card */}
-              <div className="bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-blue-500/10 rounded-2xl border border-indigo-200/60 p-5 flex items-center justify-between gap-4 shadow-sm">
+              <div className="bg-[#141414] rounded-2xl border border-neutral-800 p-5 flex items-center justify-between gap-4 shadow-sm text-white">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-sm shrink-0 text-indigo-600 border border-indigo-100">
+                  <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center shrink-0 text-white border border-white/15">
                     <Megaphone className="w-6 h-6" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="text-base font-black text-indigo-950">Broadcast Audience Scope</h3>
-                      <span className="px-2 py-0.5 bg-indigo-200/60 text-indigo-900 rounded text-[11px] font-bold uppercase">
+                      <h3 className="text-base font-black text-white">Broadcast Audience Scope</h3>
+                      <span className="px-2 py-0.5 bg-white/15 text-white rounded text-[11px] font-bold uppercase">
                         {targetType === 'all' ? 'All Platform' : targetType === 'all_users' ? 'Shoppers' : 'Merchants'}
                       </span>
                     </div>
-                    <p className="text-indigo-800 text-xs mt-0.5">
+                    <p className="text-neutral-300 text-xs mt-0.5">
                       This notification will be dispatched to{' '}
-                      <strong className="underline decoration-indigo-400">
+                      <strong className="underline decoration-neutral-400 text-white">
                         {targetType === 'all' 
                           ? `all ${stats.customerCount} customers and ${stats.vendorCount} merchants` 
                           : targetType === 'all_users' 
@@ -702,24 +702,24 @@ export default function NotificationControlCenter() {
               </div>
 
               {/* History Ledger Card */}
-              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
-                <div className="p-5 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 overflow-hidden flex flex-col">
+                <div className="p-5 border-b border-neutral-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
-                    <h3 className="font-bold text-gray-900 text-base flex items-center gap-2">
-                      <Clock className="w-4 h-4 text-indigo-600" />
+                    <h3 className="font-black text-black text-base flex items-center gap-2">
+                      <Clock className="w-4 h-4 text-black" />
                       <span>Previously Sent Notifications</span>
                     </h3>
-                    <p className="text-xs text-gray-500">Record of historical platform dispatches</p>
+                    <p className="text-xs text-neutral-500">Record of historical platform dispatches</p>
                   </div>
 
                   {/* History Filter Pills */}
-                  <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-xl text-xs overflow-x-auto">
+                  <div className="flex items-center gap-1 bg-neutral-100 p-1 rounded-xl text-xs overflow-x-auto">
                     {['all', 'info', 'warning', 'event', 'alert'].map(type => (
                       <button
                         key={type}
                         onClick={() => setHistoryFilter(type)}
                         className={`px-3 py-1.5 rounded-lg font-bold capitalize transition-all ${
-                          historyFilter === type ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-800'
+                          historyFilter === type ? 'bg-black text-white shadow-sm' : 'text-neutral-600 hover:text-black'
                         }`}
                       >
                         {type}
@@ -729,15 +729,15 @@ export default function NotificationControlCenter() {
                 </div>
 
                 {/* History Search Sub-bar */}
-                <div className="px-5 py-3 border-b border-gray-100 bg-gray-50/50">
+                <div className="px-5 py-3 border-b border-neutral-100 bg-neutral-50/50">
                   <div className="relative">
-                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-neutral-400" />
                     <input
                       type="text"
                       placeholder="Filter history by title or text..."
                       value={historySearch}
                       onChange={(e) => setHistorySearch(e.target.value)}
-                      className="w-full pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500 outline-none"
+                      className="w-full pl-9 pr-4 py-2 bg-white border border-neutral-200 rounded-xl text-xs focus:border-black outline-none"
                     />
                   </div>
                 </div>
@@ -758,7 +758,7 @@ export default function NotificationControlCenter() {
                       return (
                         <div 
                           key={notif.id} 
-                          className="p-4 border border-gray-100 rounded-2xl bg-white hover:border-indigo-200 hover:shadow-sm transition-all group"
+                          className="p-4 border border-neutral-200 rounded-2xl bg-white hover:border-black hover:shadow-sm transition-all group"
                         >
                           <div className="flex items-start justify-between gap-3 mb-2">
                             <div className="flex items-center gap-2">
@@ -794,7 +794,7 @@ export default function NotificationControlCenter() {
                             <div className="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
                               <button
                                 onClick={() => handleDuplicate(notif)}
-                                className="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                                className="p-1.5 text-neutral-400 hover:text-black hover:bg-neutral-100 rounded-lg transition-colors"
                                 title="Duplicate into composer"
                               >
                                 {copiedId === notif.id ? (

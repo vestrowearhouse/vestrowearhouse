@@ -727,10 +727,10 @@ export default function BulkProductsPage() {
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto pb-16">
       {/* Top Header & Breadcrumb */}
-      <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-900 rounded-2xl p-6 text-white shadow-xl shadow-blue-900/10">
+      <div className="bg-[#141414] border border-neutral-800 rounded-2xl p-6 text-white shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-blue-200 text-xs font-semibold uppercase tracking-wider mb-2">
+            <div className="flex items-center gap-2 text-neutral-400 text-xs font-semibold uppercase tracking-wider mb-2">
               <Link href="/admin/dashboard" className="hover:text-white transition-colors">Catalog</Link>
               <ChevronRight className="w-3.5 h-3.5" />
               <Link href="/admin/products" className="hover:text-white transition-colors">Products</Link>
@@ -740,11 +740,11 @@ export default function BulkProductsPage() {
             <h1 className="text-2xl md:text-3xl font-black tracking-tight flex items-center gap-3">
               <span>📥</span>
               <span>Bulk Add Products</span>
-              <span className="text-xs bg-blue-500/40 text-blue-100 font-bold px-2.5 py-1 rounded-full uppercase border border-blue-400/30">
+              <span className="text-xs bg-white/10 text-white font-bold px-2.5 py-1 rounded-full uppercase border border-white/20">
                 PRO Import
               </span>
             </h1>
-            <p className="text-blue-100/90 text-sm mt-1 max-w-2xl">
+            <p className="text-neutral-400 text-sm mt-1 max-w-2xl">
               Import hundreds of products in seconds using CSV/Excel files, smart copy-paste from spreadsheets, or our live batch editor.
             </p>
           </div>
@@ -762,16 +762,16 @@ export default function BulkProductsPage() {
 
         {/* Quick Template Download Strip */}
         <div className="mt-6 pt-5 border-t border-white/15 flex flex-wrap items-center justify-between gap-4 text-xs">
-          <div className="flex items-center gap-2 text-blue-100">
-            <HelpCircle className="w-4 h-4 text-blue-300" />
+          <div className="flex items-center gap-2 text-neutral-300">
+            <HelpCircle className="w-4 h-4 text-white" />
             <span>Need sample format? Download our pre-filled template with field guides:</span>
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={() => downloadProductSampleCSV()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white text-blue-900 hover:bg-blue-50 rounded-lg font-bold shadow-sm transition-all text-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white text-black hover:bg-neutral-200 rounded-lg font-bold shadow-sm transition-all text-xs"
             >
-              <Download className="w-3.5 h-3.5 text-blue-700" />
+              <Download className="w-3.5 h-3.5 text-black" />
               <span>Download CSV Template</span>
             </button>
             <button
@@ -791,13 +791,13 @@ export default function BulkProductsPage() {
           onClick={() => setActiveTab('photos')}
           className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-black text-sm transition-all ${
             activeTab === 'photos'
-              ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-md shadow-blue-500/25 ring-2 ring-blue-400/40'
+              ? 'bg-black text-white shadow-sm ring-1 ring-black'
               : 'text-gray-700 hover:text-gray-950 hover:bg-gray-50'
           }`}
         >
           <Sparkles className="w-4 h-4 text-amber-300 fill-amber-300" />
           <span>⚡ ছবি দিয়ে সহজ অ্যাড (Easiest)</span>
-          <span className="text-[10px] bg-amber-400 text-blue-950 font-black px-1.5 py-0.5 rounded-md uppercase tracking-wider">
+          <span className="text-[10px] bg-white text-black font-black px-1.5 py-0.5 rounded-md uppercase tracking-wider">
             NO PERA
           </span>
         </button>
@@ -806,7 +806,7 @@ export default function BulkProductsPage() {
           onClick={() => setActiveTab('table')}
           className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all relative ${
             activeTab === 'table'
-              ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20'
+              ? 'bg-black text-white shadow-sm'
               : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
           }`}
         >
@@ -814,7 +814,7 @@ export default function BulkProductsPage() {
           <span>Spreadsheet Editor</span>
           {productsList.length > 0 && (
             <span className={`text-xs px-2 py-0.5 rounded-full font-extrabold ${
-              activeTab === 'table' ? 'bg-white text-blue-700' : 'bg-blue-100 text-blue-700'
+              activeTab === 'table' ? 'bg-white text-black' : 'bg-neutral-200 text-black'
             }`}>
               {productsList.length}
             </span>
@@ -825,7 +825,7 @@ export default function BulkProductsPage() {
           onClick={() => setActiveTab('upload')}
           className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all ${
             activeTab === 'upload'
-              ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20'
+              ? 'bg-black text-white shadow-sm'
               : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
           }`}
         >
@@ -837,7 +837,7 @@ export default function BulkProductsPage() {
           onClick={() => setActiveTab('paste')}
           className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm transition-all ${
             activeTab === 'paste'
-              ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20'
+              ? 'bg-black text-white shadow-sm'
               : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
           }`}
         >
@@ -850,8 +850,8 @@ export default function BulkProductsPage() {
       {activeTab === 'photos' && (
         <div className="bg-white rounded-2xl p-6 md:p-10 border border-gray-100 shadow-sm space-y-6">
           <div className="max-w-2xl mx-auto text-center space-y-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-gradient-to-r from-purple-100 to-indigo-100 border border-purple-200 text-purple-900 rounded-full text-xs font-extrabold shadow-2xs">
-              <Sparkles className="w-3.5 h-3.5 text-purple-600 fill-purple-600" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-neutral-100 border border-neutral-200 text-black rounded-full text-xs font-extrabold shadow-sm">
+              <Sparkles className="w-3.5 h-3.5 text-black fill-black" />
               <span>স্মার্ট AI ভিশন: ছবি ও দাম দেখে স্বয়ংক্রিয় প্রোডাক্ট তৈরি</span>
             </span>
             <h2 className="text-2xl md:text-3xl font-black text-gray-900">
@@ -863,20 +863,20 @@ export default function BulkProductsPage() {
           </div>
 
           {/* AI Input Parameters Card */}
-          <div className="max-w-2xl mx-auto bg-gradient-to-r from-purple-50/70 via-indigo-50/70 to-blue-50/70 border border-purple-200/80 rounded-2xl p-5 space-y-4 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between border-b border-purple-100 pb-3 gap-2">
+          <div className="max-w-2xl mx-auto bg-neutral-50 border border-neutral-200 rounded-2xl p-5 space-y-4 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between border-b border-neutral-200 pb-3 gap-2">
               <div className="flex items-center gap-2">
-                <Bot className="w-5 h-5 text-purple-600" />
-                <span className="font-extrabold text-sm text-purple-950">AI প্রোডাক্ট কনফিগারেশন:</span>
+                <Bot className="w-5 h-5 text-black" />
+                <span className="font-extrabold text-sm text-black">AI প্রোডাক্ট কনফিগারেশন:</span>
               </div>
-              <label className="flex items-center gap-2 cursor-pointer bg-white/80 px-3 py-1.5 rounded-xl border border-purple-200 shadow-2xs">
+              <label className="flex items-center gap-2 cursor-pointer bg-white/80 px-3 py-1.5 rounded-xl border border-neutral-200 shadow-sm">
                 <input
                   type="checkbox"
                   checked={useAIAnalysis}
                   onChange={(e) => setUseAIAnalysis(e.target.checked)}
-                  className="w-4 h-4 text-purple-600 rounded border-gray-300 focus:ring-purple-500"
+                  className="w-4 h-4 text-black rounded border-gray-300 focus:border-black"
                 />
-                <span className="text-xs font-bold text-purple-900">
+                <span className="text-xs font-bold text-black">
                   {useAIAnalysis ? '🤖 AI Vision সক্রিয় আছে' : 'সাধারণ মোড (শুধু ফাইলের নাম)'}
                 </span>
               </label>
@@ -884,7 +884,7 @@ export default function BulkProductsPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div>
-                <label className="font-bold text-purple-950 block mb-1">
+                <label className="font-bold text-black block mb-1">
                   প্রোডাক্টের দাম / Selling Price (BDT):
                 </label>
                 <input
@@ -892,7 +892,7 @@ export default function BulkProductsPage() {
                   placeholder="যেমন: 750 (AI এটা সেট করবে)"
                   value={photoImportPrice}
                   onChange={(e) => setPhotoImportPrice(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-purple-200 bg-white text-xs font-mono font-bold focus:ring-2 focus:ring-purple-500 focus:outline-none shadow-2xs"
+                  className="w-full px-3 py-2.5 rounded-xl border border-neutral-200 bg-white text-xs font-mono font-bold focus:border-black focus:outline-none shadow-sm"
                 />
                 <span className="text-[11px] text-gray-500 mt-1 block">
                   *খালি রাখলে AI নিজে উপযুক্ত বাজারদর বসাবে
@@ -900,13 +900,13 @@ export default function BulkProductsPage() {
               </div>
 
               <div>
-                <label className="font-bold text-purple-950 block mb-1">
+                <label className="font-bold text-black block mb-1">
                   ক্যাটাগরি (ঐচ্ছিক):
                 </label>
                 <select
                   value={photoImportCategory}
                   onChange={(e) => setPhotoImportCategory(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-purple-200 bg-white text-xs font-medium focus:ring-2 focus:ring-purple-500 focus:outline-none shadow-2xs"
+                  className="w-full px-3 py-2.5 rounded-xl border border-neutral-200 bg-white text-xs font-medium focus:border-black focus:outline-none shadow-sm"
                 >
                   <option value="">🤖 AI ছবি দেখে ক্যাটাগরি বেছে নেবে (অটো)</option>
                   {categories.map(cat => (
@@ -920,7 +920,7 @@ export default function BulkProductsPage() {
             </div>
 
             <div>
-              <label className="font-bold text-purple-950 block mb-1">
+              <label className="font-bold text-black block mb-1">
                 অতিরিক্ত নির্দেশ / AI প্রম্পট নোট (ঐচ্ছিক):
               </label>
               <input
@@ -928,7 +928,7 @@ export default function BulkProductsPage() {
                 placeholder="যেমন: ১০০% পিওর সুতি শার্ট, স্পেশাল ঈদ অফার বা সাইজ M, L, XL পাওয়া যাবে..."
                 value={photoImportNotes}
                 onChange={(e) => setPhotoImportNotes(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-purple-200 bg-white text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none shadow-2xs"
+                className="w-full px-3 py-2.5 rounded-xl border border-neutral-200 bg-white text-xs focus:border-black focus:outline-none shadow-sm"
               />
             </div>
           </div>
@@ -938,8 +938,8 @@ export default function BulkProductsPage() {
             onClick={() => !isProcessingPhotos && photoInputRef.current?.click()}
             className={`max-w-2xl mx-auto border-2 border-dashed rounded-3xl p-10 md:p-14 text-center cursor-pointer transition-all flex flex-col items-center justify-center group ${
               isProcessingPhotos 
-                ? 'border-purple-400 bg-purple-50/50 cursor-wait' 
-                : 'border-purple-300 hover:border-purple-600 bg-gradient-to-b from-purple-50/20 via-indigo-50/20 to-blue-50/30 hover:bg-purple-50/50 shadow-xs hover:shadow-xl'
+                ? 'border-black bg-neutral-100 cursor-wait' 
+                : 'border-neutral-300 hover:border-black bg-neutral-50 hover:bg-neutral-100 shadow-sm'
             }`}
           >
             <input
@@ -959,30 +959,30 @@ export default function BulkProductsPage() {
 
             {isProcessingPhotos ? (
               <div className="space-y-4">
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white flex items-center justify-center mx-auto shadow-lg animate-pulse">
+                <div className="w-16 h-16 rounded-2xl bg-black text-white flex items-center justify-center mx-auto shadow-lg animate-pulse">
                   <Loader2 className="w-8 h-8 animate-spin" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-base font-black text-purple-950">
+                  <h3 className="text-base font-black text-black">
                     {useAIAnalysis ? '🤖 AI ছবি বিশ্লেষণ করে প্রোডাক্ট তৈরি করছে...' : 'ছবি অপটিমাইজ হচ্ছে...'}
                   </h3>
-                  <p className="text-xs font-semibold text-purple-700">
+                  <p className="text-xs font-semibold text-neutral-700">
                     {photoProcessCount} / {totalPhotosToProcess} টি ছবি সম্পন্ন হয়েছে
                   </p>
                   <p className="text-[11px] text-gray-500 max-w-sm mx-auto">
                     {aiCurrentStatus || 'অনুগ্রহ করে কিছুক্ষণ অপেক্ষা করুন, সরাসরি টেবিলে নিয়ে যাবে...'}
                   </p>
                 </div>
-                <div className="w-48 bg-purple-100 rounded-full h-2 mx-auto overflow-hidden">
+                <div className="w-48 bg-neutral-200 rounded-full h-2 mx-auto overflow-hidden">
                   <div 
-                    className="bg-purple-600 h-2 rounded-full transition-all duration-300"
+                    className="bg-black h-2 rounded-full transition-all duration-300"
                     style={{ width: `${totalPhotosToProcess > 0 ? (photoProcessCount / totalPhotosToProcess) * 100 : 20}%` }}
                   />
                 </div>
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="w-20 h-20 rounded-3xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-blue-600 text-white flex items-center justify-center mx-auto shadow-xl shadow-purple-500/25 group-hover:scale-110 transition-transform">
+                <div className="w-20 h-20 rounded-3xl bg-black text-white flex items-center justify-center mx-auto shadow-xl shadow-purple-500/25 group-hover:scale-110 transition-transform">
                   <Wand2 className="w-10 h-10" />
                 </div>
                 <div>
@@ -994,7 +994,7 @@ export default function BulkProductsPage() {
                   </p>
                 </div>
                 <div>
-                  <span className="inline-flex items-center gap-2 px-7 py-3 bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white rounded-xl font-extrabold text-sm shadow-lg shadow-purple-500/25 group-hover:shadow-purple-500/40 transition-all">
+                  <span className="inline-flex items-center gap-2 px-7 py-3 bg-black hover:bg-neutral-800 text-white rounded-xl font-extrabold text-sm shadow-lg shadow-purple-500/25 group-hover:shadow-purple-500/40 transition-all">
                     <Sparkles className="w-4 h-4" />
                     <span>Select Product Photos (ছবি বাছুন)</span>
                   </span>
@@ -1016,8 +1016,8 @@ export default function BulkProductsPage() {
             onClick={() => fileInputRef.current?.click()}
             className={`border-2 border-dashed rounded-2xl p-12 text-center cursor-pointer transition-all flex flex-col items-center justify-center ${
               dragActive 
-                ? 'border-blue-600 bg-blue-50/60 scale-[0.99]' 
-                : 'border-gray-200 hover:border-blue-400 hover:bg-gray-50/50'
+                ? 'border-black bg-neutral-100 scale-[0.99]' 
+                : 'border-neutral-200 hover:border-black hover:bg-neutral-50'
             }`}
           >
             <input
@@ -1031,7 +1031,7 @@ export default function BulkProductsPage() {
                 }
               }}
             />
-            <div className="w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4 shadow-inner">
+            <div className="w-16 h-16 rounded-2xl bg-neutral-100 text-black flex items-center justify-center mb-4 shadow-inner">
               <Upload className="w-8 h-8" />
             </div>
             <h3 className="text-lg font-bold text-gray-800">
@@ -1041,7 +1041,7 @@ export default function BulkProductsPage() {
               Supports CSV, Excel (<span className="font-semibold text-gray-700">.xlsx, .xls</span>), and JSON files up to 1,000 products per batch.
             </p>
             <div className="mt-5">
-              <span className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-sm shadow-md shadow-blue-500/20 transition-all">
+              <span className="inline-flex items-center gap-2 px-5 py-2.5 bg-black hover:bg-neutral-800 text-white rounded-xl font-bold text-sm shadow-md shadow-blue-500/20 transition-all">
                 Browse File from Computer
               </span>
             </div>
@@ -1050,7 +1050,7 @@ export default function BulkProductsPage() {
           {/* Supported Format Guide */}
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-5">
             <h4 className="font-bold text-slate-800 text-sm mb-3 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-blue-600" />
+              <Sparkles className="w-4 h-4 text-black" />
               Column Header Guide:
             </h4>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
@@ -1106,7 +1106,7 @@ export default function BulkProductsPage() {
             onChange={(e) => setPasteText(e.target.value)}
             rows={10}
             placeholder={`Name\tSelling Price\tRegular Price\tStock\tCategory\tSKU\nWireless Mouse\t650\t850\t25\tElectronics\tWM-01\nGaming Keyboard\t1850\t2200\t15\tElectronics\tGK-02`}
-            className="w-full font-mono text-xs p-4 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-gray-50/50"
+            className="w-full font-mono text-xs p-4 rounded-xl border border-gray-200 focus:outline-none focus:border-black focus:border-transparent bg-gray-50/50"
           />
 
           <div className="flex items-center justify-between">
@@ -1116,7 +1116,7 @@ export default function BulkProductsPage() {
             <button
               onClick={handleParsePaste}
               disabled={!pasteText.trim()}
-              className="inline-flex items-center gap-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl font-bold text-sm shadow-md shadow-blue-500/20 transition-all"
+              className="inline-flex items-center gap-2 px-6 py-2.5 bg-black hover:bg-neutral-800 disabled:opacity-50 text-white rounded-xl font-bold text-sm shadow-md shadow-blue-500/20 transition-all"
             >
               <Sparkles className="w-4 h-4" />
               <span>Parse & Add to Grid</span>
@@ -1132,7 +1132,7 @@ export default function BulkProductsPage() {
           <div className="flex flex-wrap items-center gap-3">
             <button
               onClick={handleAddEmptyRow}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs shadow-sm transition-all"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-black hover:bg-neutral-800 text-white rounded-xl font-bold text-xs shadow-sm transition-all"
             >
               <Plus className="w-4 h-4" />
               <span>Add New Row</span>
@@ -1154,20 +1154,20 @@ export default function BulkProductsPage() {
             <div className="flex items-center bg-gray-200/70 p-1 rounded-xl text-xs font-bold">
               <button
                 onClick={() => setFilterMode('all')}
-                className={`px-3 py-1 rounded-lg transition-all ${filterMode === 'all' ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-600 hover:text-gray-900'}`}
+                className={`px-3 py-1 rounded-lg transition-all ${filterMode === 'all' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
               >
                 All ({totalCount})
               </button>
               <button
                 onClick={() => setFilterMode('valid')}
-                className={`px-3 py-1 rounded-lg transition-all ${filterMode === 'valid' ? 'bg-emerald-600 text-white shadow-xs' : 'text-gray-600 hover:text-gray-900'}`}
+                className={`px-3 py-1 rounded-lg transition-all ${filterMode === 'valid' ? 'bg-emerald-600 text-white shadow-sm' : 'text-gray-600 hover:text-gray-900'}`}
               >
                 Ready ({validCount})
               </button>
               {invalidCount > 0 && (
                 <button
                   onClick={() => setFilterMode('invalid')}
-                  className={`px-3 py-1 rounded-lg transition-all ${filterMode === 'invalid' ? 'bg-rose-600 text-white shadow-xs' : 'text-rose-600 hover:text-rose-800'}`}
+                  className={`px-3 py-1 rounded-lg transition-all ${filterMode === 'invalid' ? 'bg-rose-600 text-white shadow-sm' : 'text-rose-600 hover:text-rose-800'}`}
                 >
                   Has Issues ({invalidCount})
                 </button>
@@ -1183,14 +1183,14 @@ export default function BulkProductsPage() {
                 value={tableSearch}
                 onChange={(e) => setTableSearch(e.target.value)}
                 placeholder="Search rows in table..."
-                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:border-black bg-white"
               />
             </div>
 
             {productsList.length > 0 && (
               <button
                 onClick={() => exportToCSV(productsList, 'current_products_draft.csv')}
-                className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 rounded-xl font-semibold text-xs shadow-xs"
+                className="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 rounded-xl font-semibold text-xs shadow-sm"
                 title="Export current table to CSV"
               >
                 <Download className="w-3.5 h-3.5" />
@@ -1202,16 +1202,16 @@ export default function BulkProductsPage() {
 
         {/* Bulk Quick Setter Toolbar */}
         {productsList.length > 0 && (
-          <div className="mx-5 mt-4 p-3.5 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs shadow-2xs">
+          <div className="mx-5 mt-4 p-3.5 bg-gradient-to-r from-neutral-50 to-neutral-100 border border-neutral-200 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs shadow-sm">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-extrabold text-blue-900 flex items-center gap-1.5">
-                <Sparkles className="w-4 h-4 text-blue-600" />
+              <span className="font-extrabold text-black flex items-center gap-1.5">
+                <Sparkles className="w-4 h-4 text-black" />
                 <span>সব প্রোডাক্টে একসাথে বসান (Bulk Apply):</span>
               </span>
               <select
                 value={bulkCategory}
                 onChange={(e) => setBulkCategory(e.target.value)}
-                className="px-2.5 py-1.5 rounded-xl border border-blue-200 bg-white text-xs font-medium focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                className="px-2.5 py-1.5 rounded-xl border border-neutral-200 bg-white text-xs font-medium focus:border-black focus:outline-none"
               >
                 <option value="">-- ক্যাটাগরি সিলেক্ট করুন --</option>
                 {categories.map(c => (
@@ -1221,24 +1221,24 @@ export default function BulkProductsPage() {
               <button
                 type="button"
                 onClick={handleApplyBulkCategory}
-                className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-all shadow-xs"
+                className="px-3 py-1.5 bg-black hover:bg-neutral-800 text-white font-bold rounded-xl transition-all shadow-sm"
               >
                 ক্যাটাগরি সেট করুন
               </button>
 
-              <div className="h-4 w-px bg-blue-200 hidden sm:block mx-1"></div>
+              <div className="h-4 w-px bg-neutral-200 hidden sm:block mx-1"></div>
 
               <input
                 type="number"
                 placeholder="দাম (৳)"
                 value={bulkPrice}
                 onChange={(e) => setBulkPrice(e.target.value)}
-                className="w-24 px-2.5 py-1.5 rounded-xl border border-blue-200 bg-white text-xs font-mono focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                className="w-24 px-2.5 py-1.5 rounded-xl border border-neutral-200 bg-white text-xs font-mono focus:border-black focus:outline-none"
               />
               <button
                 type="button"
                 onClick={handleApplyBulkPrice}
-                className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-all shadow-xs"
+                className="px-3 py-1.5 bg-black hover:bg-neutral-800 text-white font-bold rounded-xl transition-all shadow-sm"
               >
                 দাম সেট করুন
               </button>
@@ -1249,7 +1249,7 @@ export default function BulkProductsPage() {
                 type="button"
                 onClick={handleScanAllRowsWithAi}
                 disabled={isBulkAiScanning || isImporting}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl font-bold text-xs shadow-xs transition-all disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-black hover:bg-neutral-800 text-white rounded-xl font-bold text-xs shadow-sm transition-all disabled:opacity-50"
                 title="AI দিয়ে টেবিলের সব প্রোডাক্টের নাম ও ক্যাটাগরি অটো-ফিল করুন"
               >
                 {isBulkAiScanning ? (
@@ -1263,7 +1263,7 @@ export default function BulkProductsPage() {
               <button
                 type="button"
                 onClick={() => setActiveTab('photos')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white text-blue-700 hover:bg-blue-50 rounded-xl font-bold border border-blue-200 shadow-2xs transition-all"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white text-black hover:bg-neutral-100 rounded-xl font-bold border border-neutral-200 shadow-sm transition-all"
               >
                 <Camera className="w-3.5 h-3.5" />
                 <span>+ আরও ছবি দিয়ে প্রোডাক্ট যোগ করুন</span>
@@ -1274,7 +1274,7 @@ export default function BulkProductsPage() {
 
         {/* Image Guidelines Banner */}
         {showImageGuide && (
-          <div className="mx-5 my-4 bg-gradient-to-r from-blue-50/90 via-indigo-50/80 to-purple-50/70 border border-blue-200/80 rounded-2xl p-4 text-xs text-blue-950 relative shadow-xs">
+          <div className="mx-5 my-4 bg-neutral-50 border border-neutral-200 rounded-2xl p-4 text-xs text-black relative shadow-sm">
             <button
               onClick={() => setShowImageGuide(false)}
               className="absolute top-3 right-3 text-gray-400 hover:text-gray-600 p-1 rounded-lg transition-colors"
@@ -1283,30 +1283,30 @@ export default function BulkProductsPage() {
               <X className="w-4 h-4" />
             </button>
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+              <div className="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
                 <Camera className="w-4.5 h-4.5" />
               </div>
               <div className="space-y-1.5 pr-6">
-                <h4 className="font-extrabold text-sm text-blue-900 flex items-center gap-2">
+                <h4 className="font-extrabold text-sm text-black flex items-center gap-2">
                   <span>📸 বাল্ক প্রোডাক্টে ছবি যুক্ত করার ৩টি সহজ উপায় (Image Guidelines)</span>
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1 text-slate-700">
-                  <div className="bg-white/85 backdrop-blur-xs p-3 rounded-xl border border-blue-100 shadow-2xs">
-                    <span className="font-bold text-blue-700 block mb-1">১. সরাসরি কম্পিউটার/ফোন থেকে:</span>
+                  <div className="bg-white/85 backdrop-blur-sm p-3 rounded-xl border border-neutral-200 shadow-sm">
+                    <span className="font-bold text-black block mb-1">১. সরাসরি কম্পিউটার/ফোন থেকে:</span>
                     <p className="text-[11px] leading-relaxed text-slate-600">
-                      নিচে প্রতিটি প্রোডাক্টের লাইনে থাকা <strong className="text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200">+ Upload</strong> বাটনে ক্লিক করে ডিভাইস থেকে ছবি দিন। ছবি স্বয়ংক্রিয়ভাবে ছোট সাইজে (WebP) কম্প্রেস হয়ে যাবে।
+                      নিচে প্রতিটি প্রোডাক্টের লাইনে থাকা <strong className="text-black bg-neutral-100 px-1.5 py-0.5 rounded border border-neutral-200">+ Upload</strong> বাটনে ক্লিক করে ডিভাইস থেকে ছবি দিন। ছবি স্বয়ংক্রিয়ভাবে ছোট সাইজে (WebP) কম্প্রেস হয়ে যাবে।
                     </p>
                   </div>
-                  <div className="bg-white/85 backdrop-blur-xs p-3 rounded-xl border border-blue-100 shadow-2xs">
-                    <span className="font-bold text-blue-700 block mb-1">২. এক্সেল বা CSV ফাইলে লিংক:</span>
+                  <div className="bg-white/85 backdrop-blur-sm p-3 rounded-xl border border-neutral-200 shadow-sm">
+                    <span className="font-bold text-black block mb-1">২. এক্সেল বা CSV ফাইলে লিংক:</span>
                     <p className="text-[11px] leading-relaxed text-slate-600">
                       আপনার এক্সেল ফাইলের <strong className="text-slate-800">images</strong> কলামে ছবির লিঙ্ক দিন। একাধিক ছবি হলে কমা (,) দিয়ে আলাদা করুন, যেমন: <code className="bg-slate-100 text-slate-700 px-1 py-0.5 rounded text-[10px]">url1.jpg, url2.jpg</code>
                     </p>
                   </div>
-                  <div className="bg-white/85 backdrop-blur-xs p-3 rounded-xl border border-blue-100 shadow-2xs">
-                    <span className="font-bold text-blue-700 block mb-1">৩. ফ্রি ইমেজ হোস্টিং:</span>
+                  <div className="bg-white/85 backdrop-blur-sm p-3 rounded-xl border border-neutral-200 shadow-sm">
+                    <span className="font-bold text-black block mb-1">৩. ফ্রি ইমেজ হোস্টিং:</span>
                     <p className="text-[11px] leading-relaxed text-slate-600">
-                      একসাথে ১০০+ ছবি থাকলে <a href="https://imgbb.com" target="_blank" rel="noreferrer" className="text-blue-600 underline font-semibold">ImgBB</a> বা <a href="https://postimages.org" target="_blank" rel="noreferrer" className="text-blue-600 underline font-semibold">Postimages</a> এ ড্রপ করে ডিরেক্ট লিঙ্কগুলো এক্সেলে বা টেবিল বক্সে বসিয়ে দিতে পারেন।
+                      একসাথে ১০০+ ছবি থাকলে <a href="https://imgbb.com" target="_blank" rel="noreferrer" className="text-black underline font-semibold">ImgBB</a> বা <a href="https://postimages.org" target="_blank" rel="noreferrer" className="text-black underline font-semibold">Postimages</a> এ ড্রপ করে ডিরেক্ট লিঙ্কগুলো এক্সেলে বা টেবিল বক্সে বসিয়ে দিতে পারেন।
                     </p>
                   </div>
                 </div>
@@ -1328,7 +1328,7 @@ export default function BulkProductsPage() {
             <div className="flex justify-center gap-3 mt-6">
               <button
                 onClick={handleAddEmptyRow}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl font-bold text-xs shadow-sm hover:bg-blue-700"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-black text-white rounded-xl font-bold text-xs shadow-sm hover:bg-neutral-800"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add First Row</span>
@@ -1360,7 +1360,7 @@ export default function BulkProductsPage() {
                   <th className="py-3 px-3 min-w-[110px]">Brand</th>
                   <th className="py-3 px-3 min-w-[280px]">
                     <div className="flex items-center gap-1.5">
-                      <ImageIcon className="w-3.5 h-3.5 text-blue-600" />
+                      <ImageIcon className="w-3.5 h-3.5 text-black" />
                       <span>Images / ছবি</span>
                     </div>
                   </th>
@@ -1376,7 +1376,7 @@ export default function BulkProductsPage() {
                   return (
                     <tr 
                       key={item.id} 
-                      className={`hover:bg-blue-50/40 transition-colors ${
+                      className={`hover:bg-neutral-100/40 transition-colors ${
                         !isValid ? 'bg-rose-50/20' : ''
                       }`}
                     >
@@ -1406,7 +1406,7 @@ export default function BulkProductsPage() {
                           onChange={(e) => handleUpdateRow(item.id, 'name', e.target.value)}
                           placeholder="e.g. Wireless Mouse"
                           className={`w-full px-2.5 py-1.5 rounded-lg border text-xs focus:ring-1 focus:outline-none ${
-                            !item.name?.trim() ? 'border-rose-300 bg-rose-50/40 focus:ring-rose-500' : 'border-gray-200 focus:ring-blue-500'
+                            !item.name?.trim() ? 'border-rose-300 bg-rose-50/40 focus:ring-rose-500' : 'border-gray-200 focus:border-black'
                           }`}
                         />
                       </td>
@@ -1418,7 +1418,7 @@ export default function BulkProductsPage() {
                           value={item.nameBn || ''}
                           onChange={(e) => handleUpdateRow(item.id, 'nameBn', e.target.value)}
                           placeholder="বাংলা নাম"
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs focus:border-black focus:outline-none"
                         />
                       </td>
 
@@ -1427,7 +1427,7 @@ export default function BulkProductsPage() {
                         <select
                           value={item.category || ''}
                           onChange={(e) => handleUpdateRow(item.id, 'category', e.target.value)}
-                          className="w-full px-2 py-1.5 rounded-lg border border-gray-200 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none bg-white"
+                          className="w-full px-2 py-1.5 rounded-lg border border-gray-200 text-xs focus:border-black focus:outline-none bg-white"
                         >
                           <option value="">-- Select Category --</option>
                           {categories.map((cat) => (
@@ -1447,7 +1447,7 @@ export default function BulkProductsPage() {
                           placeholder="0"
                           min="0"
                           className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:ring-1 focus:outline-none ${
-                            item.sellingPrice === '' || isNaN(parseFloat(item.sellingPrice)) ? 'border-rose-300 bg-rose-50/40 focus:ring-rose-500' : 'border-gray-200 focus:ring-blue-500'
+                            item.sellingPrice === '' || isNaN(parseFloat(item.sellingPrice)) ? 'border-rose-300 bg-rose-50/40 focus:ring-rose-500' : 'border-gray-200 focus:border-black'
                           }`}
                         />
                       </td>
@@ -1460,7 +1460,7 @@ export default function BulkProductsPage() {
                           onChange={(e) => handleUpdateRow(item.id, 'regularPrice', e.target.value)}
                           placeholder="0"
                           min="0"
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs font-mono focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs font-mono focus:border-black focus:outline-none"
                         />
                       </td>
 
@@ -1472,7 +1472,7 @@ export default function BulkProductsPage() {
                           onChange={(e) => handleUpdateRow(item.id, 'stockQuantity', e.target.value)}
                           placeholder="10"
                           min="0"
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs font-mono focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs font-mono focus:border-black focus:outline-none"
                         />
                       </td>
 
@@ -1494,7 +1494,7 @@ export default function BulkProductsPage() {
                           value={item.brand || ''}
                           onChange={(e) => handleUpdateRow(item.id, 'brand', e.target.value)}
                           placeholder="Brand"
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs focus:border-black focus:outline-none"
                         />
                       </td>
 
@@ -1516,10 +1516,10 @@ export default function BulkProductsPage() {
                                   <img 
                                     src={imgList[0]} 
                                     alt="Thumbnail" 
-                                    className="w-8 h-8 rounded-lg object-cover border border-gray-200 shadow-2xs group-hover:ring-2 group-hover:ring-blue-500 transition-all bg-gray-100" 
+                                    className="w-8 h-8 rounded-lg object-cover border border-gray-200 shadow-sm group-hover:ring-2 group-hover:ring-blue-500 transition-all bg-gray-100" 
                                   />
                                   {imgList.length > 1 && (
-                                    <span className="absolute -top-1.5 -right-1.5 bg-blue-600 text-white text-[9px] font-bold px-1 rounded-full shadow-xs">
+                                    <span className="absolute -top-1.5 -right-1.5 bg-black text-white text-[9px] font-bold px-1 rounded-full shadow-sm">
                                       +{imgList.length - 1}
                                     </span>
                                   )}
@@ -1531,14 +1531,14 @@ export default function BulkProductsPage() {
                                 className={`cursor-pointer inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-bold transition-all shrink-0 border ${
                                   imgList.length > 0 
                                     ? 'bg-gray-100 hover:bg-gray-200 text-gray-700 border-gray-200' 
-                                    : 'bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200 shadow-2xs'
+                                    : 'bg-neutral-100 hover:bg-neutral-200 text-black border-neutral-200 shadow-sm'
                                 } ${isUploadingThis ? 'opacity-50 pointer-events-none' : ''}`}
                                 title="Upload image from computer / mobile"
                               >
                                 {isUploadingThis ? (
-                                  <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600" />
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin text-black" />
                                 ) : (
-                                  <Upload className="w-3.5 h-3.5 text-blue-600" />
+                                  <Upload className="w-3.5 h-3.5 text-black" />
                                 )}
                                 <span>{isUploadingThis ? '...' : (imgList.length === 0 ? '+ Upload' : '+')}</span>
                                 <input
@@ -1562,7 +1562,7 @@ export default function BulkProductsPage() {
                                 value={typeof item.images === 'string' ? item.images : imgList.join(', ')}
                                 onChange={(e) => handleUpdateRow(item.id, 'images', e.target.value)}
                                 placeholder={imgList.length > 0 ? `${imgList.length} image(s)` : "Paste URL(s)..."}
-                                className="w-full px-2 py-1 rounded-lg border border-gray-200 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                                className="w-full px-2 py-1 rounded-lg border border-gray-200 text-xs focus:border-black focus:outline-none"
                               />
 
                               {/* Eye button to open photo manager */}
@@ -1571,7 +1571,7 @@ export default function BulkProductsPage() {
                                   type="button"
                                   onClick={() => setImageModalProduct(item)}
                                   title="Manage product photos"
-                                  className="p-1.5 text-gray-400 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition-colors shrink-0"
+                                  className="p-1.5 text-gray-400 hover:text-black rounded-lg hover:bg-neutral-100 transition-colors shrink-0"
                                 >
                                   <Eye className="w-3.5 h-3.5" />
                                 </button>
@@ -1587,7 +1587,7 @@ export default function BulkProductsPage() {
                           type="checkbox"
                           checked={Boolean(item.isFeatured)}
                           onChange={(e) => handleUpdateRow(item.id, 'isFeatured', e.target.checked)}
-                          className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+                          className="w-4 h-4 text-black rounded border-gray-300 focus:border-black"
                         />
                       </td>
 
@@ -1603,8 +1603,8 @@ export default function BulkProductsPage() {
                               title="AI দিয়ে এই প্রোডাক্টের ছবি অ্যানালাইজ করে নাম ও ক্যাটাগরি ফিল করুন"
                               className={`p-1 rounded transition-colors ${
                                 aiAnalyzingRowId === item.id
-                                  ? 'bg-purple-100 text-purple-600 animate-spin'
-                                  : 'text-purple-600 hover:text-purple-800 hover:bg-purple-50'
+                                  ? 'bg-neutral-200 text-black animate-spin'
+                                  : 'text-black hover:text-purple-800 hover:bg-neutral-100'
                               }`}
                             >
                               <Wand2 className="w-3.5 h-3.5" />
@@ -1613,7 +1613,7 @@ export default function BulkProductsPage() {
                           <button
                             onClick={() => handleDuplicateRow(idx)}
                             title="Duplicate Row"
-                            className="p-1 text-gray-400 hover:text-blue-600 rounded hover:bg-gray-100 transition-colors"
+                            className="p-1 text-gray-400 hover:text-black rounded hover:bg-gray-100 transition-colors"
                           >
                             <Copy className="w-3.5 h-3.5" />
                           </button>
@@ -1657,7 +1657,7 @@ export default function BulkProductsPage() {
               <button
                 onClick={handleSubmitBatch}
                 disabled={isSubmitting || validCount === 0}
-                className="w-full md:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50 text-white rounded-xl font-bold text-sm shadow-lg shadow-blue-500/25 transition-all"
+                className="w-full md:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3 bg-black hover:bg-neutral-800 disabled:opacity-50 text-white rounded-xl font-bold text-sm shadow-sm transition-all"
               >
                 {isSubmitting ? (
                   <>
@@ -1728,7 +1728,7 @@ export default function BulkProductsPage() {
               </Link>
               <button
                 onClick={() => setSubmitResult(null)}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs shadow-sm transition-all"
+                className="px-4 py-2 bg-black hover:bg-neutral-800 text-white rounded-xl font-bold text-xs shadow-sm transition-all"
               >
                 Import More Products
               </button>
@@ -1739,11 +1739,11 @@ export default function BulkProductsPage() {
 
       {/* Product Image Manager Modal */}
       {imageModalProduct && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-gray-100 pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-neutral-100 text-black flex items-center justify-center">
                   <ImageIcon className="w-5 h-5" />
                 </div>
                 <div>
@@ -1785,10 +1785,10 @@ export default function BulkProductsPage() {
                 return (
                   <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 max-h-60 overflow-y-auto p-1">
                     {currentImages.map((img, idx) => (
-                      <div key={idx} className="relative group rounded-xl overflow-hidden border border-gray-200 aspect-square bg-gray-50 shadow-2xs">
+                      <div key={idx} className="relative group rounded-xl overflow-hidden border border-gray-200 aspect-square bg-gray-50 shadow-sm">
                         <img src={img} alt={`Product ${idx + 1}`} className="w-full h-full object-cover" />
                         {idx === 0 && (
-                          <span className="absolute top-1 left-1 bg-blue-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-xs">
+                          <span className="absolute top-1 left-1 bg-black text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-sm">
                             Main
                           </span>
                         )}
@@ -1810,7 +1810,7 @@ export default function BulkProductsPage() {
             {/* Upload New Files */}
             <div className="space-y-3 pt-2 border-t border-gray-100">
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-                <label className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold cursor-pointer transition-all shadow-sm">
+                <label className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-black hover:bg-neutral-800 text-white rounded-xl text-xs font-bold cursor-pointer transition-all shadow-sm">
                   {uploadingRowId === imageModalProduct.id ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -1847,7 +1847,7 @@ export default function BulkProductsPage() {
                     id="modal-image-url-input"
                     type="text"
                     placeholder="https://example.com/photo.jpg"
-                    className="flex-1 px-3 py-2 rounded-xl border border-gray-200 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                    className="flex-1 px-3 py-2 rounded-xl border border-gray-200 text-xs focus:border-black focus:outline-none"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         e.preventDefault();
@@ -1879,7 +1879,7 @@ export default function BulkProductsPage() {
             <div className="flex justify-end pt-3 border-t border-gray-100">
               <button
                 onClick={() => setImageModalProduct(null)}
-                className="px-5 py-2 bg-blue-600 text-white hover:bg-blue-700 rounded-xl text-xs font-bold transition-all shadow-sm"
+                className="px-5 py-2 bg-black text-white hover:bg-neutral-800 rounded-xl text-xs font-bold transition-all shadow-sm"
               >
                 Done
               </button>

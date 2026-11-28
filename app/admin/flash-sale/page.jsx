@@ -209,34 +209,34 @@ export default function AdminFlashSalePage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+        <Loader2 className="w-8 h-8 animate-spin text-black" />
       </div>
     );
   }
 
   return (
-    <div className="p-4 md:p-6 max-w-6xl mx-auto space-y-6">
+    <div className="max-w-7xl mx-auto space-y-6 pb-8">
       
       {/* 1. Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-red-500 to-rose-600 flex items-center justify-center text-white shadow-md shadow-red-500/20">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-neutral-200 shadow-sm">
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-xl bg-black flex items-center justify-center text-white shrink-0">
             <Zap className="w-6 h-6 stroke-[2.5]" />
           </div>
           <div>
-            <h1 className="text-xl md:text-2xl font-black text-gray-900 flex items-center gap-2">
+            <h1 className="text-xl md:text-2xl font-black uppercase tracking-wider text-black flex items-center gap-2.5">
               Flash Sale Campaign
               {enabled ? (
-                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-green-100 text-green-700 border border-green-200">
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                   Active
                 </span>
               ) : (
-                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-gray-200">
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-neutral-100 text-neutral-600 border border-neutral-200">
                   Disabled
                 </span>
               )}
             </h1>
-            <p className="text-xs md:text-sm text-gray-500 mt-0.5">
+            <p className="text-xs text-neutral-500 mt-0.5">
               Control the homepage Flash Sale carousel, live countdown timer, and featured sale items.
             </p>
           </div>
@@ -245,7 +245,7 @@ export default function AdminFlashSalePage() {
         <button
           onClick={handleSave}
           disabled={saving}
-          className="flex items-center justify-center gap-2 px-6 py-2.5 bg-[#f85606] hover:bg-[#e04c00] text-white font-bold text-sm rounded-xl shadow-md shadow-orange-500/20 active:scale-95 transition-all disabled:opacity-50"
+          className="flex items-center justify-center gap-2 px-6 py-2.5 bg-black hover:bg-neutral-800 text-white font-bold uppercase tracking-wider text-xs rounded-xl shadow-sm active:scale-95 transition-all disabled:opacity-50"
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           Save Changes
@@ -265,16 +265,16 @@ export default function AdminFlashSalePage() {
       {/* 2. Campaign Timing & Controls Card */}
       <div className="grid md:grid-cols-2 gap-5">
         {/* Timing Card */}
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm space-y-4">
-          <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-            <Clock className="w-4 h-4 text-blue-600" />
+        <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-sm space-y-4">
+          <h2 className="text-sm font-black uppercase tracking-wider text-black flex items-center gap-2">
+            <Clock className="w-4 h-4 text-black" />
             Campaign Deadline & Visibility
           </h2>
 
-          <div className="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-200">
+          <div className="flex items-center justify-between p-3.5 bg-neutral-50 rounded-xl border border-neutral-200">
             <div>
-              <span className="font-semibold text-sm text-gray-800 block">Flash Sale Active</span>
-              <span className="text-xs text-gray-500">Show or hide the Flash Sale section on the mobile homepage</span>
+              <span className="font-bold text-sm text-black block">Flash Sale Active</span>
+              <span className="text-xs text-neutral-500">Show or hide the Flash Sale section on the homepage</span>
             </div>
             <label className="relative inline-flex items-center cursor-pointer">
               <input 
@@ -283,62 +283,60 @@ export default function AdminFlashSalePage() {
                 onChange={(e) => setEnabled(e.target.checked)} 
                 className="sr-only peer" 
               />
-              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#f85606]"></div>
+              <div className="w-11 h-6 bg-neutral-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neutral-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-black"></div>
             </label>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1.5">
               Campaign End Date & Time
             </label>
             <input
               type="datetime-local"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-blue-600"
+              className="w-full px-3.5 py-2.5 bg-white border border-neutral-200 rounded-xl text-sm font-medium text-black focus:outline-none focus:border-black"
             />
           </div>
         </div>
 
         {/* Live Preview Card */}
-        <div className="bg-gradient-to-br from-gray-900 to-gray-800 p-5 rounded-2xl text-white shadow-sm flex flex-col justify-between">
+        <div className="bg-[#141414] border border-neutral-800 p-6 rounded-2xl text-white shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-orange-400">Live Customer Preview</span>
-              <span className="text-[10px] bg-white/10 px-2 py-0.5 rounded text-gray-300">Mobile Banner Preview</span>
+              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-400">Live Customer Preview</span>
+              <span className="text-[10px] bg-white/10 px-2.5 py-0.5 rounded-full text-neutral-300 font-semibold">Banner Preview</span>
             </div>
-            <h3 className="text-lg font-black text-white">How Customers See the Timer</h3>
-            <p className="text-xs text-gray-400 mt-1">Calculated in real-time based on the deadline set above.</p>
+            <h3 className="text-lg font-black uppercase tracking-wider text-white">How Customers See the Timer</h3>
+            <p className="text-xs text-neutral-400 mt-1">Calculated in real-time based on the deadline set above.</p>
           </div>
 
-          <div className="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/10 mt-4 flex items-center justify-between">
+          <div className="bg-white/5 backdrop-blur-md p-4 rounded-xl border border-white/10 mt-4 flex items-center justify-between">
             <div className="flex items-center">
-              <span className="text-lg font-black text-white">Fla</span>
-              <span className="text-lg font-black text-[#f85606]">⚡</span>
-              <span className="text-lg font-black text-white">h Sale</span>
+              <span className="text-lg font-black uppercase tracking-wider text-white">Flash Sale</span>
             </div>
             
             {/* Live Timer Ticker Preview */}
-            <div className="flex items-center gap-1.5 text-xs font-bold">
-              <span className="bg-[#f85606] text-white px-2 py-1 rounded-md shadow-sm">{countdown.hours}</span>
-              <span className="text-[#f85606] font-bold">:</span>
-              <span className="bg-[#f85606] text-white px-2 py-1 rounded-md shadow-sm">{countdown.minutes}</span>
-              <span className="text-[#f85606] font-bold">:</span>
-              <span className="bg-[#f85606] text-white px-2 py-1 rounded-md shadow-sm">{countdown.seconds}</span>
+            <div className="flex items-center gap-1.5 text-xs font-black font-mono">
+              <span className="bg-white text-black px-2.5 py-1 rounded-md">{countdown.hours}</span>
+              <span className="text-neutral-400">:</span>
+              <span className="bg-white text-black px-2.5 py-1 rounded-md">{countdown.minutes}</span>
+              <span className="text-neutral-400">:</span>
+              <span className="bg-white text-black px-2.5 py-1 rounded-md">{countdown.seconds}</span>
             </div>
           </div>
         </div>
       </div>
 
       {/* 3. Flash Sale Selected Products List */}
-      <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm space-y-4">
+      <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-              <Flame className="w-4 h-4 text-orange-500" />
+            <h2 className="text-sm font-black uppercase tracking-wider text-black flex items-center gap-2">
+              <Flame className="w-4 h-4 text-black" />
               Flash Sale Items ({items.length})
             </h2>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-neutral-500">
               Customize prices, discount badges, and stock count pills for each flash item.
             </p>
           </div>
@@ -346,7 +344,7 @@ export default function AdminFlashSalePage() {
           <button
             type="button"
             onClick={() => setShowProductModal(true)}
-            className="flex items-center gap-1.5 px-4 py-2 bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold text-xs rounded-xl border border-blue-200 transition"
+            className="flex items-center gap-1.5 px-4 py-2 bg-black text-white hover:bg-neutral-800 font-bold uppercase tracking-wider text-xs rounded-xl transition"
           >
             <Plus className="w-4 h-4" />
             Add Products
@@ -414,7 +412,7 @@ export default function AdminFlashSalePage() {
                     </td>
 
                     <td className="py-3 px-3">
-                      <span className="bg-red-600 text-white font-black text-[9px] px-2 py-0.5 rounded shadow-xs">
+                      <span className="bg-red-600 text-white font-black text-[9px] px-2 py-0.5 rounded shadow-sm">
                         SAVE {item.discountPercent || 15}%
                       </span>
                     </td>
@@ -444,7 +442,7 @@ export default function AdminFlashSalePage() {
 
       {/* 4. Product Picker Modal */}
       {showProductModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             {/* Modal Header */}
             <div className="p-4 border-b border-gray-100 flex items-center justify-between">
@@ -469,13 +467,13 @@ export default function AdminFlashSalePage() {
                   value={searchProductQuery}
                   onChange={(e) => setSearchProductQuery(e.target.value)}
                   placeholder="Search product by name..."
-                  className="w-full pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-blue-600"
+                  className="w-full pl-9 pr-4 py-2 bg-white border border-neutral-200 rounded-xl text-xs focus:outline-none focus:border-black"
                 />
               </div>
             </div>
 
             {/* Modal Products List */}
-            <div className="p-2 overflow-y-auto divide-y divide-gray-100 flex-1">
+            <div className="p-2 overflow-y-auto divide-y divide-neutral-100 flex-1">
               {selectableProducts.length > 0 ? (
                 selectableProducts.map((prod) => {
                   const pId = prod._id || prod.id;
@@ -493,21 +491,21 @@ export default function AdminFlashSalePage() {
                   })();
 
                   return (
-                    <div key={pId} className="flex items-center justify-between p-2.5 hover:bg-blue-50/50 rounded-xl transition">
+                    <div key={pId} className="flex items-center justify-between p-2.5 hover:bg-neutral-50 rounded-xl transition">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-lg bg-gray-100 overflow-hidden relative flex-shrink-0">
+                        <div className="w-10 h-10 rounded-lg bg-neutral-100 overflow-hidden relative flex-shrink-0">
                           <Image src={img} alt={prod.name} fill className="object-cover" />
                         </div>
                         <div>
-                          <h4 className="font-bold text-xs text-gray-900 line-clamp-1">{prod.name}</h4>
-                          <span className="text-[11px] text-gray-500 font-semibold">৳{Number(price).toLocaleString()}</span>
+                          <h4 className="font-bold text-xs text-black line-clamp-1">{prod.name}</h4>
+                          <span className="text-[11px] text-neutral-500 font-semibold">৳{Number(price).toLocaleString()}</span>
                         </div>
                       </div>
 
                       <button
                         type="button"
                         onClick={() => handleAddProduct(prod)}
-                        className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition active:scale-95"
+                        className="px-3 py-1.5 bg-black hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-wider rounded-lg transition active:scale-95"
                       >
                         Select
                       </button>

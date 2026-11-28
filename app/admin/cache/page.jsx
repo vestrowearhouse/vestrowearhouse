@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Trash2, Globe, Database, RefreshCw, CheckCircle2 } from 'lucide-react';
+import { Trash2, Globe, RefreshCw, CheckCircle2 } from 'lucide-react';
 
 export default function CachePage() {
   const [loadingType, setLoadingType] = useState(null);
@@ -29,58 +29,69 @@ export default function CachePage() {
       setMessage({ text: 'Network error occurred.', type: 'error' });
     } finally {
       setLoadingType(null);
-      setTimeout(() => setMessage({ text: '', type: '' }), 5000); // 5 sec পর মেসেজ গায়েব
+      setTimeout(() => setMessage({ text: '', type: '' }), 5000);
     }
   };
 
   return (
-    <div className="w-full space-y-6">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-800">Cache & Performance</h1>
-        <p className="text-gray-500">Manage your application cache to ensure users see the latest updates.</p>
+    <div className="max-w-7xl mx-auto space-y-6 pb-8">
+      <div className="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm">
+        <p className="text-[11px] font-bold tracking-[0.16em] uppercase text-neutral-400 mb-1">
+          Edge Performance
+        </p>
+        <h1 className="text-2xl font-black uppercase tracking-wider text-black">Cache & Performance</h1>
+        <p className="text-xs text-neutral-500 mt-1">Manage your application cache to ensure users see the latest updates.</p>
       </div>
 
       {message.text && (
-        <div className={`p-4 mb-6 rounded-lg flex items-center gap-3 ${message.type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'}`}>
-          <CheckCircle2 className="w-5 h-5" />
-          <span className="font-medium">{message.text}</span>
+        <div className={`p-4 rounded-2xl flex items-center gap-3 text-xs font-bold border ${
+          message.type === 'success'
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : 'bg-red-50 text-red-700 border-red-200'
+        }`}>
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
+          <span>{message.text}</span>
         </div>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Clear All Cache */}
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-          <div className="flex items-center gap-4 mb-4">
-            <div className="p-3 bg-red-50 text-red-600 rounded-lg"><Trash2 className="w-6 h-6" /></div>
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-neutral-200 hover:border-black transition-all flex flex-col justify-between">
+          <div className="flex items-start gap-4 mb-6">
+            <div className="w-11 h-11 bg-black text-white rounded-xl flex items-center justify-center shrink-0">
+              <Trash2 className="w-5 h-5" />
+            </div>
             <div>
-              <h3 className="font-semibold text-gray-800 text-lg">Clear Entire Site Cache</h3>
-              <p className="text-sm text-gray-500">Purges everything. Useful after massive product or settings updates.</p>
+              <h3 className="font-black uppercase tracking-wider text-black text-sm">Clear Entire Site Cache</h3>
+              <p className="text-xs text-neutral-500 mt-1">Purges everything. Useful after massive product or settings updates.</p>
             </div>
           </div>
-          <button 
+          <button
             onClick={() => handleClearCache('clear_all')}
             disabled={loadingType === 'clear_all'}
-            className="w-full mt-2 py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg flex justify-center items-center gap-2 disabled:opacity-70 transition-colors"
+            className="w-full py-2.5 px-4 bg-black hover:bg-neutral-800 text-white font-bold uppercase tracking-wider text-xs rounded-xl flex justify-center items-center gap-2 disabled:opacity-60 transition-colors"
           >
-            {loadingType === 'clear_all' ? <RefreshCw className="w-5 h-5 animate-spin" /> : 'Purge All Cache'}
+            {loadingType === 'clear_all' ? <RefreshCw className="w-4 h-4 animate-spin" /> : 'Purge All Cache'}
           </button>
         </div>
 
         {/* Clear Products/Home Cache */}
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
-          <div className="flex items-center gap-4 mb-4">
-            <div className="p-3 bg-blue-50 text-blue-600 rounded-lg"><Globe className="w-6 h-6" /></div>
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-neutral-200 hover:border-black transition-all flex flex-col justify-between">
+          <div className="flex items-start gap-4 mb-6">
+            <div className="w-11 h-11 bg-neutral-100 text-black border border-neutral-200 rounded-xl flex items-center justify-center shrink-0">
+              <Globe className="w-5 h-5" />
+            </div>
             <div>
-              <h3 className="font-semibold text-gray-800 text-lg">Clear Homepage Cache</h3>
-              <p className="text-sm text-gray-500">Clears the main homepage only. Use after changing banners or featured items.</p>
+              <h3 className="font-black uppercase tracking-wider text-black text-sm">Clear Homepage Cache</h3>
+              <p className="text-xs text-neutral-500 mt-1">Clears the main homepage only. Use after changing banners or featured items.</p>
             </div>
           </div>
-          <button 
+          <button
             onClick={() => handleClearCache('clear_path', '/')}
             disabled={loadingType === 'clear_path'}
-            className="w-full mt-2 py-2.5 px-4 bg-white border-2 border-blue-600 text-blue-600 hover:bg-blue-50 font-medium rounded-lg flex justify-center items-center gap-2 disabled:opacity-70 transition-colors"
+            className="w-full py-2.5 px-4 bg-white border border-black text-black hover:bg-black hover:text-white font-bold uppercase tracking-wider text-xs rounded-xl flex justify-center items-center gap-2 disabled:opacity-60 transition-colors"
           >
-            {loadingType === 'clear_path' ? <RefreshCw className="w-5 h-5 animate-spin" /> : 'Refresh Homepage'}
+            {loadingType === 'clear_path' ? <RefreshCw className="w-4 h-4 animate-spin" /> : 'Refresh Homepage'}
           </button>
         </div>
       </div>

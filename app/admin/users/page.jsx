@@ -237,7 +237,7 @@ export default function UsersPage() {
       )}
 
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-sky-700 rounded-2xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+      <div className="bg-[#141414] border border-neutral-800 rounded-2xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
         <div className="absolute right-0 top-0 translate-x-12 -translate-y-12 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
@@ -246,7 +246,7 @@ export default function UsersPage() {
               Community & Identity Directory
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Users & Customers Directory</h1>
-            <p className="text-blue-100 text-sm sm:text-base max-w-3xl font-light">
+            <p className="text-neutral-400 text-sm sm:text-base max-w-3xl font-light">
               Audit registered platform customers, vendor merchants, and staff accounts. Monitor user status, assign roles, enforce suspensions, and inspect transaction histories.
             </p>
           </div>
@@ -271,7 +271,7 @@ export default function UsersPage() {
             </button>
             <Link
               href="/admin/vendors"
-              className="px-5 py-3 bg-white text-blue-700 hover:bg-blue-50 active:scale-95 rounded-xl font-bold text-xs shadow-md transition-all duration-150 flex items-center gap-1.5"
+              className="px-5 py-3 bg-white text-black hover:bg-neutral-200 active:scale-95 rounded-xl font-bold text-xs shadow-md transition-all duration-150 flex items-center gap-1.5"
             >
               <Store className="w-4 h-4" />
               <span>Vendors Hub</span>
@@ -287,7 +287,7 @@ export default function UsersPage() {
         <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Registered Users</span>
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center">
               <Users className="w-5 h-5" />
             </div>
           </div>
@@ -319,7 +319,7 @@ export default function UsersPage() {
         <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Vendor Merchants</span>
-            <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-neutral-100 border border-neutral-200 text-black flex items-center justify-center">
               <Store className="w-5 h-5" />
             </div>
           </div>
@@ -358,7 +358,7 @@ export default function UsersPage() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search user by name, email, or phone..."
-              className="w-full pl-10 pr-4 py-2 text-sm bg-gray-50 hover:bg-gray-100/80 focus:bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium"
+              className="w-full pl-10 pr-4 py-2 text-sm bg-gray-50 hover:bg-gray-100/80 focus:bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:border-black focus:outline-none transition-all font-medium"
             />
             {searchTerm && (
               <button 
@@ -398,7 +398,7 @@ export default function UsersPage() {
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
               aria-label="Filter users by account role"
-              className="px-3 py-1.5 text-xs font-semibold bg-gray-50 border border-gray-200 rounded-xl text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="px-3 py-1.5 text-xs font-semibold bg-gray-50 border border-gray-200 rounded-xl text-gray-700 focus:outline-none focus:border-black"
             >
               <option value="all">All Roles</option>
               <option value="customer">Customers</option>
@@ -411,12 +411,12 @@ export default function UsersPage() {
         {/* Table View */}
         {loading ? (
           <div className="flex flex-col items-center justify-center p-16 text-gray-400 space-y-3">
-            <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+            <Loader2 className="w-8 h-8 animate-spin text-black" />
             <p className="text-sm font-medium">Loading user directory...</p>
           </div>
         ) : filteredUsers.length === 0 ? (
           <div className="text-center py-16 px-4">
-            <div className="w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-neutral-100 text-black rounded-2xl flex items-center justify-center mx-auto mb-4">
               <Users className="w-8 h-8 stroke-[1.5]" />
             </div>
             <h3 className="text-base font-bold text-gray-800">No users match criteria</h3>
@@ -428,7 +428,7 @@ export default function UsersPage() {
             {(searchTerm || statusFilter !== 'all' || roleFilter !== 'all') && (
               <button
                 onClick={() => { setSearchTerm(''); setStatusFilter('all'); setRoleFilter('all'); }}
-                className="mt-4 px-4 py-2 text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors"
+                className="mt-4 px-4 py-2 text-xs font-semibold text-white bg-black hover:bg-neutral-800 rounded-xl transition-colors"
               >
                 Clear all filters
               </button>
@@ -454,19 +454,19 @@ export default function UsersPage() {
                   const initials = user.name ? user.name.slice(0, 2).toUpperCase() : 'U';
 
                   return (
-                    <tr key={user.id} className="hover:bg-blue-50/30 transition-colors group">
+                    <tr key={user.id} className="hover:bg-neutral-50 transition-colors group">
                       {/* User Details */}
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3.5">
                           <div className={`w-10 h-10 rounded-2xl flex items-center justify-center font-black text-sm shrink-0 border ${
-                            role === 'admin' ? 'bg-purple-100 text-purple-700 border-purple-200' :
-                            role === 'vendor' ? 'bg-indigo-100 text-indigo-700 border-indigo-200' :
-                            'bg-gradient-to-tr from-blue-100 to-sky-100 text-blue-700 border-blue-200'
+                            role === 'admin' ? 'bg-black text-white border-black' :
+                            role === 'vendor' ? 'bg-neutral-800 text-white border-neutral-800' :
+                            'bg-neutral-100 text-black border-neutral-200'
                           }`}>
                             {initials}
                           </div>
                           <div className="space-y-0.5">
-                            <p className="font-bold text-gray-900 group-hover:text-blue-700 transition-colors">
+                            <p className="font-bold text-black transition-colors">
                               {user.name || 'Unnamed User'}
                             </p>
                             <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
@@ -488,12 +488,12 @@ export default function UsersPage() {
                       {/* Account Role */}
                       <td className="px-6 py-4">
                         {role === 'admin' ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-purple-50 text-purple-700 border border-purple-200">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-black text-white border border-black">
                             <Shield className="w-3.5 h-3.5" />
                             Admin Staff
                           </span>
                         ) : role === 'vendor' ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold bg-neutral-800 text-white border border-neutral-800">
                             <Store className="w-3.5 h-3.5" />
                             Vendor
                           </span>
@@ -509,7 +509,7 @@ export default function UsersPage() {
                         <button
                           onClick={() => handleUpdate(user.id, { status: isSuspended ? 'active' : 'suspended' })}
                           disabled={isProcessing}
-                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition-all active:scale-95 shadow-xs ${
+                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition-all active:scale-95 shadow-sm ${
                             isSuspended 
                               ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100' 
                               : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
@@ -534,7 +534,7 @@ export default function UsersPage() {
                         <div className="flex items-center justify-end gap-1">
                           <button
                             onClick={() => viewProfile(user)}
-                            className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all"
+                            className="p-2 text-neutral-500 hover:text-black hover:bg-neutral-100 rounded-xl transition-all"
                             title="Inspect User Profile"
                           >
                             <Eye className="w-4 h-4" />
@@ -581,7 +581,7 @@ export default function UsersPage() {
 
       {/* Delete Confirmation Modal */}
       {deleteModal.show && deleteModal.user && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 text-center border border-gray-100 animate-in zoom-in-95 duration-150">
             <div className="w-14 h-14 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-rose-100">
               <Trash2 className="w-7 h-7 stroke-[1.75]" />
@@ -612,14 +612,14 @@ export default function UsersPage() {
       {profileDrawer.show && profileDrawer.user && (
         <>
           <div 
-            className="fixed inset-0 bg-black/40 backdrop-blur-xs z-50 animate-in fade-in duration-150" 
+            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 animate-in fade-in duration-150" 
             onClick={() => setProfileDrawer({ show: false, user: null })} 
           />
           <div className="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl z-50 border-l border-gray-100 flex flex-col animate-in slide-in-from-right duration-200">
             {/* Drawer Header */}
-            <div className="p-5 border-b border-gray-100 flex justify-between items-center bg-gradient-to-r from-blue-50/50 to-indigo-50/50">
+            <div className="p-5 border-b border-gray-100 flex justify-between items-center bg-neutral-50">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs">
+                <div className="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center shadow-sm">
                   <Shield className="w-4 h-4" />
                 </div>
                 <div>
@@ -639,7 +639,7 @@ export default function UsersPage() {
             <div className="p-6 flex-1 overflow-y-auto space-y-6">
               {/* User Avatar & Status */}
               <div className="flex items-center gap-4 pb-6 border-b border-gray-100">
-                <div className="w-16 h-16 bg-gradient-to-tr from-blue-600 to-indigo-600 text-white rounded-2xl flex items-center justify-center text-xl font-black shadow-md uppercase">
+                <div className="w-16 h-16 bg-black text-white rounded-2xl flex items-center justify-center text-xl font-black shadow-md uppercase">
                   {profileDrawer.user.name?.[0] || 'U'}
                 </div>
                 <div className="space-y-1">
@@ -672,7 +672,7 @@ export default function UsersPage() {
                     {profileDrawer.user.email && (
                       <button 
                         onClick={() => handleCopy(profileDrawer.user.email, 'email')}
-                        className="text-gray-400 hover:text-blue-600 p-1"
+                        className="text-neutral-400 hover:text-black p-1"
                         title="Copy Email"
                       >
                         {copiedId === 'email' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
@@ -688,7 +688,7 @@ export default function UsersPage() {
                     {profileDrawer.user.phone && (
                       <button 
                         onClick={() => handleCopy(profileDrawer.user.phone, 'phone')}
-                        className="text-gray-400 hover:text-blue-600 p-1"
+                        className="text-neutral-400 hover:text-black p-1"
                         title="Copy Phone"
                       >
                         {copiedId === 'phone' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
@@ -710,7 +710,7 @@ export default function UsersPage() {
                     <select
                       value={drawerRole}
                       onChange={(e) => setDrawerRole(e.target.value)}
-                      className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-bold text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                      className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-bold text-gray-800 focus:bg-white focus:outline-none focus:border-black"
                     >
                       <option value="customer">Shopper (Retail Customer)</option>
                       <option value="vendor">Vendor (Merchant Seller)</option>
@@ -725,7 +725,7 @@ export default function UsersPage() {
                     <select
                       value={drawerStatus}
                       onChange={(e) => setDrawerStatus(e.target.value)}
-                      className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-bold text-gray-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                      className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-bold text-gray-800 focus:bg-white focus:outline-none focus:border-black"
                     >
                       <option value="active">Active (Can Place Orders)</option>
                       <option value="suspended">Suspended (Blocked from Checkout)</option>
@@ -735,7 +735,7 @@ export default function UsersPage() {
                   <button
                     onClick={handleSaveDrawer}
                     disabled={updatingDrawer}
-                    className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="w-full py-2.5 bg-black hover:bg-neutral-800 active:scale-95 text-white font-bold text-xs rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     {updatingDrawer ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                     <span>Apply Role & Status Changes</span>
@@ -747,7 +747,7 @@ export default function UsersPage() {
               <div className="pt-4 border-t border-gray-100">
                 <Link
                   href={`/admin/orders?search=${encodeURIComponent(profileDrawer.user.email || profileDrawer.user.name || '')}`}
-                  className="w-full py-3 px-4 rounded-xl bg-blue-50 hover:bg-blue-100/70 border border-blue-200 text-blue-700 font-bold text-xs flex items-center justify-between transition-colors group"
+                  className="w-full py-3 px-4 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-black font-bold text-xs flex items-center justify-between transition-colors group"
                 >
                   <span className="flex items-center gap-2">
                     <ShoppingBag className="w-4 h-4" />
@@ -762,7 +762,7 @@ export default function UsersPage() {
             <div className="p-4 border-t border-gray-100 bg-gray-50 flex items-center gap-3">
               <button 
                 onClick={() => setProfileDrawer({ show: false, user: null })}
-                className="flex-1 py-2.5 bg-white border border-gray-200 text-gray-700 font-bold text-xs rounded-xl hover:bg-gray-100 transition-colors shadow-xs"
+                className="flex-1 py-2.5 bg-white border border-gray-200 text-gray-700 font-bold text-xs rounded-xl hover:bg-gray-100 transition-colors shadow-sm"
               >
                 Dismiss
               </button>

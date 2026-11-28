@@ -8,10 +8,10 @@ import {
 } from 'lucide-react';
 
 const STATUS_COLORS = {
-  approved: 'bg-green-100 text-green-700 border-green-200',
-  pending:  'bg-yellow-100 text-yellow-700 border-yellow-200',
-  rejected: 'bg-red-100 text-red-700 border-red-200',
-  answered: 'bg-blue-100 text-blue-700 border-blue-200',
+  approved: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  pending:  'bg-amber-50 text-amber-700 border-amber-200',
+  rejected: 'bg-rose-50 text-rose-700 border-rose-200',
+  answered: 'bg-neutral-900 text-white border-black',
 };
 
 function StarRow({ rating, size = 'sm' }) {
@@ -99,14 +99,14 @@ function ReviewsTab() {
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <input
-            className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-blue-400"
+            className="w-full pl-9 pr-3 py-2 text-xs border border-neutral-200 rounded-xl focus:outline-none focus:border-black"
             placeholder="Search reviews..."
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
         </div>
         <select
-          className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-blue-400 bg-white"
+          className="px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:border-black bg-white"
           value={filterStatus}
           onChange={e => { setFilterStatus(e.target.value); setPage(1); }}
         >
@@ -115,21 +115,21 @@ function ReviewsTab() {
           <option value="pending">Pending</option>
           <option value="rejected">Rejected</option>
         </select>
-        <button onClick={load} className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50">
-          <RefreshCw className="w-4 h-4 text-gray-500" />
+        <button onClick={load} className="p-2 border border-neutral-200 rounded-xl hover:border-black hover:bg-neutral-50 transition-colors">
+          <RefreshCw className="w-4 h-4 text-neutral-600" />
         </button>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-3 mb-5">
         {[
-          { label: 'Total', val: total, color: 'blue' },
-          { label: 'Pending', val: reviews.filter(r => r.status === 'pending').length, color: 'yellow' },
-          { label: 'Approved', val: reviews.filter(r => r.status === 'approved').length, color: 'green' },
+          { label: 'Total', val: total, cls: 'bg-neutral-50 border-neutral-200 text-black' },
+          { label: 'Pending', val: reviews.filter(r => r.status === 'pending').length, cls: 'bg-amber-50 border-amber-200 text-amber-900' },
+          { label: 'Approved', val: reviews.filter(r => r.status === 'approved').length, cls: 'bg-emerald-50 border-emerald-200 text-emerald-900' },
         ].map(s => (
-          <div key={s.label} className={`p-3 rounded-xl bg-${s.color}-50 border border-${s.color}-100`}>
-            <p className="text-xs text-gray-500">{s.label}</p>
-            <p className="text-2xl font-bold text-gray-800">{s.val}</p>
+          <div key={s.label} className={`p-3.5 rounded-xl border ${s.cls}`}>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">{s.label}</p>
+            <p className="text-2xl font-black mt-0.5">{s.val}</p>
           </div>
         ))}
       </div>
@@ -166,9 +166,9 @@ function ReviewsTab() {
                     {' · Product ID: '}{rev.product_id?.slice(0,8)}...
                   </p>
                   {rev.admin_reply && (
-                    <div className="mt-2 p-2.5 bg-blue-50 border border-blue-100 rounded-lg">
-                      <p className="text-xs font-semibold text-blue-700 mb-0.5">Admin Reply:</p>
-                      <p className="text-xs text-blue-800">{rev.admin_reply}</p>
+                    <div className="mt-2 p-2.5 bg-neutral-100 border border-neutral-200 rounded-lg">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-black mb-0.5">Admin Reply:</p>
+                      <p className="text-xs text-neutral-700">{rev.admin_reply}</p>
                     </div>
                   )}
                 </div>
@@ -178,7 +178,7 @@ function ReviewsTab() {
                     <button
                       title="Approve"
                       onClick={() => updateReview(rev.id, { status: 'approved' })}
-                      className="p-1.5 bg-green-50 hover:bg-green-100 text-green-600 rounded-lg transition-colors"
+                      className="p-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-600 rounded-lg transition-colors"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                     </button>
@@ -187,7 +187,7 @@ function ReviewsTab() {
                     <button
                       title="Reject"
                       onClick={() => updateReview(rev.id, { status: 'rejected' })}
-                      className="p-1.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg transition-colors"
+                      className="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg transition-colors"
                     >
                       <XCircle className="w-4 h-4" />
                     </button>
@@ -195,7 +195,7 @@ function ReviewsTab() {
                   <button
                     title="Reply"
                     onClick={() => { setReplyModal(rev); setReplyText(rev.admin_reply || ''); }}
-                    className="p-1.5 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg transition-colors"
+                    className="p-1.5 bg-neutral-100 hover:bg-black hover:text-white text-black rounded-lg transition-colors"
                   >
                     <Reply className="w-4 h-4" />
                   </button>
@@ -247,7 +247,7 @@ function ReviewsTab() {
             </div>
             <textarea
               rows={4}
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-400"
+              className="w-full border border-neutral-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-black"
               placeholder="Type your reply..."
               value={replyText}
               onChange={e => setReplyText(e.target.value)}
@@ -255,14 +255,14 @@ function ReviewsTab() {
             <div className="flex gap-2 mt-3">
               <button
                 onClick={() => { setReplyModal(null); setReplyText(''); }}
-                className="flex-1 py-2 border border-gray-200 rounded-lg text-sm hover:bg-gray-50"
+                className="flex-1 py-2 border border-neutral-200 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-neutral-50"
               >
                 Cancel
               </button>
               <button
                 onClick={handleReply}
                 disabled={saving || !replyText.trim()}
-                className="flex-1 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold disabled:opacity-50"
+                className="flex-1 py-2 bg-black hover:bg-neutral-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider disabled:opacity-50"
               >
                 {saving ? 'Saving...' : 'Save Reply'}
               </button>
@@ -346,14 +346,14 @@ function QuestionsTab() {
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <input
-            className="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-blue-400"
+            className="w-full pl-9 pr-3 py-2 text-xs border border-neutral-200 rounded-xl focus:outline-none focus:border-black"
             placeholder="Search questions..."
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
         </div>
         <select
-          className="px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:border-blue-400 bg-white"
+          className="px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:border-black bg-white"
           value={filterStatus}
           onChange={e => { setFilterStatus(e.target.value); setPage(1); }}
         >
@@ -362,21 +362,21 @@ function QuestionsTab() {
           <option value="answered">Answered</option>
           <option value="rejected">Rejected</option>
         </select>
-        <button onClick={load} className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50">
-          <RefreshCw className="w-4 h-4 text-gray-500" />
+        <button onClick={load} className="p-2 border border-neutral-200 rounded-xl hover:border-black hover:bg-neutral-50 transition-colors">
+          <RefreshCw className="w-4 h-4 text-neutral-600" />
         </button>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-3 gap-3 mb-5">
         {[
-          { label: 'Total', val: total, color: 'blue' },
-          { label: 'Unanswered', val: pendingCount, color: 'yellow' },
-          { label: 'Answered', val: questions.filter(q => q.status === 'answered').length, color: 'green' },
+          { label: 'Total', val: total, cls: 'bg-neutral-50 border-neutral-200 text-black' },
+          { label: 'Unanswered', val: pendingCount, cls: 'bg-amber-50 border-amber-200 text-amber-900' },
+          { label: 'Answered', val: questions.filter(q => q.status === 'answered').length, cls: 'bg-emerald-50 border-emerald-200 text-emerald-900' },
         ].map(s => (
-          <div key={s.label} className={`p-3 rounded-xl bg-${s.color}-50 border border-${s.color}-100`}>
-            <p className="text-xs text-gray-500">{s.label}</p>
-            <p className="text-2xl font-bold text-gray-800">{s.val}</p>
+          <div key={s.label} className={`p-3.5 rounded-xl border ${s.cls}`}>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">{s.label}</p>
+            <p className="text-2xl font-black mt-0.5">{s.val}</p>
           </div>
         ))}
       </div>
@@ -483,7 +483,7 @@ function QuestionsTab() {
             </div>
             <textarea
               rows={4}
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-400"
+              className="w-full border border-neutral-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-black"
               placeholder="Type your answer..."
               value={answerText}
               onChange={e => setAnswerText(e.target.value)}
@@ -491,14 +491,14 @@ function QuestionsTab() {
             <div className="flex gap-2 mt-3">
               <button
                 onClick={() => { setAnswerModal(null); setAnswerText(''); }}
-                className="flex-1 py-2 border border-gray-200 rounded-lg text-sm hover:bg-gray-50"
+                className="flex-1 py-2 border border-neutral-200 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-neutral-50"
               >
                 Cancel
               </button>
               <button
                 onClick={handleAnswer}
                 disabled={saving || !answerText.trim()}
-                className="flex-1 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-semibold disabled:opacity-50"
+                className="flex-1 py-2 bg-black hover:bg-neutral-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider disabled:opacity-50"
               >
                 {saving ? 'Saving...' : 'Submit Answer'}
               </button>
@@ -517,16 +517,19 @@ export default function ReviewsQAAdminPage() {
   const [activeTab, setActiveTab] = useState('reviews');
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-5xl mx-auto">
-        {/* Header */}
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">Reviews & Q&A Management</h1>
-          <p className="text-sm text-gray-500 mt-1">Manage customer reviews and product questions from here</p>
+    <div className="max-w-7xl mx-auto space-y-6 pb-8">
+      {/* Header */}
+      <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-bold tracking-[0.16em] uppercase text-neutral-400 mb-1">
+            Community Moderation
+          </p>
+          <h1 className="text-2xl font-black uppercase tracking-wider text-black">Reviews & Q&A Management</h1>
+          <p className="text-xs text-neutral-500 mt-1">Manage customer reviews and product questions</p>
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 p-1 bg-white border border-gray-200 rounded-xl mb-6 w-fit shadow-sm">
+        <div className="flex gap-1 p-1 bg-neutral-100 border border-neutral-200 rounded-xl w-fit">
           {[
             { key: 'reviews', label: 'Customer Reviews', icon: Star },
             { key: 'questions', label: 'Product Q&A', icon: MessageSquare },
@@ -536,23 +539,23 @@ export default function ReviewsQAAdminPage() {
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${
                   activeTab === tab.key
-                    ? 'bg-blue-600 text-white shadow-sm'
-                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                    ? 'bg-black text-white shadow-sm'
+                    : 'text-neutral-600 hover:text-black'
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-3.5 h-3.5" />
                 {tab.label}
               </button>
             );
           })}
         </div>
+      </div>
 
-        {/* Content */}
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-          {activeTab === 'reviews' ? <ReviewsTab /> : <QuestionsTab />}
-        </div>
+      {/* Content */}
+      <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm p-6">
+        {activeTab === 'reviews' ? <ReviewsTab /> : <QuestionsTab />}
       </div>
     </div>
   );

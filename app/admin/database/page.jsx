@@ -12,28 +12,28 @@ import {
 // ─── Constants & Helpers ──────────────────────────────────────────────────────
 
 const TABLE_COLORS = [
-  '#111827', '#4f46e5', '#0ea5e9', '#10b981', '#f59e0b',
-  '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#3b82f6',
-  '#84cc16', '#e11d48', '#06b6d4', '#a855f7', '#64748b', '#d97706'
+  '#000000', '#262626', '#404040', '#525252', '#737373',
+  '#171717', '#3f3f46', '#52525b', '#71717a', '#a1a1aa',
+  '#27272a', '#09090b', '#44403c', '#57534e', '#78716c', '#a8a29e'
 ];
 
 const DB_CAPACITY_MB = 500; // Standard Supabase free-tier reference
 
 function typeTag(type = '') {
   const t = type.toLowerCase();
-  if (t.includes('uuid')) return { label: type, cls: 'bg-violet-50 text-violet-700 border-violet-200' };
-  if (t.includes('int') || t.includes('serial')) return { label: type, cls: 'bg-blue-50 text-blue-700 border-blue-200' };
+  if (t.includes('uuid')) return { label: type, cls: 'bg-neutral-900 text-white border-black' };
+  if (t.includes('int') || t.includes('serial')) return { label: type, cls: 'bg-neutral-100 text-black border-neutral-300' };
   if (t.includes('text') || t.includes('varchar') || t.includes('char')) return { label: type, cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
   if (t.includes('bool')) return { label: type, cls: 'bg-amber-50 text-amber-700 border-amber-200' };
-  if (t.includes('timestamp') || t.includes('date')) return { label: type, cls: 'bg-sky-50 text-sky-700 border-sky-200' };
-  if (t.includes('json') || t.includes('array')) return { label: type, cls: 'bg-orange-50 text-orange-700 border-orange-200' };
-  if (t.includes('numeric') || t.includes('float') || t.includes('decimal')) return { label: type, cls: 'bg-pink-50 text-pink-700 border-pink-200' };
-  return { label: type || 'unknown', cls: 'bg-gray-100 text-gray-600 border-gray-200' };
+  if (t.includes('timestamp') || t.includes('date')) return { label: type, cls: 'bg-neutral-100 text-neutral-700 border-neutral-200' };
+  if (t.includes('json') || t.includes('array')) return { label: type, cls: 'bg-neutral-100 text-neutral-800 border-neutral-300' };
+  if (t.includes('numeric') || t.includes('float') || t.includes('decimal')) return { label: type, cls: 'bg-neutral-100 text-black border-neutral-300' };
+  return { label: type || 'unknown', cls: 'bg-neutral-100 text-neutral-600 border-neutral-200' };
 }
 
 function formatCell(val) {
   if (val === null || val === undefined) {
-    return <span className="text-gray-300 italic text-[11px]">null</span>;
+    return <span className="text-neutral-300 italic text-[11px]">null</span>;
   }
   if (typeof val === 'boolean') {
     return (
@@ -47,14 +47,14 @@ function formatCell(val) {
   if (typeof val === 'object') {
     const json = JSON.stringify(val);
     return (
-      <span title={json} className="font-mono text-[11px] text-indigo-600 bg-indigo-50/70 px-1.5 py-0.5 rounded border border-indigo-100">
+      <span title={json} className="font-mono text-[11px] text-neutral-800 bg-neutral-100 px-1.5 py-0.5 rounded border border-neutral-200">
         {json.length > 52 ? `${json.slice(0, 52)}…` : json}
       </span>
     );
   }
   const str = String(val);
   if (str.length > 60) {
-    return <span title={str}>{str.slice(0, 60)}<span className="text-gray-400">…</span></span>;
+    return <span title={str}>{str.slice(0, 60)}<span className="text-neutral-400">…</span></span>;
   }
   return str;
 }
@@ -517,11 +517,11 @@ export default function DatabasePage() {
       />
 
       {/* Top Header Card */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl shadow-sm border border-neutral-200">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-black text-gray-900 tracking-tight">Database Explorer & Storage</h1>
-            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
+            <h1 className="text-2xl font-black uppercase tracking-wider text-black">Database Explorer & Storage</h1>
+            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border ${
               connected
                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                 : 'bg-red-50 text-red-700 border-red-200'
@@ -529,12 +529,12 @@ export default function DatabasePage() {
               <span className={`w-2 h-2 rounded-full ${connected ? 'bg-emerald-500 animate-ping' : 'bg-red-500'}`} />
               {connected ? 'Live Connected' : 'Connecting…'}
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-neutral-100 text-neutral-800 border border-neutral-200">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-neutral-100 text-black border border-neutral-200">
               <Lock className="w-3 h-3" />
               Read-Only Inspector
             </span>
           </div>
-          <p className="text-gray-500 text-sm mt-1">
+          <p className="text-neutral-500 text-xs mt-1">
             Live PostgreSQL table inspection, storage capacity breakdown, and schema structure — editing & SQL execution disabled
           </p>
         </div>
@@ -543,7 +543,7 @@ export default function DatabasePage() {
         <div className="flex items-center gap-3 self-start md:self-auto flex-wrap">
           <button
             onClick={() => setIsPollingActive((v) => !v)}
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
               isPollingActive
                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
                 : 'bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100'
@@ -565,14 +565,14 @@ export default function DatabasePage() {
           <button
             onClick={handleManualRefresh}
             disabled={loading || statsLoading}
-            className="flex items-center gap-2 px-3.5 py-2 bg-neutral-900 hover:bg-black text-white rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-black hover:bg-neutral-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-sm active:scale-95 disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading || statsLoading ? 'animate-spin' : ''}`} />
             Refresh Now
           </button>
 
           {lastUpdated && (
-            <span className="hidden sm:inline-block text-[11px] text-gray-400 font-medium">
+            <span className="hidden sm:inline-block text-[11px] text-neutral-400 font-medium">
               Updated: {lastUpdated}
             </span>
           )}
@@ -589,37 +589,37 @@ export default function DatabasePage() {
 
       {/* 4 KPI Ribbon Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+        <div className="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-black text-white flex items-center justify-center shrink-0">
             <Users className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-xs text-gray-400 font-medium block">Total Users</span>
-            <span className="text-lg font-black text-gray-900 block">
+            <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">Total Users</span>
+            <span className="text-lg font-black text-black block">
               {statsLoading ? '…' : (dbStats?.totalUsers ?? 0).toLocaleString()}
             </span>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+        <div className="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-black text-white flex items-center justify-center shrink-0">
             <Hash className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-xs text-gray-400 font-medium block">Total Records</span>
-            <span className="text-lg font-black text-gray-900 block">
+            <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">Total Records</span>
+            <span className="text-lg font-black text-black block">
               {statsLoading && !tables.length ? '…' : totalRows.toLocaleString()}
             </span>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+        <div className="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-black text-white flex items-center justify-center shrink-0">
             <HardDrive className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-xs text-gray-400 font-medium block">DB Storage Used</span>
-            <span className="text-lg font-black text-gray-900 truncate block">
+            <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">DB Storage Used</span>
+            <span className="text-lg font-black text-black truncate block">
               {dbSizeMB !== null
                 ? `${dbSizeMB.toFixed(2)} MB`
                 : statsLoading ? '…' : 'N/A'}
@@ -627,13 +627,13 @@ export default function DatabasePage() {
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+        <div className="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-black text-white flex items-center justify-center shrink-0">
             <Zap className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-xs text-gray-400 font-medium block">Tables & Ping</span>
-            <span className="text-lg font-black text-gray-900 truncate block">
+            <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">Tables & Ping</span>
+            <span className="text-lg font-black text-black truncate block">
               {tables.length} Tables {dbStats?.latencyMs ? `· ${dbStats.latencyMs}ms` : ''}
             </span>
           </div>
@@ -643,19 +643,19 @@ export default function DatabasePage() {
       {/* Storage & Usage Breakdown Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Card 1: Storage Capacity Gauge */}
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between">
+        <div className="bg-white p-6 rounded-2xl shadow-sm border border-neutral-200 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center">
                   <Database className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-gray-900 text-sm">Storage Capacity</h3>
-                  <p className="text-[11px] text-gray-400">PostgreSQL allocation</p>
+                  <h3 className="font-black uppercase tracking-wider text-black text-xs">Storage Capacity</h3>
+                  <p className="text-[11px] text-neutral-400">PostgreSQL allocation</p>
                 </div>
               </div>
-              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
                 {dbCapacityPct !== null ? `${dbCapacityPct.toFixed(1)}% Full` : `${populatedPct}% Active`}
               </span>
             </div>
@@ -670,26 +670,26 @@ export default function DatabasePage() {
                     ? `${(DB_CAPACITY_MB - dbSizeMB).toFixed(1)} MB Free`
                     : `${totalRows.toLocaleString()} Total Rows`
                 }
-                fromColor="#10b981"
-                toColor="#059669"
+                fromColor="#000000"
+                toColor="#404040"
               />
             </div>
           </div>
 
-          <div className="mt-4 pt-4 border-t border-gray-100">
+          <div className="mt-4 pt-4 border-t border-neutral-100">
             <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="text-gray-500 font-medium">
+              <span className="text-neutral-500 font-medium">
                 {dbCapacityPct !== null ? 'Quota Usage' : 'Active Tables Ratio'}
               </span>
-              <span className="text-gray-800 font-bold">
+              <span className="text-black font-bold">
                 {dbCapacityPct !== null
                   ? `${dbSizeMB.toFixed(2)} / ${DB_CAPACITY_MB} MB`
                   : `${populatedTablesCount} of ${tables.length} tables have rows`}
               </span>
             </div>
-            <div className="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+            <div className="w-full bg-neutral-100 h-2 rounded-full overflow-hidden">
               <div
-                className="bg-gradient-to-r from-emerald-500 to-teal-500 h-full rounded-full transition-all duration-700"
+                className="bg-black h-full rounded-full transition-all duration-700"
                 style={{
                   width: `${
                     dbCapacityPct !== null
@@ -699,29 +699,29 @@ export default function DatabasePage() {
                 }}
               />
             </div>
-            <div className="flex justify-between items-center text-[11px] text-gray-400 mt-2">
-              <span>Mode: <strong className="text-gray-700">Read-Only</strong></span>
+            <div className="flex justify-between items-center text-[11px] text-neutral-400 mt-2">
+              <span>Mode: <strong className="text-black">Read-Only</strong></span>
               <span>{totalRows.toLocaleString()} records total</span>
             </div>
           </div>
         </div>
 
         {/* Card 2-3: Per-Table Fill Percentage & Row Distribution */}
-        <div className="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between">
+        <div className="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-neutral-200 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-neutral-100 text-neutral-800 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-black text-white flex items-center justify-center">
                   <BarChart3 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-gray-900 text-sm">Table Usage & Record Distribution</h3>
-                  <p className="text-[11px] text-gray-400">
+                  <h3 className="font-black uppercase tracking-wider text-black text-xs">Table Usage & Record Distribution</h3>
+                  <p className="text-[11px] text-neutral-400">
                     Share of {totalRows.toLocaleString()} total database records per table (click any table to inspect)
                   </p>
                 </div>
               </div>
-              <span className="text-xs font-bold text-gray-600 bg-gray-100 px-2.5 py-1 rounded-lg">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-black bg-neutral-100 px-2.5 py-1 rounded-lg border border-neutral-200">
                 {sortedTables.length} Tables
               </span>
             </div>

@@ -213,10 +213,10 @@ export default function AdminQuickChannelsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+      <div className="min-h-screen bg-neutral-50 flex items-center justify-center p-6">
         <div className="flex flex-col items-center gap-3">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-          <p className="text-sm font-semibold text-gray-600">Loading Quick Channels config...</p>
+          <Loader2 className="w-8 h-8 animate-spin text-black" />
+          <p className="text-xs font-bold uppercase tracking-widest text-neutral-500">Loading Quick Channels config...</p>
         </div>
       </div>
     );
@@ -225,17 +225,17 @@ export default function AdminQuickChannelsPage() {
   const activeChannels = channels.filter(c => c.enabled !== false);
 
   return (
-    <div className="min-h-screen bg-gray-50/60 pb-28 pt-4 px-4 sm:px-6 max-w-7xl mx-auto">
+    <div className="min-h-screen bg-neutral-50 pb-28 pt-4 px-4 sm:px-6 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-neutral-200">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="p-2 bg-blue-100 text-blue-700 rounded-xl">
+          <div className="flex items-center gap-3">
+            <span className="p-2.5 bg-black text-white rounded-xl">
               <Smartphone className="w-5 h-5" />
             </span>
-            <h1 className="text-2xl font-extrabold text-gray-900 tracking-tight">Home Quick Icons (Shortcut Channels)</h1>
+            <h1 className="text-2xl font-black text-black uppercase tracking-tight">Home Quick Icons</h1>
           </div>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-neutral-500 mt-1">
             Control whether the 10 shortcut icons (Mega Deals, Low Price, Flash Sale, etc.) appear on the mobile homepage, or customize their icons and links.
           </p>
         </div>
@@ -244,15 +244,15 @@ export default function AdminQuickChannelsPage() {
           <button
             onClick={handleResetDefaults}
             type="button"
-            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 shadow-sm transition-colors"
+            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-neutral-700 bg-white border border-neutral-200 rounded-xl hover:border-black shadow-sm transition-colors"
           >
-            <RotateCcw className="w-4 h-4 text-gray-500" />
+            <RotateCcw className="w-4 h-4 text-neutral-500" />
             Reset Defaults
           </button>
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center gap-2 px-5 py-2 text-sm font-bold text-white bg-blue-600 rounded-lg hover:bg-blue-700 shadow-md transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-5 py-2 text-sm font-bold text-white bg-black rounded-xl hover:bg-neutral-800 shadow-sm transition-colors disabled:opacity-50"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             Save Changes
@@ -266,8 +266,8 @@ export default function AdminQuickChannelsPage() {
           message.type === 'success' 
             ? 'bg-emerald-50 text-emerald-800 border-emerald-200' 
             : message.type === 'info'
-            ? 'bg-blue-50 text-blue-800 border-blue-200'
-            : 'bg-red-50 text-red-800 border-red-200'
+            ? 'bg-neutral-100 text-black border-neutral-300'
+            : 'bg-rose-50 text-rose-800 border-rose-200'
         }`}>
           {message.type === 'success' ? (
             <CheckCircle2 className="w-5 h-5 flex-shrink-0 text-emerald-600" />
@@ -286,7 +286,7 @@ export default function AdminQuickChannelsPage() {
           
           {/* Master Switch Card */}
           <div className={`p-5 rounded-2xl shadow-sm border transition-all ${
-            enabled ? 'bg-white border-blue-200 ring-2 ring-blue-50' : 'bg-gray-50 border-gray-300'
+            enabled ? 'bg-white border-neutral-200 hover:border-black' : 'bg-neutral-100 border-neutral-300'
           }`}>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
@@ -333,7 +333,7 @@ export default function AdminQuickChannelsPage() {
                     disabled={saving}
                     className="sr-only peer" 
                   />
-                  <div className="w-12 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                  <div className="w-12 h-6 bg-neutral-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neutral-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-black"></div>
                 </label>
               </div>
             </div>
@@ -349,13 +349,13 @@ export default function AdminQuickChannelsPage() {
           {/* Channels List Header */}
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-gray-900">Channel Shortcuts ({channels.length})</h2>
-              <p className="text-xs text-gray-500">Drag/reorder or edit each individual channel card below.</p>
+              <h2 className="text-base font-black text-black">Channel Shortcuts ({channels.length})</h2>
+              <p className="text-xs text-neutral-500">Drag/reorder or edit each individual channel card below.</p>
             </div>
             <button
               onClick={handleAddChannel}
               type="button"
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 text-xs font-bold rounded-lg hover:bg-blue-100 transition-colors border border-blue-200"
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-black text-white text-xs font-bold rounded-xl hover:bg-neutral-800 transition-colors"
             >
               <Plus className="w-4 h-4" /> Add Channel
             </button>
@@ -365,13 +365,13 @@ export default function AdminQuickChannelsPage() {
           <div className="space-y-3">
             {channels.map((channel, index) => {
               const isEditing = editingId === channel.id;
-              const bgClass = channel.bg?.startsWith('from-') ? `bg-gradient-to-br ${channel.bg}` : channel.bg || 'bg-blue-600';
+              const bgClass = channel.bg?.startsWith('from-') ? `bg-gradient-to-br ${channel.bg}` : channel.bg || 'bg-black';
 
               return (
                 <div 
                   key={channel.id}
-                  className={`bg-white rounded-xl shadow-sm border transition-all ${
-                    isEditing ? 'border-blue-400 ring-2 ring-blue-100' : 'border-gray-200/80 hover:border-gray-300'
+                  className={`bg-white rounded-2xl shadow-sm border transition-all ${
+                    isEditing ? 'border-black ring-1 ring-black' : 'border-neutral-200 hover:border-black'
                   }`}
                 >
                   {/* Channel Header Row */}
@@ -390,7 +390,7 @@ export default function AdminQuickChannelsPage() {
                             <span className="text-[10px] font-bold px-2 py-0.5 bg-gray-100 text-gray-500 rounded-full">Hidden</span>
                           )}
                           {channel.actionType === 'ai-chat' && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 bg-cyan-50 text-cyan-700 rounded-full border border-cyan-200">AI Chat</span>
+                            <span className="text-[10px] font-bold px-2 py-0.5 bg-neutral-100 text-black rounded-full border border-neutral-300">AI Chat</span>
                           )}
                         </div>
                         <p className="text-xs text-gray-500 truncate font-mono mt-0.5">
@@ -419,8 +419,8 @@ export default function AdminQuickChannelsPage() {
                       </button>
                       <button
                         onClick={() => setEditingId(isEditing ? null : channel.id)}
-                        className={`px-3 py-1 text-xs font-bold rounded-md transition-colors ${
-                          isEditing ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                        className={`px-3 py-1 text-xs font-bold rounded-lg transition-colors ${
+                          isEditing ? 'bg-black text-white' : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200 hover:text-black'
                         }`}
                       >
                         {isEditing ? 'Done' : 'Edit'}
@@ -447,7 +447,7 @@ export default function AdminQuickChannelsPage() {
                             type="text"
                             value={channel.name}
                             onChange={(e) => handleUpdateChannel(channel.id, { name: e.target.value })}
-                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white font-medium"
+                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:border-black focus:outline-none bg-white font-medium"
                             placeholder="e.g. Mega Deals"
                           />
                         </div>
@@ -474,7 +474,7 @@ export default function AdminQuickChannelsPage() {
                           <select
                             value={channel.actionType || 'link'}
                             onChange={(e) => handleUpdateChannel(channel.id, { actionType: e.target.value })}
-                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:border-black focus:outline-none bg-white"
                           >
                             <option value="link">Normal URL Link</option>
                             <option value="ai-chat">Open AI Support Chat</option>
@@ -490,7 +490,7 @@ export default function AdminQuickChannelsPage() {
                             value={channel.href || ''}
                             disabled={channel.actionType === 'ai-chat'}
                             onChange={(e) => handleUpdateChannel(channel.id, { href: e.target.value })}
-                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white disabled:bg-gray-100 disabled:text-gray-500"
+                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:border-black focus:outline-none bg-white disabled:bg-gray-100 disabled:text-gray-500"
                             placeholder="/shop or /categories or #mobile-flash-sale"
                           />
                         </div>
@@ -513,7 +513,7 @@ export default function AdminQuickChannelsPage() {
                                 key={preset.url}
                                 type="button"
                                 onClick={() => handleUpdateChannel(channel.id, { href: preset.url })}
-                                className="text-[11px] px-2.5 py-1 bg-white border border-gray-200 hover:border-blue-400 hover:text-blue-600 rounded-md font-medium text-gray-600 transition-colors"
+                                className="text-[11px] px-2.5 py-1 bg-white border border-neutral-200 hover:border-black hover:text-black rounded-md font-medium text-neutral-600 transition-colors"
                               >
                                 {preset.label}
                               </button>
@@ -524,7 +524,7 @@ export default function AdminQuickChannelsPage() {
 
                       {/* Color Preset Palette */}
                       <div>
-                        <label className="block text-xs font-bold text-gray-700 mb-1.5">Background Gradient Theme</label>
+                        <label className="block text-xs font-bold text-neutral-700 mb-1.5">Background Gradient Theme</label>
                         <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
                           {COLOR_PRESETS.map((preset) => {
                             const isSelected = channel.bg === preset.bg;
@@ -534,11 +534,11 @@ export default function AdminQuickChannelsPage() {
                                 type="button"
                                 onClick={() => handleUpdateChannel(channel.id, { bg: preset.bg })}
                                 className={`flex items-center gap-2 p-1.5 rounded-lg border text-left transition-all ${
-                                  isSelected ? 'border-blue-600 ring-2 ring-blue-200 bg-white shadow-sm' : 'border-gray-200 hover:border-gray-300 bg-white'
+                                  isSelected ? 'border-black ring-1 ring-black bg-white shadow-sm' : 'border-neutral-200 hover:border-neutral-400 bg-white'
                                 }`}
                               >
-                                <span className={`w-5 h-5 rounded-md ${preset.swatch} flex-shrink-0 shadow-xs`} />
-                                <span className="text-[10px] font-medium text-gray-700 truncate">{preset.label}</span>
+                                <span className={`w-5 h-5 rounded-md ${preset.swatch} flex-shrink-0 shadow-sm`} />
+                                <span className="text-[10px] font-medium text-neutral-700 truncate">{preset.label}</span>
                               </button>
                             );
                           })}
@@ -547,8 +547,8 @@ export default function AdminQuickChannelsPage() {
 
                       {/* Icon Selector */}
                       <div>
-                        <label className="block text-xs font-bold text-gray-700 mb-1.5">Select Icon</label>
-                        <div className="flex flex-wrap gap-2 max-h-36 overflow-y-auto p-2 bg-white rounded-lg border border-gray-200">
+                        <label className="block text-xs font-bold text-neutral-700 mb-1.5">Select Icon</label>
+                        <div className="flex flex-wrap gap-2 max-h-36 overflow-y-auto p-2 bg-white rounded-lg border border-neutral-200">
                           {Object.keys(ICON_MAP).map((iconKey) => {
                             const IconComponent = ICON_MAP[iconKey];
                             const isSelected = channel.icon === iconKey;
@@ -560,8 +560,8 @@ export default function AdminQuickChannelsPage() {
                                 title={iconKey}
                                 className={`p-2 rounded-lg border transition-all flex items-center justify-center ${
                                   isSelected 
-                                    ? 'bg-blue-50 text-blue-700 border-blue-500 shadow-sm ring-1 ring-blue-400' 
-                                    : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+                                    ? 'bg-black text-white border-black shadow-sm' 
+                                    : 'bg-white text-neutral-700 border-neutral-200 hover:bg-neutral-50 hover:border-black'
                                 }`}
                               >
                                 <IconComponent className="w-5 h-5" />
@@ -584,8 +584,8 @@ export default function AdminQuickChannelsPage() {
         <div className="lg:col-span-5">
           <div className="sticky top-6">
             <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-gray-700">
-                <Eye className="w-4 h-4 text-blue-600" />
+              <div className="flex items-center gap-1.5 text-xs font-bold text-black">
+                <Eye className="w-4 h-4 text-black" />
                 Live Customer Mobile Preview
               </div>
               <span className="text-[11px] font-semibold text-gray-400">Updates in Real-Time</span>
@@ -602,7 +602,7 @@ export default function AdminQuickChannelsPage() {
               <div className="bg-[#f4f5f8] rounded-2xl p-2 min-h-[460px] flex flex-col justify-start">
                 
                 {/* Mock Navbar */}
-                <div className="bg-white px-3 py-2 rounded-xl shadow-xs border border-gray-100 flex items-center justify-between mb-2.5">
+                <div className="bg-white px-3 py-2 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between mb-2.5">
                   <span className="text-xs font-black text-black flex items-center gap-1">
                     <ShoppingBag className="w-3.5 h-3.5" /> StellarMartBD
                   </span>
@@ -613,7 +613,7 @@ export default function AdminQuickChannelsPage() {
                 </div>
 
                 {/* Mock Top Banner */}
-                <div className="w-full aspect-[2/1] rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 relative overflow-hidden shadow-xs mb-2.5 flex items-end p-2 text-white">
+                <div className="w-full aspect-[2/1] rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 relative overflow-hidden shadow-sm mb-2.5 flex items-end p-2 text-white">
                   <div>
                     <span className="text-[8px] font-bold uppercase text-yellow-300">SPECIAL OFFER</span>
                     <h4 className="text-[11px] font-extrabold leading-tight">Mega Deals Live</h4>
@@ -622,13 +622,13 @@ export default function AdminQuickChannelsPage() {
 
                 {/* The Live Channels Section Being Edited */}
                 {enabled ? (
-                  <div className="bg-white p-2.5 rounded-xl shadow-xs border border-gray-100 mb-3">
+                  <div className="bg-white p-2.5 rounded-xl shadow-sm border border-gray-100 mb-3">
                     <div className="grid grid-cols-5 gap-y-3 gap-x-1">
                       {activeChannels.map((ch, idx) => {
-                        const bgClass = ch.bg?.startsWith('from-') ? `bg-gradient-to-br ${ch.bg}` : ch.bg || 'bg-blue-600';
+                        const bgClass = ch.bg?.startsWith('from-') ? `bg-gradient-to-br ${ch.bg}` : ch.bg || 'bg-black';
                         return (
                           <div key={ch.id || idx} className="flex flex-col items-center">
-                            <div className={`w-9 h-9 rounded-xl ${bgClass} flex items-center justify-center text-white shadow-xs`}>
+                            <div className={`w-9 h-9 rounded-xl ${bgClass} flex items-center justify-center text-white shadow-sm`}>
                               {renderIcon(ch.icon, 'w-4 h-4 stroke-[2.2]')}
                             </div>
                             <span className="text-[8px] font-medium text-gray-700 text-center leading-tight mt-1 line-clamp-1 w-full px-0.5">
@@ -652,7 +652,7 @@ export default function AdminQuickChannelsPage() {
                 )}
 
                 {/* Mock Next Section (Flash Sale) */}
-                <div className="bg-white p-2 rounded-xl shadow-xs border border-gray-100 opacity-60">
+                <div className="bg-white p-2 rounded-xl shadow-sm border border-gray-100 opacity-60">
                   <div className="flex items-center justify-between mb-1.5">
                     <span className="text-[10px] font-extrabold text-gray-900">Flash⚡Sale</span>
                     <span className="text-[8px] font-bold text-[#f85606]">Shop More &gt;</span>
@@ -694,7 +694,7 @@ export default function AdminQuickChannelsPage() {
             <button
               onClick={handleSave}
               disabled={saving}
-              className="flex items-center gap-2 px-6 py-2.5 text-sm font-bold text-white bg-blue-600 rounded-xl hover:bg-blue-700 shadow-md transition-all disabled:opacity-50"
+              className="flex items-center gap-2 px-6 py-2.5 text-sm font-bold text-white bg-black rounded-xl hover:bg-neutral-800 shadow-sm transition-all disabled:opacity-50"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               Save All Changes

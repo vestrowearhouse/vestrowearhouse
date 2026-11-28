@@ -312,7 +312,7 @@ export default function OrdersPage() {
     switch(status?.toLowerCase()) {
       case 'pending': return <span className="px-2.5 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs font-medium flex items-center gap-1"><Clock className="w-3 h-3"/> Pending</span>;
       case 'processing': return <span className="px-2.5 py-1 bg-neutral-100 text-black rounded-full text-xs font-medium flex items-center gap-1"><RefreshCw className="w-3 h-3 animate-spin"/> Processing</span>;
-      case 'shipped': return <span className="px-2.5 py-1 bg-purple-100 text-purple-800 rounded-full text-xs font-medium flex items-center gap-1"><Truck className="w-3 h-3"/> Shipped</span>;
+      case 'shipped': return <span className="px-2.5 py-1 bg-neutral-900 text-white rounded-full text-xs font-medium flex items-center gap-1"><Truck className="w-3 h-3"/> Shipped</span>;
       case 'delivered': return <span className="px-2.5 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium flex items-center gap-1"><CheckCircle2 className="w-3 h-3"/> Delivered</span>;
       case 'cancelled': return <span className="px-2.5 py-1 bg-red-100 text-red-800 rounded-full text-xs font-medium flex items-center gap-1"><XCircle className="w-3 h-3"/> Cancelled</span>;
       default: return <span className="px-2.5 py-1 bg-gray-100 text-gray-800 rounded-full text-xs font-medium capitalize">{status}</span>;
@@ -838,7 +838,7 @@ export default function OrdersPage() {
               />
             </div>
             <div className="flex items-center gap-3">
-              <span className="text-xs font-semibold text-gray-500 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-2xs">
+              <span className="text-xs font-semibold text-gray-500 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm">
                 Total: {orders.length} {orders.length === 1 ? 'Order' : 'Orders'}
               </span>
             </div>
@@ -862,7 +862,7 @@ export default function OrdersPage() {
                   onClick={() => setStatusFilter(tab.id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize whitespace-nowrap transition-all ${
                     statusFilter === tab.id
-                      ? 'bg-black text-white shadow-xs'
+                      ? 'bg-black text-white shadow-sm'
                       : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
                   }`}
                 >
@@ -1033,7 +1033,7 @@ export default function OrdersPage() {
               <button
                 onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
                 disabled={currentPage === 1}
-                className="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 transition-all bg-white shadow-xs"
+                className="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 transition-all bg-white shadow-sm"
               >
                 <ChevronLeft className="w-3.5 h-3.5" /> Prev
               </button>
@@ -1061,7 +1061,7 @@ export default function OrdersPage() {
               <button
                 onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
                 disabled={currentPage === totalPages}
-                className="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 transition-all bg-white shadow-xs"
+                className="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-semibold text-gray-700 hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 transition-all bg-white shadow-sm"
               >
                 Next <ChevronRight className="w-3.5 h-3.5" />
               </button>
