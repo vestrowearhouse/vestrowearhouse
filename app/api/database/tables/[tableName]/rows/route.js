@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { verifyAdminToken } from '@/lib/secureJwt';
 import { getAdminSupabase, getValidPublicTables } from '@/lib/dbExplorer';
+import { logActivity } from '@/lib/logger';
 
 export const dynamic = 'force-dynamic';
 
@@ -127,6 +128,18 @@ export async function GET(request, { params }) {
       }
       return masked;
     });
+
+    if (offset === 0 && !search && tableName.toLowerCase() !== 'activity_logs') {
+      await logActivity({
+        action: 'DB_TABLE_VIEW',
+        category: 'database',
+        targetType: 'table',
+        targetId: tableName.toLowerCase(),
+        description: `Inspected database table "${tableName}" (${count || 0} rows)`,
+        afterData: { table: tableName.toLowerCase(), totalRows: count || 0, shownRows: sanitizedData.length },
+        req: request,
+      }).catch(() => {});
+    }
 
     return NextResponse.json({ success: true, data: sanitizedData, total: count || 0 });
   } catch (error) {

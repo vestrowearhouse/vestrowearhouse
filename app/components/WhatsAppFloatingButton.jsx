@@ -6,8 +6,8 @@ import { usePathname } from 'next/navigation';
 export default function WhatsAppFloatingButton() {
   const pathname = usePathname();
 
-  // Don't clutter checkout or order tracking pages
-  if (pathname === '/checkout' || pathname?.startsWith('/orders/')) {
+  // Hide on checkout, order tracking, and admin routes
+  if (pathname === '/checkout' || pathname?.startsWith('/orders/') || pathname?.startsWith('/admin')) {
     return null;
   }
 

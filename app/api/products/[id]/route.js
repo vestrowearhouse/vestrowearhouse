@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { assignProductAndVariantSKUs } from '@/lib/skuServer';
+import { logActivity } from '@/lib/logger';
 
 // Lazy initialize Supabase client
 const getSupabaseClient = () => {
@@ -85,10 +86,10 @@ export async function PUT(request, { params }) {
     const supabase = getSupabaseClient();
     const data = await request.json();
 
-    // Fetch existing product to preserve immutable SKU and lock category if already assigned
+    // Fetch full existing product row for immutable audit diff & SKU/category locking
     const { data: existingProduct } = await supabase
       .from('products')
-      .select('id, sku, category, category_code, size_code, color_code, variants')
+      .select('*')
       .eq('id', id)
       .maybeSingle();
 
@@ -166,11 +167,28 @@ export async function PUT(request, { params }) {
       .from('products')
       .update(updateData)
       .eq('id', id)
-      .select('slug')
+      .select('*')
       .single();
 
     if (error) throw error;
     if (!updatedProduct) return NextResponse.json({ error: 'Product not found' }, { status: 404 });
+
+    await logActivity({
+      action: 'PRODUCT_UPDATE',
+      category: 'products',
+      targetType: 'product',
+      targetId: String(id),
+      description: `Updated product "${updatedProduct.name || updateData.name}"${updatedProduct.sellingPrice !== undefined ? ` (৳${updatedProduct.sellingPrice}, Stock: ${updatedProduct.stockQuantity ?? updatedProduct.stock ?? 0})` : ''}`,
+      beforeData: existingProduct || null,
+      afterData: updatedProduct,
+      details: {
+        name: updatedProduct.name,
+        sku: updatedProduct.sku,
+        sellingPrice: updatedProduct.sellingPrice,
+        stockQuantity: updatedProduct.stockQuantity,
+      },
+      req: request,
+    }).catch(() => {});
 
     // Non-blocking embedding generation in background
     try {
@@ -233,6 +251,12 @@ export async function PATCH(request, { params }) {
       return NextResponse.json({ error: 'No valid status fields provided to update' }, { status: 400 });
     }
 
+    const { data: beforeFlags } = await supabase
+      .from('products')
+      .select('id, name, isFeatured, isNewArrival, isBestSeller, isActive')
+      .eq('id', id)
+      .maybeSingle();
+
     const { data: updatedProduct, error } = await supabase
       .from('products')
       .update(updateData)
@@ -242,6 +266,17 @@ export async function PATCH(request, { params }) {
 
     if (error) throw error;
     if (!updatedProduct) return NextResponse.json({ error: 'Product not found' }, { status: 404 });
+
+    await logActivity({
+      action: 'PRODUCT_TOGGLE',
+      category: 'products',
+      targetType: 'product',
+      targetId: String(id),
+      description: `Toggled flags on product "${updatedProduct.name || id}"`,
+      beforeData: beforeFlags || null,
+      afterData: updatedProduct,
+      req: request,
+    }).catch(() => {});
 
     // Invalidate caches immediately
     try {
@@ -280,9 +315,27 @@ export async function DELETE(request, { params }) {
     }
 
     const supabase = getSupabaseClient();
+    const { data: beforeProduct } = await supabase
+      .from('products')
+      .select('id, name, sku, category, sellingPrice, regularPrice, stockQuantity, isActive')
+      .eq('id', id)
+      .maybeSingle();
+
     const { error } = await supabase.from('products').delete().eq('id', id);
 
     if (error) throw error;
+
+    await logActivity({
+      action: 'PRODUCT_DELETE',
+      category: 'products',
+      severity: 'warning',
+      targetType: 'product',
+      targetId: String(id),
+      description: `Deleted product "${beforeProduct?.name || id}"${beforeProduct?.sku ? ` (${beforeProduct.sku})` : ''}`,
+      beforeData: beforeProduct || { id },
+      afterData: null,
+      req: request,
+    }).catch(() => {});
 
     // Invalidate caches & single-pass layout revalidation
     try {

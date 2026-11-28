@@ -82,6 +82,12 @@ export async function PATCH(request) {
       return NextResponse.json({ error: 'Order ID is required' }, { status: 400 });
     }
 
+    const { data: beforeOrder } = await supabase
+      .from('orders')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle();
+
     const { data, error } = await supabase
       .from('orders')
       .update(updateData)
@@ -93,12 +99,17 @@ export async function PATCH(request) {
 
     await logActivity({
       action: 'ORDER_UPDATE',
-      resource: 'orders',
-      resourceId: String(id),
-      description: `Updated order #${id}`,
+      category: 'orders',
+      targetType: 'order',
+      targetId: String(id),
+      description: `Updated order ${data?.order_number || `#${String(id).slice(0, 8)}`}${updateData.status ? ` [Status: ${String(updateData.status).toUpperCase()}]` : ''}`,
+      beforeData: beforeOrder || null,
+      afterData: data,
       details: {
+        order_number: data?.order_number,
         changedFields: Object.keys(updateData),
         status: updateData.status,
+        total: data?.total,
       },
       req: request,
     }).catch(() => {});

@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
 // ✅ Use centralized jose-based helper instead of raw jsonwebtoken
 import { verifyUserToken } from '@/lib/secureJwt';
+import { logActivity, maskName } from '@/lib/logger';
 
 // Mark this route as dynamic since it reads request.cookies
 export const dynamic = 'force-dynamic';
@@ -164,6 +165,28 @@ export async function POST(req) {
 
     // Map id to _id so frontend compatibility remains intact
     const newOrder = { ...data, _id: data.id, orderNumber: data.order_number };
+
+    await logActivity({
+      action: 'ORDER_CREATE',
+      category: 'orders',
+      targetType: 'order',
+      targetId: String(data.id),
+      actorId: userId || 'guest',
+      actorName: userId
+        ? (shipping?.fullName ? maskName(shipping.fullName) : `Customer #${String(userId).slice(0, 8)}`)
+        : 'Guest Customer',
+      actorRole: userId ? 'customer' : 'guest',
+      description: `Order ${data.order_number} placed (৳${data.total}, ${(data.payment_method || 'cod').toUpperCase()})`,
+      afterData: data,
+      details: {
+        order_number: data.order_number,
+        total: data.total,
+        status: data.status,
+        payment_method: data.payment_method,
+        item_count: Array.isArray(items) ? items.length : 0,
+      },
+      req,
+    }).catch(() => {});
 
     return NextResponse.json({ success: true, order: newOrder }, { status: 201 });
   } catch (error) {

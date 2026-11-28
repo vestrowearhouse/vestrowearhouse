@@ -353,8 +353,23 @@ export async function POST(request) {
       revalidatePath('/', 'layout');
     } catch (e) {}
 
-    // Non-blocking log
-    logActivity({ action: 'CREATE_PRODUCT', description: `Created new product: ${body.name}`, req: request }).catch(() => {});
+    // Audit log product creation
+    await logActivity({
+      action: 'PRODUCT_CREATE',
+      category: 'products',
+      targetType: 'product',
+      targetId: String(data?.id || ''),
+      description: `Created product "${data?.name || body.name}"${data?.sellingPrice ? ` (৳${data.sellingPrice})` : ''}`,
+      afterData: data,
+      details: {
+        name: data?.name || body.name,
+        sku: data?.sku || body.sku,
+        sellingPrice: data?.sellingPrice,
+        stockQuantity: data?.stockQuantity,
+        category: data?.category,
+      },
+      req: request,
+    }).catch(() => {});
 
     return NextResponse.json({ success: true, product: data }, { status: 201 });
   } catch (error) {

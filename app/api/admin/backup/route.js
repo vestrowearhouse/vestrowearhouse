@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { verifyAdminToken } from '@/lib/secureJwt';
 import { logActivity } from '@/lib/logger';
 import { getAdminSupabase } from '@/lib/dbExplorer';
+import connectMongo from '@/lib/mongodb';
+import { ActivityLog } from '@/lib/models';
 
 export const dynamic = 'force-dynamic';
 
@@ -74,9 +76,11 @@ export async function GET(request) {
       // Log real export event to activity_logs
       await logActivity({
         action: 'BACKUP_EXPORT',
-        resource: 'backup',
-        resourceId: `export-${type}-${dateStr}`,
+        category: 'database',
+        targetType: 'backup',
+        targetId: `export-${type}-${dateStr}`,
         description: `Exported ${type.toUpperCase()} database backup dataset (${filename})`,
+        afterData: { type, filename, counts: exportData.counts || { total: exportData.total || 0 } },
         details: { type, filename, exportedAt: new Date().toISOString() },
         req: request,
       }).catch(() => {});
@@ -91,13 +95,23 @@ export async function GET(request) {
       });
     }
 
-    // Standard GET: Return database stats & real backup ledger
-    const [productsCountRes, categoriesCountRes, ordersCountRes, usersCountRes, exportLogsRes] = await Promise.all([
+    // Standard GET: Return database stats & real backup ledger from MongoDB
+    const [productsCountRes, categoriesCountRes, ordersCountRes, usersCountRes, mongoExportLogs] = await Promise.all([
       supabase.from('products').select('*', { count: 'exact', head: true }),
       supabase.from('categories').select('*', { count: 'exact', head: true }),
       supabase.from('orders').select('*', { count: 'exact', head: true }),
       supabase.from('users').select('*', { count: 'exact', head: true }),
-      supabase.from('activity_logs').select('id, record_id, details, created_at').eq('action_type', 'BACKUP_EXPORT').order('created_at', { ascending: false }).limit(10)
+      (async () => {
+        try {
+          await connectMongo();
+          return await ActivityLog.find({ action: { $in: ['BACKUP_EXPORT', 'BACKUP_SNAPSHOT'] } })
+            .sort({ createdAt: -1 })
+            .limit(10)
+            .lean();
+        } catch {
+          return [];
+        }
+      })()
     ]);
 
     const pCount = productsCountRes.count || 0;
@@ -106,16 +120,16 @@ export async function GET(request) {
     const uCount = usersCountRes.count || 0;
     const totalRecords = pCount + cCount + oCount + uCount;
 
-    // Real history derived from recorded backup exports
-    const history = (exportLogsRes.data || []).map(item => ({
-      id: item.id,
-      filename: item.details?.filename || `stellarmart-${item.details?.type || 'full'}-backup.json`,
-      type: item.details?.type ? `${item.details.type.toUpperCase()} Export` : 'Full System Export',
-      size: 'N/A', // Real byte size varies by format and compression
+    // Real history derived from recorded MongoDB backup exports
+    const history = (mongoExportLogs || []).map(item => ({
+      id: String(item._id),
+      filename: item.details?.filename || item.after_data?.filename || `vestro-${item.details?.type || item.after_data?.type || 'full'}-backup.json`,
+      type: (item.details?.type || item.after_data?.type) ? `${String(item.details?.type || item.after_data?.type).toUpperCase()} Export` : 'Full System Export',
+      size: 'N/A',
       trigger: 'Manual / On-Demand',
-      date: new Date(item.created_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }),
+      date: new Date(item.createdAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }),
       status: 'Exported',
-      downloadType: item.details?.type || 'full'
+      downloadType: item.details?.type || item.after_data?.type || 'full'
     }));
 
     const lastRealExport = history.length > 0 ? history[0].date : 'None recorded';
@@ -155,10 +169,12 @@ export async function POST(request) {
     // Note: Web admin cannot trigger hardware-level Postgres snapshots directly.
     // We log the manual backup intent and direct administrators to download the dataset or use Supabase dashboard.
     await logActivity({
-      action: 'BACKUP_EXPORT',
-      resource: 'backup',
-      resourceId: backupId,
-      description: `Manual ${type.toUpperCase()} backup event logged`,
+      action: 'BACKUP_SNAPSHOT',
+      category: 'database',
+      targetType: 'backup',
+      targetId: backupId,
+      description: `Manual ${type.toUpperCase()} backup snapshot logged (${backupId})`,
+      afterData: { backupId, type },
       details: {
         backupId,
         type,

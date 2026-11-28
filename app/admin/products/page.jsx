@@ -161,6 +161,8 @@ export default function ProductsPage() {
 
 
   useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('search');
+    if (q) setSearchTerm(q);
     fetchData();
   }, []);
 

@@ -17,6 +17,7 @@ import { sendLoginWelcomeEmail } from '@/lib/email';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { validate, loginSchema } from '@/lib/validation';
 import jwt from 'jsonwebtoken';
+import { logActivity, maskEmail, maskPhone } from '@/lib/logger';
 
 const MAX_LOGIN_ATTEMPTS = 5;
 const LOCK_DURATION_MINUTES = 15;
@@ -107,6 +108,19 @@ export async function POST(request) {
 
     // Use generic error message — do not reveal whether email/phone exists
     if (!user) {
+      const maskedId = isEmail ? maskEmail(inputIdentifier) : maskPhone(inputIdentifier);
+      await logActivity({
+        action: 'LOGIN_FAILED',
+        category: 'auth',
+        severity: 'warning',
+        status: 'failed',
+        actorName: maskedId || 'Unknown',
+        actorRole: 'guest',
+        targetType: 'auth',
+        description: `Failed login attempt for unknown identifier (${maskedId})`,
+        req: request,
+      }).catch(() => {});
+
       return NextResponse.json(
         { error: 'ইমেইল/ফোন নম্বর বা পাসওয়ার্ড সঠিক নয়' },
         { status: 401 }
@@ -117,6 +131,20 @@ export async function POST(request) {
     if (user.locked_until && new Date(user.locked_until) > new Date()) {
       const unlockAt = new Date(user.locked_until);
       const minutesLeft = Math.ceil((unlockAt - new Date()) / 60000);
+      await logActivity({
+        action: 'LOGIN_LOCKED',
+        category: 'auth',
+        severity: 'critical',
+        status: 'failed',
+        actorId: String(user.id),
+        actorName: role === 'admin' ? (user.name || user.email) : maskEmail(user.email || inputIdentifier),
+        actorRole: role,
+        targetType: role,
+        targetId: String(user.id),
+        description: `Blocked login on locked ${role} account`,
+        req: request,
+      }).catch(() => {});
+
       return NextResponse.json(
         {
           error: `অ্যাকাউন্টটি অস্থায়ীভাবে লক করা হয়েছে। ${minutesLeft} মিনিট পরে আবার চেষ্টা করুন।`,
@@ -154,6 +182,21 @@ export async function POST(request) {
             Date.now() + LOCK_DURATION_MINUTES * 60 * 1000
           ).toISOString();
           await supabase.from('admins').update(updateData).eq('id', user.id);
+
+          await logActivity({
+            action: 'ADMIN_LOGIN_LOCKED',
+            category: 'auth',
+            severity: 'critical',
+            status: 'failed',
+            actorId: String(user.id),
+            actorName: user.name || user.email,
+            actorRole: 'admin',
+            targetType: 'admin',
+            targetId: String(user.id),
+            description: `Admin account locked after ${MAX_LOGIN_ATTEMPTS} failed login attempts`,
+            req: request,
+          }).catch(() => {});
+
           return NextResponse.json(
             {
               error: `${MAX_LOGIN_ATTEMPTS}বার ভুল পাসওয়ার্ড দেওয়া হয়েছে। অ্যাকাউন্ট ${LOCK_DURATION_MINUTES} মিনিটের জন্য লক করা হয়েছে।`,
@@ -164,11 +207,39 @@ export async function POST(request) {
 
         await supabase.from('admins').update(updateData).eq('id', user.id);
         const remaining = MAX_LOGIN_ATTEMPTS - attempts;
+
+        await logActivity({
+          action: 'ADMIN_LOGIN_FAILED',
+          category: 'auth',
+          severity: 'warning',
+          status: 'failed',
+          actorId: String(user.id),
+          actorName: user.name || user.email,
+          actorRole: 'admin',
+          targetType: 'admin',
+          targetId: String(user.id),
+          description: `Failed admin login attempt (${attempts}/${MAX_LOGIN_ATTEMPTS})`,
+          req: request,
+        }).catch(() => {});
         return NextResponse.json(
           { error: `ইমেইল বা পাসওয়ার্ড সঠিক নয়। আরও ${remaining}টি সুযোগ বাকি আছে।` },
           { status: 401 }
         );
       }
+
+      await logActivity({
+        action: 'LOGIN_FAILED',
+        category: 'auth',
+        severity: 'warning',
+        status: 'failed',
+        actorId: String(user.id),
+        actorName: maskEmail(user.email || inputIdentifier),
+        actorRole: role,
+        targetType: role,
+        targetId: String(user.id),
+        description: 'Failed password attempt for customer account',
+        req: request,
+      }).catch(() => {});
 
       return NextResponse.json(
         { error: 'ইমেইল বা পাসওয়ার্ড সঠিক নয়' },
@@ -178,6 +249,20 @@ export async function POST(request) {
 
     // ── 5. Check account status ───────────────────────────────────────────────
     if (user.status !== 'active') {
+      await logActivity({
+        action: 'LOGIN_BLOCKED',
+        category: 'auth',
+        severity: 'warning',
+        status: 'failed',
+        actorId: String(user.id),
+        actorName: role === 'admin' ? (user.name || user.email) : maskEmail(user.email || inputIdentifier),
+        actorRole: role,
+        targetType: role,
+        targetId: String(user.id),
+        description: `Blocked login on suspended/inactive ${role} account`,
+        req: request,
+      }).catch(() => {});
+
       return NextResponse.json(
         { error: 'অ্যাকাউন্টটি স্থগিত বা নিষ্ক্রিয় করা হয়েছে।' },
         { status: 401 }
@@ -205,6 +290,21 @@ export async function POST(request) {
         .update({ last_login: now })
         .eq('id', user.id);
     }
+
+    await logActivity({
+      action: role === 'admin' ? 'ADMIN_LOGIN' : 'USER_LOGIN',
+      category: 'auth',
+      severity: 'info',
+      status: 'success',
+      actorId: String(user.id),
+      actorName: role === 'admin' ? (user.name || user.email) : maskEmail(user.email || inputIdentifier),
+      actorRole: role,
+      targetType: role,
+      targetId: String(user.id),
+      description: role === 'admin' ? `Admin "${user.name || user.email}" signed in` : 'Customer signed in',
+      afterData: { last_login: now },
+      req: request,
+    }).catch(() => {});
 
     // ── 8. Send login notification email (non-blocking) ───────────────────────
     try {

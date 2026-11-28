@@ -193,8 +193,8 @@ export default function AIChatbot() {
     }
   };
 
-  // Do not render floating chatbot on checkout or order tracking pages to avoid blocking action buttons & details
-  if (pathname === '/checkout' || pathname?.startsWith('/orders')) {
+  // Do not render floating chatbot on checkout, order tracking, or admin routes
+  if (pathname === '/checkout' || pathname?.startsWith('/orders') || pathname?.startsWith('/admin')) {
     return null;
   }
 

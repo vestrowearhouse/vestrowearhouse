@@ -71,7 +71,7 @@ export async function POST(request) {
     const supabase = getSupabase();
 
     // Check if a row exists in settings table
-    const { data: existing } = await supabase.from('settings').select('id').limit(1).single();
+    const { data: existing } = await supabase.from('settings').select('*').limit(1).maybeSingle();
 
     const payload = {
       ...DEFAULT_SETTINGS,
@@ -101,9 +101,12 @@ export async function POST(request) {
 
     await logActivity({
       action: 'SETTINGS_UPDATE',
-      resource: 'settings',
-      resourceId: payload.id,
-      description: 'Updated system & store settings',
+      category: 'settings',
+      targetType: 'settings',
+      targetId: payload.id,
+      description: `Updated store & system settings (${Object.keys(body || {}).join(', ') || 'config'})`,
+      beforeData: existing || null,
+      afterData: saved || payload,
       details: {
         changedFields: Object.keys(body || {}),
         site_name: payload.site_name,

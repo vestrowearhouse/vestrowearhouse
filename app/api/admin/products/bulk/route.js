@@ -285,9 +285,12 @@ export async function POST(request) {
     }
 
     // Activity Log
-    logActivity({
+    await logActivity({
       action: 'BULK_CREATE_PRODUCTS',
+      category: 'products',
+      targetType: 'product',
       description: `Bulk imported ${successfullyInserted.length} products (Errors: ${insertionErrors.length})`,
+      afterData: { insertedCount: successfullyInserted.length, failedCount: insertionErrors.length },
       req: request
     }).catch(() => {});
 

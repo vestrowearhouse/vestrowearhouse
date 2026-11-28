@@ -15,6 +15,7 @@ import bcrypt from 'bcryptjs';
 import { signToken } from '@/lib/secureJwt';
 import { validate, adminLoginSchema } from '@/lib/validation';
 import { getSupabaseAdmin } from '@/lib/supabase';
+import { logActivity, maskEmail, maskName } from '@/lib/logger';
 
 export const dynamic = 'force-dynamic';
 
@@ -79,6 +80,20 @@ export async function POST(request) {
     // Generic error — don't reveal if username exists
     if (!admin) {
       console.warn('[AdminLogin] Admin not found for identifier:', username);
+      const maskedId = username.includes('@') ? maskEmail(username) : maskName(username);
+      await logActivity({
+        action: 'ADMIN_LOGIN_FAILED',
+        category: 'auth',
+        severity: 'warning',
+        status: 'failed',
+        actorId: null,
+        actorName: maskedId || 'Unknown',
+        actorRole: 'admin',
+        targetType: 'admin_auth',
+        description: `Failed admin login attempt (unknown identifier: ${maskedId})`,
+        req: request,
+      }).catch(() => {});
+
       return NextResponse.json(
         { error: 'ইউজারনেম বা পাসওয়ার্ড সঠিক নয়' },
         { status: 401 }
@@ -89,6 +104,20 @@ export async function POST(request) {
     // ── 2. Check account lock ─────────────────────────────────────────────────
     if (admin.locked_until && new Date(admin.locked_until) > new Date()) {
       const minutesLeft = Math.ceil((new Date(admin.locked_until) - new Date()) / 60000);
+      await logActivity({
+        action: 'ADMIN_LOGIN_LOCKED',
+        category: 'auth',
+        severity: 'critical',
+        status: 'failed',
+        actorId: String(admin.id),
+        actorName: admin.name || admin.email,
+        actorRole: 'admin',
+        targetType: 'admin',
+        targetId: String(admin.id),
+        description: `Blocked login attempt on locked admin account "${admin.name || admin.email}"`,
+        req: request,
+      }).catch(() => {});
+
       return NextResponse.json(
         {
           error: `অ্যাকাউন্টটি লক করা হয়েছে। ${minutesLeft} মিনিট পরে আবার চেষ্টা করুন।`,
@@ -124,6 +153,22 @@ export async function POST(request) {
           Date.now() + ADMIN_LOCK_MINUTES * 60 * 1000
         ).toISOString();
         await supabase.from('admins').update(updateData).eq('id', admin.id);
+
+        await logActivity({
+          action: 'ADMIN_LOGIN_LOCKED',
+          category: 'auth',
+          severity: 'critical',
+          status: 'failed',
+          actorId: String(admin.id),
+          actorName: admin.name || admin.email,
+          actorRole: 'admin',
+          targetType: 'admin',
+          targetId: String(admin.id),
+          description: `Admin account "${admin.name || admin.email}" locked for ${ADMIN_LOCK_MINUTES}m after ${MAX_ADMIN_ATTEMPTS} failed attempts`,
+          afterData: { login_attempts: attempts, locked_until: updateData.locked_until },
+          req: request,
+        }).catch(() => {});
+
         return NextResponse.json(
           {
             error: `${MAX_ADMIN_ATTEMPTS}বার ভুল পাসওয়ার্ড দেওয়া হয়েছে। অ্যাকাউন্ট ${ADMIN_LOCK_MINUTES} মিনিটের জন্য লক করা হয়েছে।`,
@@ -134,6 +179,22 @@ export async function POST(request) {
 
       await supabase.from('admins').update(updateData).eq('id', admin.id);
       const remaining = MAX_ADMIN_ATTEMPTS - attempts;
+
+      await logActivity({
+        action: 'ADMIN_LOGIN_FAILED',
+        category: 'auth',
+        severity: 'warning',
+        status: 'failed',
+        actorId: String(admin.id),
+        actorName: admin.name || admin.email,
+        actorRole: 'admin',
+        targetType: 'admin',
+        targetId: String(admin.id),
+        description: `Failed admin password attempt for "${admin.name || admin.email}" (${attempts}/${MAX_ADMIN_ATTEMPTS})`,
+        afterData: { login_attempts: attempts, remaining },
+        req: request,
+      }).catch(() => {});
+
       return NextResponse.json(
         { error: `ইউজারনেম বা পাসওয়ার্ড সঠিক নয়। আরও ${remaining}টি সুযোগ বাকি আছে।` },
         { status: 401 }
@@ -142,6 +203,20 @@ export async function POST(request) {
 
     // ── 4. Check account status ───────────────────────────────────────────────
     if (admin.status !== 'active') {
+      await logActivity({
+        action: 'ADMIN_LOGIN_BLOCKED',
+        category: 'auth',
+        severity: 'warning',
+        status: 'failed',
+        actorId: String(admin.id),
+        actorName: admin.name || admin.email,
+        actorRole: 'admin',
+        targetType: 'admin',
+        targetId: String(admin.id),
+        description: `Blocked inactive admin account login for "${admin.name || admin.email}"`,
+        req: request,
+      }).catch(() => {});
+
       return NextResponse.json(
         { error: 'অ্যাডমিন অ্যাকাউন্টটি নিষ্ক্রিয় বা স্থগিত করা হয়েছে।' },
         { status: 401 }
@@ -160,6 +235,21 @@ export async function POST(request) {
       .from('admins')
       .update({ last_login: now, login_attempts: 0, locked_until: null })
       .eq('id', admin.id);
+
+    await logActivity({
+      action: 'ADMIN_LOGIN',
+      category: 'auth',
+      severity: 'info',
+      status: 'success',
+      actorId: String(admin.id),
+      actorName: admin.name || admin.email,
+      actorRole: 'admin',
+      targetType: 'admin',
+      targetId: String(admin.id),
+      description: `Admin "${admin.name || admin.email}" signed in`,
+      afterData: { last_login: now },
+      req: request,
+    }).catch(() => {});
 
     // ── 7. Build response ─────────────────────────────────────────────────────
     const response = NextResponse.json(

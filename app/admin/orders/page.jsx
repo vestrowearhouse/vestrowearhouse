@@ -52,6 +52,8 @@ export default function OrdersPage() {
   const [loadingItemProduct, setLoadingItemProduct] = useState(false);
 
   useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('search');
+    if (q) setSearchTerm(q);
     fetchOrders();
   }, []);
 
