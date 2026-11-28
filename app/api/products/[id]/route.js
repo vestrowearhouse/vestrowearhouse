@@ -5,6 +5,7 @@ import { revalidatePath, revalidateTag } from 'next/cache';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { assignProductAndVariantSKUs } from '@/lib/skuServer';
 import { logActivity } from '@/lib/logger';
+import { reportApiError } from '@/lib/pageLogger';
 
 // Lazy initialize Supabase client
 const getSupabaseClient = () => {
@@ -35,6 +36,7 @@ export async function GET(request, { params }) {
     const { data, error } = await queryBuilder.single();
 
     if (error || !data) {
+      reportApiError({ req: request, statusCode: 404, errorType: 'ApiProductNotFound', err: new Error(`Product ${id} not found`) }).catch(() => {});
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
 
@@ -65,6 +67,7 @@ export async function GET(request, { params }) {
 
   } catch (error) {
     console.error(`Fetch product error (ID: ${id}):`, error);
+    reportApiError({ req: request, statusCode: 500, err: error }).catch(() => {});
     return NextResponse.json({ error: 'Failed to fetch product' }, { status: 500 });
   }
 }

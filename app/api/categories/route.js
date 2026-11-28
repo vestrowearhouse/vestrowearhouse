@@ -3,6 +3,7 @@ import { getSupabaseAdmin } from '@/lib/supabase';
 import { checkAdminAccess } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { getCache, setCache, clearCache, clearCacheByPrefix } from '@/lib/api-cache';
+import { reportApiError } from '@/lib/pageLogger';
 
 export const dynamic = 'force-dynamic';
 
@@ -64,6 +65,7 @@ export async function GET(request) {
     );
   } catch (error) {
     console.error('Fetch categories error:', error);
+    reportApiError({ req: request, statusCode: 500, err: error, routePath: '/api/categories' }).catch(() => {});
     return NextResponse.json({ error: 'Failed to fetch categories' }, { status: 500 });
   }
 }

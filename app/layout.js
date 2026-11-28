@@ -22,6 +22,7 @@ const AIChatbot = dynamic(() => import('./components/AIChatbot'), { ssr: false }
 const WhatsAppFloatingButton = dynamic(() => import('./components/WhatsAppFloatingButton'), { ssr: false });
 const ServiceWorkerRegister = dynamic(() => import('./components/ServiceWorkerRegister'), { ssr: false });
 const LoginModal = dynamic(() => import('./components/LoginModal'), { ssr: false });
+const ChunkErrorHandler = dynamic(() => import('./components/ChunkErrorHandler'), { ssr: false });
 
 // Cache the layout for 60 seconds - revalidate on-demand via API
 export const revalidate = 60;
@@ -137,6 +138,7 @@ export default function RootLayout({ children }) {
         <Suspense fallback={null}>
           <CustomAnalytics />
         </Suspense>
+        <ChunkErrorHandler />
         <ServiceWorkerRegister />
       </body>
     </html>

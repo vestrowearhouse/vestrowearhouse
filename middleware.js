@@ -228,7 +228,8 @@ const RATE_LIMIT_RULES = {
   '/api/auth/forgot-password': { windowMs: 15 * 60 * 1000, maxRequests: 10, lockMs: 15 * 60 * 1000 },
   '/api/auth/reset-password':  { windowMs: 15 * 60 * 1000, maxRequests: 10, lockMs: 15 * 60 * 1000 },
   '/api/auth/verify-otp':    { windowMs: 10 * 60 * 1000, maxRequests: 15, lockMs: 10 * 60 * 1000 },
-  // Admin endpoints — standard limits
+  // Telemetry & Admin endpoints
+  '/api/telemetry/page-error': { windowMs: 60 * 1000, maxRequests: 30, lockMs: 2 * 60 * 1000 },
   '/api/admin':              { windowMs: 60 * 1000,       maxRequests: 120, lockMs: 5 * 60 * 1000 },
   '/admin':                  { windowMs: 60 * 1000,       maxRequests: 60, lockMs: 5 * 60 * 1000 },
 };
@@ -452,18 +453,28 @@ export async function middleware(request, event) {
     '/api/banners',
     '/api/home',
     '/api/seo',
+    '/api/telemetry/page-error',
     '/login',
     '/register',
     '/admin-login',
     '/forgot-password',
   ];
 
-  if (path === '/') return withCsrf(NextResponse.next(), request);
+  const nextResponse = () => {
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set('x-pathname', request.nextUrl.pathname + request.nextUrl.search);
+    if (!requestHeaders.get('x-request-id')) {
+      requestHeaders.set('x-request-id', crypto.randomUUID());
+    }
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  };
+
+  if (path === '/') return withCsrf(nextResponse(), request);
 
   const isPublicPath = publicPaths.some(
     (p) => path === p || path.startsWith(p + '/')
   );
-  if (isPublicPath) return withCsrf(NextResponse.next(), request);
+  if (isPublicPath) return withCsrf(nextResponse(), request);
 
   // ── 6. Admin routes — require admin token ──────────────────────────────────────────
   if (path.startsWith('/admin')) {
@@ -482,7 +493,7 @@ export async function middleware(request, event) {
     }
   }
 
-  return withCsrf(NextResponse.next(), request);
+  return withCsrf(nextResponse(), request);
 }
 
 // ─────────────────────────────────────────────

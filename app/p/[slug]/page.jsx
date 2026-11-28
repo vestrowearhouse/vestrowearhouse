@@ -1,7 +1,9 @@
 import { notFound } from 'next/navigation';
+import { headers } from 'next/headers';
 import { createClient } from '@supabase/supabase-js';
 import Link from 'next/link';
 import { Calendar, ChevronRight, FileText, Globe, ArrowLeft } from 'lucide-react';
+import { logPageError } from '@/lib/pageLogger';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,6 +50,16 @@ export default async function DynamicCMSPage({ params }) {
   const page = await getPage(params.slug);
 
   if (!page) {
+    const hdrs = headers();
+    await logPageError({
+      source: 'page',
+      statusCode: 404,
+      method: 'GET',
+      path: `/p/${params.slug}`,
+      errorType: 'CMSPageNotFound',
+      errorMessage: `CMS page "${params.slug}" was not found`,
+      req: { method: 'GET', headers: hdrs },
+    });
     notFound();
   }
 

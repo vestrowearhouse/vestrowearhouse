@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { checkAdminAccess, ROLES } from '@/lib/auth';
 import { logActivity } from '@/lib/logger';
+import { reportApiError } from '@/lib/pageLogger';
 import { cacheHeaders, getCache, setCache } from '@/lib/api-cache';
 import { assignProductAndVariantSKUs } from '@/lib/skuServer';
 
@@ -264,6 +265,7 @@ export async function GET(request) {
     return NextResponse.json(responseData, { headers: cacheHeaders(300, 1800) });
   } catch (error) {
     console.error('Products fetch error:', error);
+    reportApiError({ req: request, statusCode: 500, err: error }).catch(() => {});
     return NextResponse.json({ error: 'Failed to fetch products' }, { status: 500 });
   }
 }

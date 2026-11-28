@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { verifyUserToken } from '@/lib/secureJwt';
+import { reportApiError } from '@/lib/pageLogger';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,6 +38,7 @@ export async function GET(req, { params }) {
     const { data, error } = await query.single();
 
     if (error || !data) {
+      reportApiError({ req, statusCode: 404, errorType: 'ApiOrderNotFound', err: new Error(`Order ${id} not found`) }).catch(() => {});
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
 
@@ -56,6 +58,7 @@ export async function GET(req, { params }) {
     return NextResponse.json({ success: true, order });
   } catch (error) {
     console.error('[Orders] Fetch order error:', error);
+    reportApiError({ req, statusCode: 500, err: error }).catch(() => {});
     return NextResponse.json({ error: 'Failed to fetch order' }, { status: 500 });
   }
 }

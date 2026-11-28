@@ -2,23 +2,33 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
-import { Home, ShoppingBag, ArrowLeft, Search } from 'lucide-react';
+import { Home, ShoppingBag } from 'lucide-react';
 
 export default function NotFound() {
   useEffect(() => {
-    // Only log legitimate human 404s, skip obvious bot scanner probes
-    const pathname = typeof window !== 'undefined' ? window.location.pathname : '';
-    const isBotProbe = /(\.php|\.env|\.git|wp-|pma|eval|actuator|xmlrpc)/i.test(pathname);
+    try {
+      if (typeof window === 'undefined') return;
+      const fullPath = `${window.location.pathname}${window.location.search || ''}`;
+      if (!fullPath || fullPath.startsWith('/api/telemetry') || fullPath.startsWith('/api/admin/page-logs')) {
+        return;
+      }
 
-    if (!isBotProbe && pathname) {
-      fetch('/api/admin/page-logs/log', {
+      fetch('/api/telemetry/page-error', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          route_path: pathname,
-          error_code: 404
-        })
+          source: 'page',
+          status_code: 404,
+          method: 'GET',
+          path: fullPath,
+          error_type: 'NotFound',
+          error_message: 'Requested page URL was not found',
+          referrer: document.referrer || null,
+        }),
+        keepalive: true,
       }).catch(() => {});
+    } catch {
+      // Never break 404 UI
     }
   }, []);
 
@@ -35,7 +45,7 @@ export default function NotFound() {
           Page Not Found
         </h1>
         <p className="text-xs md:text-sm text-neutral-500 mb-8 max-w-sm mx-auto">
-          The page you are looking for doesn't exist or has been relocated in our archive.
+          The page you are looking for doesn&apos;t exist or has been relocated in our archive.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
           <Link

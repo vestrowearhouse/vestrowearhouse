@@ -6,19 +6,28 @@ import { RotateCcw, Home, AlertTriangle } from 'lucide-react';
 
 export default function Error({ error, reset }) {
   useEffect(() => {
-    // Log the 500 error safely
     try {
-      fetch('/api/admin/page-logs/log', {
+      if (typeof window === 'undefined') return;
+      const fullPath = `${window.location.pathname}${window.location.search || ''}`;
+      if (fullPath.startsWith('/api/telemetry') || fullPath.startsWith('/api/admin/page-logs')) return;
+
+      fetch('/api/telemetry/page-error', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          route_path: typeof window !== 'undefined' ? window.location.pathname : '',
-          error_code: 500,
-          details: error?.message || 'Unknown error'
-        })
+          source: 'client',
+          status_code: 500,
+          method: 'GET',
+          path: fullPath || '/',
+          error_type: error?.name || 'RouteErrorBoundary',
+          error_message: error?.message || 'Unhandled route error',
+          stack_trace: error?.stack || null,
+          referrer: document.referrer || null,
+        }),
+        keepalive: true,
       }).catch(() => {});
     } catch {
-      // ignore
+      // Never break error boundary UI
     }
   }, [error]);
 

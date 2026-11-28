@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { cacheHeaders, getCache, setCache } from '@/lib/api-cache';
+import { reportApiError } from '@/lib/pageLogger';
 
 export const dynamic = 'force-dynamic';
 
 const FALLBACK_LIMIT = 8;
 
-export async function GET() {
+export async function GET(request) {
   const cacheKey = 'home:v2';
   const cached = getCache(cacheKey);
   if (cached) {
@@ -79,6 +80,7 @@ export async function GET() {
     });
   } catch (error) {
     console.error('Homepage API error:', error);
+    reportApiError({ req: request, statusCode: 500, err: error, routePath: '/api/home' }).catch(() => {});
     return NextResponse.json({ error: 'Failed to fetch homepage data' }, { status: 500 });
   }
 }
