@@ -209,7 +209,7 @@ export default function MobileHomeView({
             <Link href={promoBanner.link || '/shop'} className="block relative w-full aspect-[16/9] bg-gradient-to-r from-orange-500 to-amber-500">
               <Image
                 key={promoBanner.id || currentBannerIndex}
-                src={promoBanner.image || 'https://res.cloudinary.com/do56bvtzt/image/upload/v1791130599/stellar-mart/defaults/mobile_promo_1.webp'}
+                src={promoBanner.image || 'https://res.cloudinary.com/bisrlbp9/image/upload/v1795970664/vestro-wear/defaults/mobile_promo_1.jpg'}
                 alt={promoBanner.title || 'Promo Banner'}
                 fill
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
@@ -367,7 +367,7 @@ export default function MobileHomeView({
                   }
                   if (Array.isArray(imgs) && imgs[0]) return imgs[0];
                 }
-                return product.image || 'https://res.cloudinary.com/do56bvtzt/image/upload/v1791130599/stellar-mart/defaults/product_placeholder.webp';
+                return product.image || 'https://res.cloudinary.com/bisrlbp9/image/upload/v1795970665/vestro-wear/defaults/product_placeholder.jpg';
               })();
 
               return (
@@ -422,7 +422,7 @@ export default function MobileHomeView({
 
           <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
             {categories.slice(0, 10).map((cat, idx) => {
-              const catImg = cat.image || 'https://res.cloudinary.com/do56bvtzt/image/upload/v1791130600/stellar-mart/defaults/category_placeholder.webp';
+              const catImg = cat.image || 'https://res.cloudinary.com/bisrlbp9/image/upload/v1795970666/vestro-wear/defaults/category_placeholder.jpg';
               return (
                 <Link
                   key={cat.id || cat.slug || idx}
