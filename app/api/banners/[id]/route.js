@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { verifyAdminToken } from '@/lib/secureJwt';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { clearCacheByPrefix } from '@/lib/api-cache';
+import { autoPurgeAffected } from '@/lib/cacheManager';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,16 +40,11 @@ export async function PUT(request, { params }) {
 
     if (error) throw error;
     
-    // Clear banners cache instantly
-    clearCacheByPrefix('banners');
-    clearCacheByPrefix('home');
-
-    try {
-      revalidateTag('homepage-data');
-    } catch (_) {}
-    try {
-      revalidatePath('/', 'page');
-    } catch (_) {}
+    await autoPurgeAffected({
+      entityType: 'banner',
+      reason: 'banner_update',
+      request,
+    }).catch(() => {});
     
     return NextResponse.json({ message: 'Banner updated', banner: updatedBanner }, { status: 200 });
   } catch (error) {
@@ -68,16 +64,11 @@ export async function DELETE(request, { params }) {
     const { error } = await supabase.from('banners').delete().eq('id', id);
     if (error) throw error;
     
-    // Clear banners cache instantly
-    clearCacheByPrefix('banners');
-    clearCacheByPrefix('home');
-
-    try {
-      revalidateTag('homepage-data');
-    } catch (_) {}
-    try {
-      revalidatePath('/', 'page');
-    } catch (_) {}
+    await autoPurgeAffected({
+      entityType: 'banner',
+      reason: 'banner_update',
+      request,
+    }).catch(() => {});
     
     return NextResponse.json({ message: 'Banner deleted successfully' }, { status: 200 });
   } catch (error) {

@@ -44,6 +44,7 @@ export async function POST(request) {
         username: admin.name,
         email: admin.email,
         role: decoded.role || 'admin',
+        ...(decoded.adminRole ? { adminRole: decoded.adminRole } : {}),
       },
       '8h'
     );

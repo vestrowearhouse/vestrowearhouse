@@ -6,6 +6,7 @@ import { getSupabaseAdmin } from '@/lib/supabase';
 import { assignProductAndVariantSKUs } from '@/lib/skuServer';
 import { logActivity } from '@/lib/logger';
 import { reportApiError } from '@/lib/pageLogger';
+import { autoPurgeAffected } from '@/lib/cacheManager';
 
 // Lazy initialize Supabase client
 const getSupabaseClient = () => {
@@ -199,17 +200,14 @@ export async function PUT(request, { params }) {
       updateProductEmbedding(id).catch(() => {});
     } catch (embErr) {}
 
-    // Invalidate caches & revalidate once
-    try {
-      const { clearCache, clearCacheByPrefix } = require('@/lib/api-cache');
-      clearCache('home:v1');
-      clearCacheByPrefix('products:');
-      revalidatePath('/', 'layout');
-      revalidatePath('/');
-      try { revalidateTag('homepage-data'); } catch (tErr) {}
-    } catch (revalErr) {
-      console.warn('Revalidation warning:', revalErr);
-    }
+    // Invalidate affected pages & API caches cleanly
+    await autoPurgeAffected({
+      entityType: 'product',
+      productSlug: updatedProduct.slug || existingProduct?.slug || '',
+      categorySlug: updatedProduct.category_slug || existingProduct?.category_slug || '',
+      reason: 'product_update',
+      request,
+    }).catch(() => {});
 
     return NextResponse.json({ message: 'Product updated successfully', product: { ...updatedProduct, _id: id } });
 
@@ -281,17 +279,14 @@ export async function PATCH(request, { params }) {
       req: request,
     }).catch(() => {});
 
-    // Invalidate caches immediately
-    try {
-      const { clearCache, clearCacheByPrefix } = require('@/lib/api-cache');
-      clearCache('home:v1');
-      clearCacheByPrefix('products:');
-      revalidatePath('/', 'layout');
-      revalidatePath('/');
-      try { revalidateTag('homepage-data'); } catch (tErr) {}
-    } catch (revalErr) {
-      console.warn('Revalidation warning:', revalErr);
-    }
+    // Invalidate affected pages & API caches
+    await autoPurgeAffected({
+      entityType: 'product',
+      productSlug: updatedProduct.slug || '',
+      categorySlug: updatedProduct.category_slug || '',
+      reason: 'product_toggle',
+      request,
+    }).catch(() => {});
 
     return NextResponse.json({
       success: true,
@@ -320,7 +315,7 @@ export async function DELETE(request, { params }) {
     const supabase = getSupabaseClient();
     const { data: beforeProduct } = await supabase
       .from('products')
-      .select('id, name, sku, category, sellingPrice, regularPrice, stockQuantity, isActive')
+      .select('id, name, sku, slug, category, category_slug, sellingPrice, regularPrice, stockQuantity, isActive')
       .eq('id', id)
       .maybeSingle();
 
@@ -340,15 +335,14 @@ export async function DELETE(request, { params }) {
       req: request,
     }).catch(() => {});
 
-    // Invalidate caches & single-pass layout revalidation
-    try {
-      const { clearCache, clearCacheByPrefix } = require('@/lib/api-cache');
-      clearCache('home:v1');
-      clearCacheByPrefix('products:');
-      revalidatePath('/', 'layout');
-    } catch (e) {
-      console.warn('Revalidate error:', e);
-    }
+    // Invalidate affected pages & API caches
+    await autoPurgeAffected({
+      entityType: 'product',
+      productSlug: beforeProduct?.slug || '',
+      categorySlug: beforeProduct?.category_slug || '',
+      reason: 'product_delete',
+      request,
+    }).catch(() => {});
 
     return NextResponse.json({ message: 'Product deleted successfully' }, { status: 200 });
 

@@ -4,6 +4,7 @@ import { checkAdminAccess } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { getCache, setCache, clearCache, clearCacheByPrefix } from '@/lib/api-cache';
 import { reportApiError } from '@/lib/pageLogger';
+import { autoPurgeAffected } from '@/lib/cacheManager';
 
 export const dynamic = 'force-dynamic';
 
@@ -140,16 +141,13 @@ export async function POST(request) {
       throw error;
     }
 
-    // Invalidate in-memory caches
-    clearCache('home:v1');
-    clearCacheByPrefix('categories:');
-
-    // Fast single-pass layout revalidation
-    try {
-      revalidatePath('/', 'layout');
-    } catch (e) {
-      console.warn('Revalidate error:', e);
-    }
+    // Invalidate affected category, shop & homepage caches
+    await autoPurgeAffected({
+      entityType: 'category',
+      categorySlug: createdCategory?.slug || '',
+      reason: 'category_create',
+      request,
+    }).catch(() => {});
 
     return NextResponse.json(
       { message: 'Category created successfully', category: createdCategory },

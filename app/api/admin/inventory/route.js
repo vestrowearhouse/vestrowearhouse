@@ -1,27 +1,14 @@
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
 import { checkAdminAccess, ROLES } from '@/lib/auth';
 import { adminSupabase } from '@/lib/dbExplorer';
 import { logActivity } from '@/lib/logger';
-import { clearCache, clearCacheByPrefix } from '@/lib/api-cache';
 import connectMongo from '@/lib/mongodb';
 import { InventoryThreshold } from '@/lib/models';
+import { autoPurgeAffected } from '@/lib/cacheManager';
 
 export const dynamic = 'force-dynamic';
 
 const DEFAULT_THRESHOLD = 5;
-
-function bustProductCaches() {
-  try {
-    clearCache('home:v1');
-    clearCache('home:v2');
-    clearCacheByPrefix('products:');
-    revalidatePath('/', 'layout');
-    revalidatePath('/shop');
-  } catch {
-    // ignore outside request context
-  }
-}
 
 function resolveCategoryName(catValue, catLookup) {
   if (!catValue) return 'Uncategorized';
@@ -184,7 +171,7 @@ export async function PATCH(request) {
 
     const { data: existingRows, error: fetchErr } = await adminSupabase
       .from('products')
-      .select('id, name, sku, stockQuantity, stock, stockStatus')
+      .select('id, name, sku, slug, category_slug, stockQuantity, stock, stockStatus')
       .in('id', ids);
 
     if (fetchErr) throw fetchErr;
@@ -247,7 +234,15 @@ export async function PATCH(request) {
       });
     }
 
-    bustProductCaches();
+    for (const r of existingRows) {
+      await autoPurgeAffected({
+        entityType: 'stock',
+        productSlug: r.slug || '',
+        categorySlug: r.category_slug || '',
+        reason: ids.length > 1 ? 'inventory_bulk_update' : 'inventory_update',
+        request,
+      }).catch(() => {});
+    }
 
     await logActivity({
       action: ids.length > 1 ? 'INVENTORY_BULK_UPDATE' : 'INVENTORY_UPDATE',

@@ -3,6 +3,7 @@ import { getSupabaseAdmin } from '@/lib/supabase';
 import { verifyAdminToken } from '@/lib/secureJwt';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { cacheHeaders, getCache, setCache, clearCacheByPrefix } from '@/lib/api-cache';
+import { autoPurgeAffected } from '@/lib/cacheManager';
 
 export const dynamic = 'force-dynamic';
 
@@ -80,17 +81,11 @@ export async function POST(request) {
 
     if (error) throw error;
     
-    // Clear banners & homepage in-memory caches instantly
-    clearCacheByPrefix('banners');
-    clearCacheByPrefix('home');
-
-    // Non-blocking revalidation of the homepage
-    try {
-      revalidateTag('homepage-data');
-    } catch (_) {}
-    try {
-      revalidatePath('/', 'page');
-    } catch (_) {}
+    await autoPurgeAffected({
+      entityType: 'banner',
+      reason: 'banner_create',
+      request,
+    }).catch(() => {});
     
     return NextResponse.json({ message: 'Banner created', banner: createdBanner }, { status: 201 });
   } catch (error) {

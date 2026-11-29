@@ -5,6 +5,7 @@ import { logActivity } from '@/lib/logger';
 import { reportApiError } from '@/lib/pageLogger';
 import { cacheHeaders, getCache, setCache } from '@/lib/api-cache';
 import { assignProductAndVariantSKUs } from '@/lib/skuServer';
+import { autoPurgeAffected } from '@/lib/cacheManager';
 
 export const dynamic = 'force-dynamic';
 
@@ -348,12 +349,14 @@ export async function POST(request) {
       updateProductEmbedding(data.id).catch(() => {});
     }
 
-    // Invalidate caches
-    clearCache('home:v1');
-    clearCacheByPrefix('products:');
-    try {
-      revalidatePath('/', 'layout');
-    } catch (e) {}
+    // Invalidate affected caches only (respects CacheSettings.autoPurgeEnabled)
+    await autoPurgeAffected({
+      entityType: 'product',
+      productSlug: data?.slug || body.slug || '',
+      categorySlug: data?.category_slug || body.category_slug || '',
+      reason: 'product_create',
+      request,
+    }).catch(() => {});
 
     // Audit log product creation
     await logActivity({

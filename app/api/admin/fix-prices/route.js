@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { clearCacheByPrefix } from '@/lib/api-cache';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { getAdminSupabase } from '@/lib/dbExplorer';
+import { autoPurgeAffected } from '@/lib/cacheManager';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,14 +44,11 @@ export async function GET(request) {
       }
     }
 
-    // Purge caches so homepage and product lists update immediately
-    clearCacheByPrefix('products');
-    clearCacheByPrefix('home');
-    try {
-      revalidateTag('homepage-data');
-    } catch (_) {}
-    revalidatePath('/', 'layout');
-    revalidatePath('/shop');
+    await autoPurgeAffected({
+      entityType: 'price',
+      reason: 'bulk_price_fix',
+      request,
+    }).catch(() => {});
 
     return NextResponse.json({
       success: true,

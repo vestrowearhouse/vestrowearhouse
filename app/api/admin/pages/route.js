@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { verifyAdminToken } from '@/lib/secureJwt';
 import { adminSupabase } from '@/lib/dbExplorer';
+import { autoPurgeAffected } from '@/lib/cacheManager';
 
 export const dynamic = 'force-dynamic';
 
@@ -251,6 +252,13 @@ export async function POST(request) {
       return NextResponse.json({ error: error.message || 'Failed to create page' }, { status: 400 });
     }
 
+    await autoPurgeAffected({
+      entityType: 'page',
+      pageSlug: data?.[0]?.slug || slug,
+      reason: 'page_create',
+      request,
+    }).catch(() => {});
+
     return NextResponse.json({ success: true, data: data?.[0] });
   } catch (error) {
     console.error('Page creation error:', error);
@@ -281,6 +289,12 @@ export async function PATCH(request) {
       .select();
 
     if (error) throw error;
+    await autoPurgeAffected({
+      entityType: 'page',
+      pageSlug: data?.[0]?.slug || '',
+      reason: 'page_update',
+      request,
+    }).catch(() => {});
     return NextResponse.json({ success: true, page: data?.[0] });
   } catch (error) {
     console.error('Page update error:', error);

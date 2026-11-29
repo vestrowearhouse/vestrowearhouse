@@ -4,6 +4,7 @@ import { checkAdminAccess } from '@/lib/auth';
 import { verifyAdminToken } from '@/lib/secureJwt';
 import { revalidatePath } from 'next/cache';
 import { clearCache, clearCacheByPrefix } from '@/lib/api-cache';
+import { autoPurgeAffected } from '@/lib/cacheManager';
 
 export const dynamic = 'force-dynamic';
 
@@ -91,16 +92,13 @@ export async function PUT(request, { params }) {
       throw error;
     }
 
-    // Invalidate caches
-    clearCache('home:v1');
-    clearCacheByPrefix('categories:');
-
-    // Revalidate Next.js cached pages
-    try {
-      revalidatePath('/', 'layout');
-    } catch (e) {
-      console.warn('Revalidate error:', e);
-    }
+    // Invalidate affected category & homepage caches
+    await autoPurgeAffected({
+      entityType: 'category',
+      categorySlug: updatedCategory?.slug || '',
+      reason: 'category_update',
+      request,
+    }).catch(() => {});
 
     return NextResponse.json({ message: 'Category updated successfully', category: updatedCategory }, { status: 200 });
   } catch (error) {
@@ -119,17 +117,16 @@ export async function DELETE(request, { params }) {
     }
 
     const supabase = getSupabaseClient();
+    const { data: beforeCat } = await supabase.from('categories').select('slug').eq('id', id).maybeSingle();
     const { error } = await supabase.from('categories').delete().eq('id', id);
     if (error) throw error;
 
-    // Invalidate caches
-    clearCache('home:v1');
-    clearCacheByPrefix('categories:');
-    try {
-      revalidatePath('/', 'layout');
-    } catch (e) {
-      console.warn('Revalidate error:', e);
-    }
+    await autoPurgeAffected({
+      entityType: 'category',
+      categorySlug: beforeCat?.slug || '',
+      reason: 'category_delete',
+      request,
+    }).catch(() => {});
 
     return NextResponse.json({ message: 'Category deleted successfully' }, { status: 200 });
   } catch (error) {

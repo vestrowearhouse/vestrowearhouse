@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { verifyAdminToken } from '@/lib/secureJwt';
 import { getAdminSupabase } from '@/lib/dbExplorer';
+import { autoPurgeAffected } from '@/lib/cacheManager';
 
 export const dynamic = 'force-dynamic';
 
@@ -126,12 +127,15 @@ export async function POST(request) {
         updated_at: new Date().toISOString()
       });
 
+      await autoPurgeAffected({ entityType: 'seo', reason: 'seo_robots_update', request }).catch(() => {});
+
       return NextResponse.json({
         success: true,
         message: 'Robots.txt instructions saved successfully!'
       });
     }
 
+    await autoPurgeAffected({ entityType: 'seo', reason: 'seo_settings_update', request }).catch(() => {});
     return NextResponse.json({ success: true, message: 'SEO settings saved' });
   } catch (error) {
     console.error('SEO update error:', error);

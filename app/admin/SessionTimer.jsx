@@ -81,10 +81,10 @@ export default function SessionTimer() {
       const remaining = Math.max(0, SESSION_DURATION_SECONDS - elapsed);
 
       setTimeLeft(remaining);
-      setIsWarning(remaining <= 120);
+      setIsWarning(remaining <= 180);
       setIsCritical(remaining <= 60);
 
-      if (remaining <= 120 && remaining > 0) {
+      if (remaining <= 180 && remaining > 0) {
         setShowAlert(true);
       }
 
@@ -101,7 +101,7 @@ export default function SessionTimer() {
   return (
     <>
       <div
-        className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border transition-all duration-300 ${
+        className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border transition-colors duration-300 ${
           isCritical
             ? 'bg-rose-50 border-rose-300 text-rose-800'
             : isWarning
@@ -124,11 +124,11 @@ export default function SessionTimer() {
             type="button"
             onClick={handleExtendSession}
             disabled={extending}
-            className="ml-1 px-2.5 py-1 bg-black hover:bg-neutral-800 text-white text-[11px] font-bold rounded-md transition-colors disabled:opacity-50 inline-flex items-center gap-1"
+            className="ml-1 px-2.5 py-1 bg-black hover:bg-neutral-800 text-white text-[11px] font-bold rounded-md transition-colors disabled:opacity-50 inline-flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1"
             title="Validate with server and extend session by 10 minutes"
           >
             <RefreshCw className={`w-3 h-3 ${extending ? 'animate-spin' : ''}`} />
-            {extending ? 'Extending...' : 'Extend'}
+            {extending ? 'Extending...' : 'Extend Session'}
           </button>
         )}
 
@@ -136,7 +136,7 @@ export default function SessionTimer() {
           <button
             type="button"
             onClick={handleLogout}
-            className="p-1 hover:bg-rose-200/70 rounded transition-colors"
+            className="p-1 hover:bg-rose-200/70 rounded transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
             title="Logout now"
           >
             <LogOut className="w-3.5 h-3.5 text-rose-700" />

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { verifyAdminToken } from '@/lib/secureJwt';
 import { adminSupabase } from '@/lib/dbExplorer';
+import { autoPurgeAffected } from '@/lib/cacheManager';
 
 export const dynamic = 'force-dynamic';
 
@@ -74,6 +75,13 @@ export async function PATCH(request, { params }) {
       return NextResponse.json({ error: error.message || 'Failed to update page' }, { status: 400 });
     }
 
+    await autoPurgeAffected({
+      entityType: 'page',
+      pageSlug: data?.[0]?.slug || '',
+      reason: 'page_patch',
+      request,
+    }).catch(() => {});
+
     return NextResponse.json({ success: true, page: data?.[0] });
   } catch (error) {
     console.error('Update page error:', error);
@@ -97,6 +105,7 @@ export async function DELETE(request, { params }) {
       return NextResponse.json({ error: 'Page ID is required' }, { status: 400 });
     }
 
+    const { data: beforePage } = await supabase.from('pages').select('slug').eq('id', id).maybeSingle();
     const { error } = await supabase
       .from('pages')
       .delete()
@@ -106,6 +115,13 @@ export async function DELETE(request, { params }) {
       console.error('Supabase delete page error:', error);
       return NextResponse.json({ error: error.message || 'Failed to delete page' }, { status: 400 });
     }
+
+    await autoPurgeAffected({
+      entityType: 'page',
+      pageSlug: beforePage?.slug || '',
+      reason: 'page_delete',
+      request,
+    }).catch(() => {});
 
     return NextResponse.json({ success: true, message: 'Page deleted successfully' });
   } catch (error) {
