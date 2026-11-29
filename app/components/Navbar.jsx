@@ -14,6 +14,35 @@ import BrandLogo from "./BrandLogo";
 // Dynamically import CartDrawer
 const CartDrawer = dynamic(() => import("./CartDrawer"), { ssr: false });
 
+function UserAvatar({ user, sizeClass = "w-8 h-8", textClass = "text-xs" }) {
+  const avatarUrl = user?.avatar || user?.photoURL || "";
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [avatarUrl]);
+
+  const initial = (user?.name || user?.email || "U").trim().charAt(0).toUpperCase();
+
+  return (
+    <span
+      className={`${sizeClass} rounded-full overflow-hidden border border-neutral-300 bg-black text-white inline-flex items-center justify-center font-bold uppercase select-none shrink-0`}
+    >
+      {avatarUrl && !imgError ? (
+        <img
+          src={avatarUrl}
+          alt={user?.name || "Profile"}
+          referrerPolicy="no-referrer"
+          onError={() => setImgError(true)}
+          className="w-full h-full object-cover"
+        />
+      ) : (
+        <span className={textClass}>{initial}</span>
+      )}
+    </span>
+  );
+}
+
 // Helper to format category names so they fit neatly in max 2 lines and NEVER 3 lines
 function formatNavCategoryLabel(name) {
   if (!name) return null;
@@ -392,18 +421,22 @@ export default function Navbar() {
                 <div className="relative group">
                   <Link 
                     href="/profile" 
-                    className="p-2 text-neutral-800 hover:text-black rounded-full hover:bg-neutral-100 transition-colors flex items-center gap-1.5"
+                    className="p-1 rounded-full hover:ring-2 hover:ring-neutral-200 transition-all flex items-center gap-1.5"
                     aria-label="My Account"
+                    title={user.name || user.email || "My Profile"}
                   >
-                    <User className="w-5 h-5" />
+                    <UserAvatar user={user} sizeClass="w-8 h-8" textClass="text-xs" />
                   </Link>
 
                   {/* Profile Dropdown */}
                   <div className="absolute right-0 top-full pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-                    <div className="w-48 bg-white border border-neutral-100 shadow-xl rounded-md py-1.5 overflow-hidden">
-                      <div className="px-4 py-2 border-b border-neutral-100">
-                        <p className="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold">Signed in as</p>
-                        <p className="text-xs font-bold text-neutral-900 truncate">{user.name || user.email}</p>
+                    <div className="w-52 bg-white border border-neutral-100 shadow-xl rounded-md py-1.5 overflow-hidden">
+                      <div className="px-4 py-2.5 border-b border-neutral-100 flex items-center gap-2.5">
+                        <UserAvatar user={user} sizeClass="w-8 h-8" textClass="text-xs" />
+                        <div className="min-w-0">
+                          <p className="text-[10px] uppercase tracking-wider text-neutral-400 font-semibold">Signed in as</p>
+                          <p className="text-xs font-bold text-neutral-900 truncate">{user.name || user.email}</p>
+                        </div>
                       </div>
                       <Link href="/profile" className="flex items-center gap-2 px-4 py-2 text-xs font-medium text-neutral-700 hover:bg-neutral-50 hover:text-black">
                         <User className="w-4 h-4" /> My Profile
@@ -423,7 +456,7 @@ export default function Navbar() {
               ) : (
                 <Link
                   href="/login"
-                  className="hidden sm:inline-flex items-center text-xs font-semibold tracking-wider uppercase text-neutral-800 hover:text-black py-2 px-3 transition-colors"
+                  className="inline-flex items-center text-[11px] sm:text-xs font-bold tracking-wider uppercase bg-black text-white hover:bg-neutral-800 py-1.5 px-3 sm:px-3.5 rounded-full transition-colors whitespace-nowrap"
                 >
                   Sign In
                 </Link>
@@ -657,14 +690,17 @@ export default function Navbar() {
           {/* Drawer Footer */}
           <div className="p-4 border-t border-neutral-100 bg-neutral-50">
             {user ? (
-              <div className="flex items-center justify-between">
-                <div className="truncate">
-                  <p className="text-xs font-bold text-neutral-900">{user.name || "Member"}</p>
-                  <p className="text-[11px] text-neutral-500 truncate">{user.email}</p>
-                </div>
+              <div className="flex items-center justify-between gap-2">
+                <Link href="/profile" onClick={closeMobileDrawer} className="flex items-center gap-2.5 min-w-0">
+                  <UserAvatar user={user} sizeClass="w-8 h-8" textClass="text-xs" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-neutral-900 truncate">{user.name || "Member"}</p>
+                    <p className="text-[11px] text-neutral-500 truncate">{user.email}</p>
+                  </div>
+                </Link>
                 <button 
                   onClick={handleLogout}
-                  className="p-2 text-red-600 hover:bg-red-50 rounded"
+                  className="p-2 text-red-600 hover:bg-red-50 rounded shrink-0"
                   aria-label="Logout"
                 >
                   <LogOut className="w-4 h-4" />
@@ -734,9 +770,9 @@ export default function Navbar() {
             {user ? (
               <Link 
                 href="/profile" 
-                className={`flex flex-col items-center gap-1 ${pathname === '/profile' ? 'text-black font-bold' : 'text-neutral-500'}`}
+                className={`flex flex-col items-center gap-0.5 ${pathname === '/profile' ? 'text-black font-bold' : 'text-neutral-500'}`}
               >
-                <User className="w-5 h-5" />
+                <UserAvatar user={user} sizeClass="w-5 h-5" textClass="text-[9px]" />
                 <span className="text-[10px] tracking-wider uppercase font-semibold">Account</span>
               </Link>
             ) : (

@@ -1,11 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Mail, Lock, AlertCircle, Loader, Eye, EyeOff, ShoppingBag, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { signInWithPopup } from 'firebase/auth';
-import { auth, googleProvider, isFirebaseConfigured } from '@/lib/firebase';
+import {
+  signInWithFirebaseGoogle,
+  completeFirebaseGoogleRedirect,
+  getFirebaseAuthErrorMessage,
+} from '@/lib/firebaseAuthClient';
 
 export default function LoginPage() {
   const [identifier, setIdentifier] = useState('');
@@ -16,40 +19,30 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
 
-  // Process Google user & sync with backend
-  const processGoogleUser = async (firebaseUser) => {
-    const idToken = await firebaseUser.getIdToken();
+  const finishGoogleLogin = useCallback((user) => {
+    login(user);
+    setTimeout(() => {
+      const params = new URLSearchParams(window.location.search);
+      const redirect = params.get('redirect') || '/';
+      window.location.href = redirect;
+    }, 250);
+  }, [login]);
 
-    const res = await fetch('/api/auth/google-login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
-      body: JSON.stringify({
-        idToken,
-        uid: firebaseUser.uid,
-        email: firebaseUser.email,
-        name: firebaseUser.displayName,
-        photoURL: firebaseUser.photoURL,
-      }),
-    });
-
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.error || 'Google login failed');
-    }
-
-    if (data.user) {
-      login(data.user);
-      // Wait briefly for cookie, then redirect
-      setTimeout(() => {
-        const params = new URLSearchParams(window.location.search);
-        const redirect = params.get('redirect') || '/';
-        window.location.href = redirect;
-      }, 250);
-    } else {
-      throw new Error('User data not received');
-    }
-  };
+  // Complete Firebase redirect login if browser fell back to redirect
+  useEffect(() => {
+    let active = true;
+    completeFirebaseGoogleRedirect()
+      .then((user) => {
+        if (!active || !user) return;
+        finishGoogleLogin(user);
+      })
+      .catch((err) => {
+        if (active && err) {
+          setError(getFirebaseAuthErrorMessage(err));
+        }
+      });
+    return () => { active = false; };
+  }, [finishGoogleLogin]);
 
   // Normal Email / Phone + Password Login
   const handleEmailLogin = async (e) => {
@@ -102,31 +95,18 @@ export default function LoginPage() {
     }
   };
 
-  // Google Login (Clean popup — no intrusive redirects or page-load prompts)
+  // Google Login (Popup with automatic redirect fallback if popup is blocked)
   const handleGoogleLogin = async () => {
     try {
       setError(null);
       setLoading(true);
-
-      if (!isFirebaseConfigured || !auth) {
-        throw new Error('গুগল লগইন বর্তমানে কনফিগার করা নেই। অনুগ্রহ করে ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।');
-      }
-
-      const result = await signInWithPopup(auth, googleProvider);
-      if (result?.user) {
-        await processGoogleUser(result.user);
+      const outcome = await signInWithFirebaseGoogle();
+      if (outcome.user) {
+        finishGoogleLogin(outcome.user);
       }
     } catch (err) {
-      if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') {
-        // User voluntarily closed popup, no error needed
-        setLoading(false);
-        return;
-      }
       console.error('[GoogleLogin] Error:', err);
-      setError(err.message?.includes('popup')
-        ? 'পপআপ উইন্ডো বন্ধ হয়ে গেছে। ব্রাউজারের পপআপ ব্লক অপশনটি বন্ধ করে আবার চেষ্টা করুন।'
-        : 'গুগল লগইনে সমস্যা হয়েছে। সাধারণ ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।'
-      );
+      setError(getFirebaseAuthErrorMessage(err));
     } finally {
       setLoading(false);
     }

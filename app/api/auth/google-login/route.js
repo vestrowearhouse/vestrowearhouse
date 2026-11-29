@@ -1,18 +1,17 @@
 import { NextResponse } from 'next/server';
-import { verifyAdminToken } from '@/lib/secureJwt';
+import { getJwtSecret } from '@/lib/secureJwt';
 import { sendWelcomeEmail } from '@/lib/email';
-import { createClient } from '@supabase/supabase-js';
+import { getSupabaseAdmin } from '@/lib/supabase';
 import crypto from 'crypto';
 import { verifyFirebaseToken } from '@/lib/firebaseAdmin';
+import { ensureCloudinaryImageUrl, CLOUDINARY_FOLDERS } from '@/lib/cloudinary';
+import { logActivity, maskEmail } from '@/lib/logger';
 import jwt from 'jsonwebtoken';
 
+export const dynamic = 'force-dynamic';
+
 const getSupabaseClient = () => {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !supabaseKey) {
-    throw new Error('Missing Supabase URL or Key');
-  }
-  return createClient(supabaseUrl, supabaseKey);
+  return getSupabaseAdmin();
 };
 
 export async function POST(request) {
@@ -85,12 +84,22 @@ export async function POST(request) {
 
     // Check if user exists
     const supabase = getSupabaseClient();
-    const { data: existingUser } = await supabase
+    const normalizedEmail = email.toLowerCase().trim();
+    const { data: existingUser, error: lookupError } = await supabase
       .from('users')
-      .select('*')
-      .eq('email', email.toLowerCase())
-      .single();
-      
+      .select('id, name, email, phone, avatar, role, status, address, created_at, last_login')
+      .eq('email', normalizedEmail)
+      .maybeSingle();
+
+    if (lookupError) throw lookupError;
+
+    const normalizedAvatar = photoURL
+      ? await ensureCloudinaryImageUrl(photoURL, {
+          folder: CLOUDINARY_FOLDERS.AVATARS,
+          mirrorExternal: true,
+        }).catch(() => photoURL)
+      : null;
+
     let user = existingUser;
     let isNewUser = false;
 
@@ -98,42 +107,70 @@ export async function POST(request) {
       // Create new user from Google data
       isNewUser = true;
       const insertData = {
-        name: name || 'Google User',
-        email: email.toLowerCase(),
+        name: name || decodedToken.name || 'Google User',
+        email: normalizedEmail,
         password: crypto.randomBytes(32).toString('hex'), // Dummy password for OAuth users
-        avatar: photoURL || null,
+        avatar: normalizedAvatar || null,
         status: 'active',
         role: 'customer',
         last_login: new Date().toISOString()
       };
-      
-      const { data: newUser, error: insertError } = await supabase.from('users').insert([insertData]).select().single();
+
+      const { data: newUser, error: insertError } = await supabase
+        .from('users')
+        .insert([insertData])
+        .select('id, name, email, phone, avatar, role, status, address, created_at, last_login')
+        .single();
       if (insertError) throw insertError;
       user = newUser;
 
-      // Send welcome email to new Google users
       try {
-        await sendWelcomeEmail(email, user.name);
+        await sendWelcomeEmail(normalizedEmail, user.name);
       } catch (emailError) {
         console.error('Welcome email failed:', emailError);
       }
     } else {
-      // Update user info if needed
-      const updateData = { last_login: new Date().toISOString() };
-      if (photoURL && !user.avatar) updateData.avatar = photoURL;
-      
-      const { data: updatedUser, error: updateError } = await supabase.from('users').update(updateData).eq('id', user.id).select().single();
+      if (user.status && user.status !== 'active') {
+        return NextResponse.json(
+          { error: 'অ্যাকাউন্টটি স্থগিত বা নিষ্ক্রিয় করা হয়েছে।' },
+          { status: 403 }
+        );
+      }
+
+      const updateData = { last_login: new Date().toISOString(), updated_at: new Date().toISOString() };
+      if (normalizedAvatar && !user.avatar) updateData.avatar = normalizedAvatar;
+
+      const { data: updatedUser, error: updateError } = await supabase
+        .from('users')
+        .update(updateData)
+        .eq('id', user.id)
+        .select('id, name, email, phone, avatar, role, status, address, created_at, last_login')
+        .single();
       if (updateError) throw updateError;
       user = updatedUser;
     }
 
-    // Generate JWT token
-    const jwtSecret = process.env.JWT_SECRET || '67ece564ef6430be1fe35a05e49d050a0978d05f26db5240c5ef328f69c99811';
+    // Generate JWT token using the centralized secret
+    const jwtSecret = new TextDecoder().decode(getJwtSecret());
     const token = jwt.sign(
-      { id: user.id, email: user.email, role: user.role },
+      { id: user.id, email: user.email, role: user.role || 'customer' },
       jwtSecret,
       { expiresIn: process.env.JWT_EXPIRE || '7d' }
     );
+
+    await logActivity({
+      action: isNewUser ? 'GOOGLE_REGISTER' : 'GOOGLE_LOGIN',
+      category: 'auth',
+      severity: 'info',
+      status: 'success',
+      actorId: String(user.id),
+      actorName: maskEmail(user.email),
+      actorRole: user.role || 'customer',
+      targetType: 'user',
+      targetId: String(user.id),
+      description: isNewUser ? 'New customer registered via Firebase Google Sign-In' : 'Customer signed in via Firebase Google Sign-In',
+      req: request,
+    }).catch(() => {});
 
     const response = NextResponse.json(
       {
@@ -147,10 +184,8 @@ export async function POST(request) {
           avatar: user.avatar,
           role: user.role,
           status: user.status,
-          emailVerified: user.email_verified,
+          emailVerified: Boolean(decodedToken.email_verified),
           address: user.address,
-          dateOfBirth: user.date_of_birth || user.dateOfBirth,
-          gender: user.gender,
           createdAt: user.created_at,
           lastLogin: user.last_login,
         },

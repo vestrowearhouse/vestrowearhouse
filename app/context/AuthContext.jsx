@@ -134,9 +134,13 @@ export function AuthProvider({ children }) {
   const loginWithGoogle = async () => {
     try {
       setLoading(true);
-      // Redirect to backend OAuth flow through Supabase
-      window.location.href = '/api/auth/google-login/start';
-      return { success: true };
+      const { signInWithFirebaseGoogle } = await import('@/lib/firebaseAuthClient');
+      const outcome = await signInWithFirebaseGoogle();
+      if (outcome.user) {
+        login(outcome.user);
+        return { success: true, user: outcome.user };
+      }
+      return { success: false, cancelled: Boolean(outcome.cancelled) };
     } catch (error) {
       console.error('Google login error:', error);
       return { success: false, error: error.message || 'Google login failed' };
