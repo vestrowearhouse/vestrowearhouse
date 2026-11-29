@@ -244,7 +244,7 @@ export default function BulkProductsPage() {
       for (const file of Array.from(files)) {
         const form = new FormData();
         form.append('file', file);
-        form.append('folder', 'stellar-mart/products');
+        form.append('folder', 'vestro-wear/products/bulk');
 
         const res = await fetch('/api/admin/media', {
           method: 'POST',

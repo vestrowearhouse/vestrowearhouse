@@ -106,6 +106,7 @@ export default function AdminBannersPage() {
 
       const uploadData = new FormData();
       uploadData.append('file', fileToUpload, file.name);
+      uploadData.append('folder', 'vestro-wear/banners');
 
       const res = await fetch('/api/admin/media', {
         method: 'POST',

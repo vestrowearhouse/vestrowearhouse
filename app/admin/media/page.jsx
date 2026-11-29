@@ -27,6 +27,7 @@ export default function MediaPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [mediaType, setMediaType] = useState('all');
   const [selectedFolder, setSelectedFolder] = useState('all');
+  const [uploadFolder, setUploadFolder] = useState('vestro-wear/general');
   const [availableFolders, setAvailableFolders] = useState(['all']);
   const [mediaFiles, setMediaFiles] = useState([]);
   const [totalStorageBytes, setTotalStorageBytes] = useState(0);
@@ -40,6 +41,9 @@ export default function MediaPage() {
 
   useEffect(() => {
     fetchMedia();
+    if (selectedFolder && selectedFolder !== 'all' && selectedFolder !== '(root)') {
+      setUploadFolder(selectedFolder);
+    }
   }, [selectedFolder]);
 
   const fetchMedia = async (isManualRefresh = false) => {
@@ -81,11 +85,11 @@ export default function MediaPage() {
 
     const formData = new FormData();
     formData.append('file', file);
-    if (selectedFolder && selectedFolder !== 'all') {
-      formData.append('folder', selectedFolder);
-    } else {
-      formData.append('folder', 'stellar-mart');
-    }
+    const targetFolder =
+      uploadFolder && uploadFolder !== 'all' && uploadFolder !== '(root)'
+        ? uploadFolder
+        : 'vestro-wear/general';
+    formData.append('folder', targetFolder);
 
     setIsUploading(true);
     try {
@@ -191,7 +195,25 @@ export default function MediaPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={uploadFolder}
+            onChange={(e) => setUploadFolder(e.target.value)}
+            aria-label="Target Cloudinary folder"
+            className="px-3 py-2 bg-white hover:bg-gray-50 text-gray-700 rounded-xl border border-gray-200 shadow-sm text-xs sm:text-sm font-medium focus:outline-none focus:border-black"
+            title="Choose which Cloudinary folder new uploads are saved into"
+          >
+            <option value="vestro-wear/general">Folder: vestro-wear/general</option>
+            <option value="vestro-wear/products">Folder: vestro-wear/products</option>
+            <option value="vestro-wear/products/variants">Folder: vestro-wear/products/variants</option>
+            <option value="vestro-wear/products/bulk">Folder: vestro-wear/products/bulk</option>
+            <option value="vestro-wear/categories">Folder: vestro-wear/categories</option>
+            <option value="vestro-wear/banners">Folder: vestro-wear/banners</option>
+            <option value="vestro-wear/brands">Folder: vestro-wear/brands</option>
+            <option value="vestro-wear/logo">Folder: vestro-wear/logo</option>
+            <option value="vestro-wear/reviews">Folder: vestro-wear/reviews</option>
+          </select>
+
           <button
             onClick={() => fetchMedia(true)}
             disabled={isRefreshing || isLoading}
@@ -239,7 +261,7 @@ export default function MediaPage() {
                 </span>
               </div>
               <p className="text-xs md:text-sm text-neutral-400 mt-0.5">
-                Cloud Name: <span className="font-mono font-bold text-white">{usageStats?.cloudName || 'do56bvtzt'}</span> •{' '}
+                Cloud Name: <span className="font-mono font-bold text-white">{usageStats?.cloudName || 'Configured'}</span> •{' '}
                 Total Assets: <span className="font-bold text-white">{usageStats?.objectsCount || mediaFiles.length} files</span> •{' '}
                 Storage: <span className="font-bold text-white">{formatStorageSize(totalStorageBytes)}</span>
               </p>

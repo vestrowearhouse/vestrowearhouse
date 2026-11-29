@@ -5,7 +5,7 @@
  * 🔒 Requires authenticated user session
  */
 import { NextResponse } from 'next/server';
-import { uploadToCloudinary } from '@/lib/cloudinary';
+import { uploadToCloudinary, CLOUDINARY_FOLDERS, normalizeCloudinaryFolder } from '@/lib/cloudinary';
 import { verifyUserToken, verifyAdminToken } from '@/lib/secureJwt';
 
 export const dynamic = 'force-dynamic';
@@ -30,7 +30,7 @@ export async function POST(request) {
 
     const formData = await request.formData();
     const file = formData.get('file');
-    const folder = formData.get('folder') || 'stellar-mart/reviews';
+    const folder = normalizeCloudinaryFolder(formData.get('folder') || CLOUDINARY_FOLDERS.REVIEWS);
 
     if (!file || typeof file === 'string') {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 });

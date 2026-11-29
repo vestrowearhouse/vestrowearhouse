@@ -2,9 +2,9 @@ import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { checkAdminAccess } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
-import { getCache, setCache, clearCache, clearCacheByPrefix } from '@/lib/api-cache';
+import { cacheHeaders, getCache, setCache, clearCache, clearCacheByPrefix } from '@/lib/api-cache';
 import { reportApiError } from '@/lib/pageLogger';
-import { autoPurgeAffected } from '@/lib/cacheManager';
+import { autoPurgeAffected, getRuntimeCacheTtl } from '@/lib/cacheManager';
 import { ensureCloudinaryImageUrl } from '@/lib/cloudinary';
 
 export const dynamic = 'force-dynamic';
@@ -28,13 +28,27 @@ const buildCategoryTree = (categories, parentId = null) => {
   return tree;
 };
 
-// GET - Fetch all categories (Always fresh, no stale caching)
+// GET - Fetch categories (cached on storefront, uncached when admin or timestamp busting is passed)
 export async function GET(request) {
   try {
     const supabase = getSupabaseClient();
     const { searchParams } = new URL(request.url);
     const status = searchParams.get('status'); // Optional filter
     const nested = searchParams.get('nested') === 'true';
+    const isFreshRequest = searchParams.get('admin') === 'true' || Boolean(searchParams.get('t'));
+
+    const ttl = !isFreshRequest ? await getRuntimeCacheTtl('categoriesSeconds', 300) : 0;
+    const cacheKey = `categories:${status || 'all'}:${nested ? 'nested' : 'flat'}`;
+
+    if (!isFreshRequest && ttl > 0) {
+      const cached = getCache(cacheKey);
+      if (cached) {
+        return NextResponse.json(
+          { categories: cached },
+          { status: 200, headers: cacheHeaders(ttl, Math.max(ttl * 3, 300)) }
+        );
+      }
+    }
 
     let query = supabase
       .from('categories')
@@ -53,6 +67,14 @@ export async function GET(request) {
     if (error) throw error;
 
     const result = nested ? buildCategoryTree(categories || []) : (categories || []);
+
+    if (!isFreshRequest && ttl > 0) {
+      setCache(cacheKey, result, ttl);
+      return NextResponse.json(
+        { categories: result },
+        { status: 200, headers: cacheHeaders(ttl, Math.max(ttl * 3, 300)) }
+      );
+    }
 
     return NextResponse.json(
       { categories: result },
@@ -119,7 +141,10 @@ export async function POST(request) {
     const parentId = (data.parent_id && isValidUUID(data.parent_id)) ? data.parent_id : null;
 
     const normalizedImage = data.image?.trim()
-      ? await ensureCloudinaryImageUrl(data.image.trim(), { folder: 'vestro-wear/categories' })
+      ? await ensureCloudinaryImageUrl(data.image.trim(), {
+          folder: 'vestro-wear/categories',
+          mirrorExternal: true,
+        })
       : null;
 
     const newCategory = {

@@ -45,6 +45,7 @@ export default function VariantTable({ variants = [], onChange, disabled = false
     try {
       const formData = new FormData();
       formData.append('file', file);
+      formData.append('folder', 'vestro-wear/products/variants');
       
       // Admin media endpoint
       let res = await fetch('/api/admin/media', { method: 'POST', body: formData });

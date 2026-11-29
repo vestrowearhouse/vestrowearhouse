@@ -94,7 +94,10 @@ export async function POST(request) {
       }
 
       const normalizedImage = item.image
-        ? await ensureCloudinaryImageUrl(String(item.image).trim(), { folder: 'vestro-wear/categories' })
+        ? await ensureCloudinaryImageUrl(String(item.image).trim(), {
+            folder: 'vestro-wear/categories',
+            mirrorExternal: true,
+          })
         : null;
 
       validCategories.push({

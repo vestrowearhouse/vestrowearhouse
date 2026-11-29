@@ -19,7 +19,8 @@ import {
   ChevronLeft,
   ChevronRight,
   RotateCcw,
-  Filter
+  Filter,
+  Upload
 } from 'lucide-react';
 
 // --- Helper Functions ---
@@ -98,6 +99,31 @@ const CategoryModal = ({ category, categories, onSave, onCancel, isSaving = fals
   });
   const [isSlugCustom, setIsSlugCustom] = useState(Boolean(category?.slug));
   const [isGeneratingIcon, setIsGeneratingIcon] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const catFileInputRef = useRef(null);
+
+  const handleCategoryImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingImage(true);
+    try {
+      const uploadData = new FormData();
+      uploadData.append('file', file);
+      uploadData.append('folder', 'vestro-wear/categories');
+      const res = await fetch('/api/admin/media', { method: 'POST', body: uploadData });
+      const data = await res.json();
+      if (res.ok && data.url) {
+        setFormData(prev => ({ ...prev, image: data.url }));
+      } else {
+        alert(data.error || 'Failed to upload category image');
+      }
+    } catch (err) {
+      alert('Error uploading image: ' + err.message);
+    } finally {
+      setUploadingImage(false);
+      if (catFileInputRef.current) catFileInputRef.current.value = '';
+    }
+  };
 
   const handleGenerateAIIcons = async () => {
     if (!formData.name) {
@@ -284,15 +310,33 @@ const CategoryModal = ({ category, categories, onSave, onCancel, isSaving = fals
 
             {formData.iconType === 'image' && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Image URL</label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-sm font-medium text-gray-700">Category Image (Cloudinary)</label>
+                  <input
+                    type="file"
+                    ref={catFileInputRef}
+                    onChange={handleCategoryImageUpload}
+                    accept="image/*"
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => catFileInputRef.current?.click()}
+                    disabled={uploadingImage}
+                    className="text-xs bg-white border border-gray-300 hover:bg-gray-100 text-gray-800 font-medium px-2.5 py-1 rounded-lg flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                  >
+                    {uploadingImage ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
+                    <span>{uploadingImage ? 'Uploading...' : 'Upload to Cloudinary'}</span>
+                  </button>
+                </div>
                 <input
                   type="text"
-                  placeholder="https://example.com/image.png"
+                  placeholder="https://res.cloudinary.com/... or upload above"
                   value={formData.image}
                   onChange={(e) => setFormData({ ...formData, image: e.target.value })}
                   className="w-full bg-white border border-gray-300 rounded-lg px-4 py-2.5 text-gray-900 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition-all"
                 />
-                <p className="text-xs text-gray-500 mt-1">Paste a link to your custom category picture.</p>
+                <p className="text-xs text-gray-500 mt-1">Upload an image directly (saved under vestro-wear/categories) or paste an image URL.</p>
                 {formData.image && (
                   <div className="mt-2 w-16 h-16 border rounded-lg overflow-hidden bg-white">
                     <img src={formData.image} alt="Preview" className="w-full h-full object-cover" />

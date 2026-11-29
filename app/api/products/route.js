@@ -305,20 +305,23 @@ export async function POST(request) {
     // Always nullify vendor_id (Direct-to-consumer store model)
     body.vendor_id = null;
 
-    // Normalize featuredImage, gallery images, and variant images to Cloudinary (data URIs & any legacy Supabase URLs)
+    // Normalize featuredImage, gallery images, and variant images to Cloudinary (data URIs, Supabase URLs, or external URLs)
     if (body.featuredImage) {
       body.featuredImage = await ensureCloudinaryImageUrl(body.featuredImage, {
         folder: 'vestro-wear/products',
+        mirrorExternal: true,
       });
     }
     if (Array.isArray(body.images)) {
       body.images = await ensureCloudinaryImageList(body.images, {
         folder: 'vestro-wear/products',
+        mirrorExternal: true,
       });
     }
     if (Array.isArray(body.variants) && body.variants.length > 0) {
       body.variants = await ensureCloudinaryImageList(body.variants, {
         folder: 'vestro-wear/products/variants',
+        mirrorExternal: true,
       });
     }
 

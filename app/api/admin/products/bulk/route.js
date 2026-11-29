@@ -4,7 +4,11 @@ import { logActivity } from '@/lib/logger';
 import { clearCache, clearCacheByPrefix } from '@/lib/api-cache';
 import { revalidatePath } from 'next/cache';
 import { updateProductEmbedding } from '@/lib/ai-embeddings';
-import { uploadToCloudinary } from '@/lib/cloudinary';
+import {
+  ensureCloudinaryImageUrl,
+  ensureCloudinaryImageList,
+  CLOUDINARY_FOLDERS,
+} from '@/lib/cloudinary';
 import { adminSupabase } from '@/lib/dbExplorer';
 import { assignProductAndVariantSKUs } from '@/lib/skuServer';
 
@@ -117,28 +121,17 @@ export async function POST(request) {
         rawImages = [item.image.trim()];
       }
 
-      let images = [];
-      for (const img of rawImages) {
-        if (typeof img === 'string' && img.startsWith('data:')) {
-          try {
-            const upRes = await uploadToCloudinary(img, { folder: 'stellar-mart/bulk-products' });
-            images.push(upRes.url);
-          } catch (e) {
-            console.error('Failed to upload base64 in bulk:', e);
-          }
-        } else if (img) {
-          images.push(img);
-        }
-      }
+      const images = await ensureCloudinaryImageList(rawImages, {
+        folder: CLOUDINARY_FOLDERS.PRODUCTS_BULK,
+        mirrorExternal: true,
+      });
 
       let featuredImage = item.featuredImage || item.featured_image || (images.length > 0 ? images[0] : null);
-      if (typeof featuredImage === 'string' && featuredImage.startsWith('data:')) {
-        try {
-          const upRes = await uploadToCloudinary(featuredImage, { folder: 'stellar-mart/bulk-products' });
-          featuredImage = upRes.url;
-        } catch (e) {
-          console.error('Failed to upload base64 featuredImage in bulk:', e);
-        }
+      if (typeof featuredImage === 'string' && featuredImage.trim()) {
+        featuredImage = await ensureCloudinaryImageUrl(featuredImage, {
+          folder: CLOUDINARY_FOLDERS.PRODUCTS_BULK,
+          mirrorExternal: true,
+        });
       }
 
       // Tags formatting

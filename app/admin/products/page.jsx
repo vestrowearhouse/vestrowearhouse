@@ -128,7 +128,7 @@ export default function ProductsPage() {
         // Upload directly to Cloudinary via admin media API
         const form = new FormData();
         form.append('file', file);
-        form.append('folder', 'stellar-mart/products');
+        form.append('folder', 'vestro-wear/products');
 
         const res = await fetch('/api/admin/media', {
           method: 'POST',

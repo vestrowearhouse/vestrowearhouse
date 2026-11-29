@@ -75,9 +75,13 @@ export async function POST(request) {
 
     const normalizedImage = await ensureCloudinaryImageUrl(data.image, {
       folder: 'vestro-wear/banners',
+      mirrorExternal: true,
     });
     const normalizedMobileImage = data.mobile_image
-      ? await ensureCloudinaryImageUrl(data.mobile_image, { folder: 'vestro-wear/banners' })
+      ? await ensureCloudinaryImageUrl(data.mobile_image, {
+          folder: 'vestro-wear/banners',
+          mirrorExternal: true,
+        })
       : undefined;
 
     const { data: createdBanner, error } = await supabase

@@ -4,7 +4,7 @@ import { checkAdminAccess, ROLES } from '@/lib/auth';
 import { adminSupabase } from '@/lib/dbExplorer';
 import { logActivity } from '@/lib/logger';
 import { clearCache, clearCacheByPrefix } from '@/lib/api-cache';
-import { uploadToCloudinary } from '@/lib/cloudinary';
+import { ensureCloudinaryImageUrl, CLOUDINARY_FOLDERS } from '@/lib/cloudinary';
 import connectMongo from '@/lib/mongodb';
 import { Brand } from '@/lib/models';
 
@@ -163,12 +163,11 @@ export async function POST(request) {
     }
 
     let logoUrl = typeof body.logo === 'string' ? body.logo.trim() : '';
-    if (logoUrl.startsWith('data:image/')) {
-      const uploaded = await uploadToCloudinary(logoUrl, {
-        folder: 'stellar-mart/brands',
-        resourceType: 'image',
+    if (logoUrl) {
+      logoUrl = await ensureCloudinaryImageUrl(logoUrl, {
+        folder: CLOUDINARY_FOLDERS.BRANDS,
+        mirrorExternal: true,
       });
-      logoUrl = uploaded.url;
     }
 
     const created = await Brand.create({
@@ -249,12 +248,11 @@ export async function PATCH(request) {
 
     if (body.logo !== undefined) {
       let logoUrl = typeof body.logo === 'string' ? body.logo.trim() : '';
-      if (logoUrl.startsWith('data:image/')) {
-        const uploaded = await uploadToCloudinary(logoUrl, {
-          folder: 'stellar-mart/brands',
-          resourceType: 'image',
+      if (logoUrl) {
+        logoUrl = await ensureCloudinaryImageUrl(logoUrl, {
+          folder: CLOUDINARY_FOLDERS.BRANDS,
+          mirrorExternal: true,
         });
-        logoUrl = uploaded.url;
       }
       existing.logo = logoUrl;
     }

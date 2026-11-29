@@ -64,7 +64,10 @@ export async function PUT(request, { params }) {
 
     const normalizedImage =
       data.image !== undefined && data.image
-        ? await ensureCloudinaryImageUrl(data.image, { folder: 'vestro-wear/categories' })
+        ? await ensureCloudinaryImageUrl(data.image, {
+            folder: 'vestro-wear/categories',
+            mirrorExternal: true,
+          })
         : null;
 
     const updateData = {

@@ -29,12 +29,18 @@ export async function PUT(request, { params }) {
     if (data.title !== undefined) updatePayload.title = data.title;
     if (data.image !== undefined) {
       updatePayload.image = data.image
-        ? await ensureCloudinaryImageUrl(data.image, { folder: 'vestro-wear/banners' })
+        ? await ensureCloudinaryImageUrl(data.image, {
+            folder: 'vestro-wear/banners',
+            mirrorExternal: true,
+          })
         : data.image;
     }
     if (data.mobile_image !== undefined) {
       updatePayload.mobile_image = data.mobile_image
-        ? await ensureCloudinaryImageUrl(data.mobile_image, { folder: 'vestro-wear/banners' })
+        ? await ensureCloudinaryImageUrl(data.mobile_image, {
+            folder: 'vestro-wear/banners',
+            mirrorExternal: true,
+          })
         : data.mobile_image;
     }
     if (data.link !== undefined) updatePayload.link = data.link;

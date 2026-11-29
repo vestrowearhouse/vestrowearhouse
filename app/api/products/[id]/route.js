@@ -126,13 +126,18 @@ export async function PUT(request, { params }) {
 
     const normalizedImages = await ensureCloudinaryImageList(data.images || [], {
       folder: 'vestro-wear/products',
+      mirrorExternal: true,
     });
     const normalizedFeaturedImage = data.featuredImage
-      ? await ensureCloudinaryImageUrl(data.featuredImage, { folder: 'vestro-wear/products' })
+      ? await ensureCloudinaryImageUrl(data.featuredImage, {
+          folder: 'vestro-wear/products',
+          mirrorExternal: true,
+        })
       : null;
     if (Array.isArray(finalVariants) && finalVariants.length > 0) {
       finalVariants = await ensureCloudinaryImageList(finalVariants, {
         folder: 'vestro-wear/products/variants',
+        mirrorExternal: true,
       });
     }
 

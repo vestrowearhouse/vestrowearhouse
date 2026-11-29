@@ -22,6 +22,7 @@ const DEFAULT_SETTINGS = {
 import { revalidatePath } from 'next/cache';
 import { clearCache, clearCacheByPrefix } from '@/lib/api-cache';
 import { getAdminSupabase } from '@/lib/dbExplorer';
+import { ensureCloudinaryImageUrl, CLOUDINARY_FOLDERS } from '@/lib/cloudinary';
 
 export async function GET(request) {
   try {
@@ -73,9 +74,17 @@ export async function POST(request) {
     // Check if a row exists in settings table
     const { data: existing } = await supabase.from('settings').select('*').limit(1).maybeSingle();
 
+    const normalizedLogoUrl = body.logo_url
+      ? await ensureCloudinaryImageUrl(body.logo_url, {
+          folder: CLOUDINARY_FOLDERS.LOGO,
+          mirrorExternal: true,
+        })
+      : undefined;
+
     const payload = {
       ...DEFAULT_SETTINGS,
       ...body,
+      ...(normalizedLogoUrl !== undefined ? { logo_url: normalizedLogoUrl } : {}),
       id: existing?.id || 'site-settings',
       updated_at: new Date().toISOString()
     };

@@ -114,7 +114,7 @@ export default function SettingsPage() {
 
     const data = new FormData();
     data.append('file', file);
-    data.append('folder', 'stellar-mart/logo');
+    data.append('folder', 'vestro-wear/logo');
 
     setUploadingLogo(true);
     try {

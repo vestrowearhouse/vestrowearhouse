@@ -5,7 +5,12 @@
  */
 import { NextResponse } from 'next/server';
 import { verifyAdminToken } from '@/lib/secureJwt';
-import { uploadToCloudinary, deleteFromCloudinary } from '@/lib/cloudinary';
+import {
+  uploadToCloudinary,
+  deleteFromCloudinary,
+  CLOUDINARY_FOLDERS,
+  normalizeCloudinaryFolder,
+} from '@/lib/cloudinary';
 import { v2 as cloudinary } from 'cloudinary';
 
 export const dynamic = 'force-dynamic';
@@ -79,8 +84,8 @@ export async function GET(request) {
       };
     });
 
-    // Detect unique folders from resources
-    const foldersSet = new Set(['all']);
+    // Include canonical organized Vestro folders alongside existing folders from Cloudinary
+    const foldersSet = new Set(['all', ...Object.values(CLOUDINARY_FOLDERS)]);
     files.forEach(f => {
       if (f.folder) foldersSet.add(f.folder);
     });
@@ -123,7 +128,7 @@ export async function POST(request) {
 
     const formData = await request.formData();
     const file = formData.get('file');
-    const folder = formData.get('folder') || 'stellar-mart';
+    const folder = normalizeCloudinaryFolder(formData.get('folder') || CLOUDINARY_FOLDERS.GENERAL);
 
     if (!file || typeof file === 'string') {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 });
