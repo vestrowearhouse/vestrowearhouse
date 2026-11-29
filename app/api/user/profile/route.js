@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { verifyUserToken } from '@/lib/secureJwt';
+import { ensureCloudinaryImageUrl } from '@/lib/cloudinary';
 
 // Mark this route as dynamic since it reads request.cookies
 export const dynamic = 'force-dynamic';
@@ -92,7 +93,11 @@ export async function PUT(request) {
     const updateData = {};
     if (name !== undefined) updateData.name = typeof name === 'string' ? name.trim() : name;
     if (phone !== undefined) updateData.phone = typeof phone === 'string' ? phone.trim() : phone;
-    if (avatar !== undefined) updateData.avatar = avatar;
+    if (avatar !== undefined) {
+      updateData.avatar = avatar
+        ? await ensureCloudinaryImageUrl(avatar, { folder: 'vestro-wear/avatars' })
+        : avatar;
+    }
     if (address !== undefined) {
       if (typeof address === 'object' && address !== null) {
         updateData.address = address.street ? `${address.street}${address.city ? ', ' + address.city : ''}` : JSON.stringify(address);

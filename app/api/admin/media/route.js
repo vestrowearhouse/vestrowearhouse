@@ -99,7 +99,7 @@ export async function GET(request) {
           creditsLimit: usageResult.credits?.limit || 25,
           creditsUsedPercent: usageResult.credits?.used_percent || 0,
           objectsCount: usageResult.objects?.usage || files.length,
-          cloudName: process.env.CLOUDINARY_CLOUD_NAME || 'do56bvtzt',
+          cloudName: process.env.CLOUDINARY_CLOUD_NAME || null,
         } : null,
       },
       {

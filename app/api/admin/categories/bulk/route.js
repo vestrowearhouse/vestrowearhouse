@@ -4,6 +4,7 @@ import { logActivity } from '@/lib/logger';
 import { clearCache, clearCacheByPrefix } from '@/lib/api-cache';
 import { revalidatePath } from 'next/cache';
 import { adminSupabase } from '@/lib/dbExplorer';
+import { ensureCloudinaryImageUrl } from '@/lib/cloudinary';
 
 export const dynamic = 'force-dynamic';
 
@@ -92,13 +93,17 @@ export async function POST(request) {
         parentReference = parentReference.trim();
       }
 
+      const normalizedImage = item.image
+        ? await ensureCloudinaryImageUrl(String(item.image).trim(), { folder: 'vestro-wear/categories' })
+        : null;
+
       validCategories.push({
         _originalIndex: rowIndex,
         _parentRef: parentReference,
         name,
         slug,
         description: item.description ? String(item.description).trim() : null,
-        image: item.image ? String(item.image).trim() : null,
+        image: normalizedImage,
         parent_id: null, // will be resolved in two passes
         status: item.status === 'inactive' ? 'inactive' : 'active',
         sort_order: !isNaN(parseInt(item.sort_order || item.sortOrder)) ? parseInt(item.sort_order || item.sortOrder) : 0,

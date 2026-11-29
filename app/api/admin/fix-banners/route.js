@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { clearCacheByPrefix } from '@/lib/api-cache';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { getAdminSupabase } from '@/lib/dbExplorer';
+import { uploadToCloudinary } from '@/lib/cloudinary';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,8 +25,12 @@ export async function GET(request) {
     for (const banner of (banners || [])) {
       const currentImg = banner.image || '';
       
-      // If image is an external google thumbnail or needs migration to Supabase storage
-      if (currentImg.includes('gstatic.com') || currentImg.includes('encrypted-tbn0')) {
+      // If image is an external google thumbnail or stored in Supabase Storage, migrate to Cloudinary
+      if (
+        currentImg.includes('gstatic.com') ||
+        currentImg.includes('encrypted-tbn0') ||
+        /supabase\.co\/storage\//i.test(currentImg)
+      ) {
         try {
           const res = await fetch(currentImg, {
             headers: {
@@ -36,21 +41,15 @@ export async function GET(request) {
           if (res.ok) {
             const arrayBuffer = await res.arrayBuffer();
             const buffer = Buffer.from(arrayBuffer);
-            const fileName = `banners/banner-${banner.position || 0}-${Date.now()}.jpg`;
+            const mimeType = res.headers.get('content-type') || 'image/jpeg';
 
-            const { error: uploadError } = await supabase.storage
-              .from('product-images')
-              .upload(fileName, buffer, {
-                contentType: 'image/jpeg',
-                upsert: true
+            try {
+              const uploaded = await uploadToCloudinary(buffer, {
+                folder: 'vestro-wear/banners',
+                resourceType: 'image',
+                mimeType,
               });
-
-            if (!uploadError) {
-              const { data: publicUrlData } = supabase.storage
-                .from('product-images')
-                .getPublicUrl(fileName);
-
-              const newUrl = publicUrlData.publicUrl;
+              const newUrl = uploaded.url;
 
               // Also provide clean default titles if missing
               let title = banner.title;
@@ -85,8 +84,8 @@ export async function GET(request) {
               } else {
                 results.push({ id: banner.id, error: updateError.message });
               }
-            } else {
-              results.push({ id: banner.id, uploadError: uploadError.message });
+            } catch (uploadErr) {
+              results.push({ id: banner.id, uploadError: uploadErr.message });
             }
           }
         } catch (fetchErr) {

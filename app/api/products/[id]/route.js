@@ -7,6 +7,7 @@ import { assignProductAndVariantSKUs } from '@/lib/skuServer';
 import { logActivity } from '@/lib/logger';
 import { reportApiError } from '@/lib/pageLogger';
 import { autoPurgeAffected } from '@/lib/cacheManager';
+import { ensureCloudinaryImageUrl, ensureCloudinaryImageList } from '@/lib/cloudinary';
 
 // Lazy initialize Supabase client
 const getSupabaseClient = () => {
@@ -123,6 +124,18 @@ export async function PUT(request, { params }) {
       }
     }
 
+    const normalizedImages = await ensureCloudinaryImageList(data.images || [], {
+      folder: 'vestro-wear/products',
+    });
+    const normalizedFeaturedImage = data.featuredImage
+      ? await ensureCloudinaryImageUrl(data.featuredImage, { folder: 'vestro-wear/products' })
+      : null;
+    if (Array.isArray(finalVariants) && finalVariants.length > 0) {
+      finalVariants = await ensureCloudinaryImageList(finalVariants, {
+        folder: 'vestro-wear/products/variants',
+      });
+    }
+
     // Construct strict payload to match DB schema
     const updateData = {
       name: data.name,
@@ -143,8 +156,8 @@ export async function PUT(request, { params }) {
       sku: finalSku,
       brand: data.brand || null,
       tags: data.tags || [],
-      images: data.images || [],
-      featuredImage: data.featuredImage || null,
+      images: normalizedImages,
+      featuredImage: normalizedFeaturedImage,
       isFeatured: data.isFeatured || false,
       isNewArrival: data.isNewArrival || false,
       isBestSeller: data.isBestSeller || false,

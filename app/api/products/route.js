@@ -7,6 +7,7 @@ import { cacheHeaders, getCache, setCache } from '@/lib/api-cache';
 import { getRuntimeCacheTtl } from '@/lib/cacheManager';
 import { assignProductAndVariantSKUs } from '@/lib/skuServer';
 import { autoPurgeAffected } from '@/lib/cacheManager';
+import { ensureCloudinaryImageUrl, ensureCloudinaryImageList } from '@/lib/cloudinary';
 
 export const dynamic = 'force-dynamic';
 
@@ -304,30 +305,21 @@ export async function POST(request) {
     // Always nullify vendor_id (Direct-to-consumer store model)
     body.vendor_id = null;
 
-    // Automatically upload any base64 images to Cloudinary to prevent database & bandwidth bloat
-    if (typeof body.featuredImage === 'string' && body.featuredImage.startsWith('data:')) {
-      try {
-        const uploadRes = await uploadToCloudinary(body.featuredImage, { folder: 'stellar-mart/products' });
-        body.featuredImage = uploadRes.url;
-      } catch (uploadErr) {
-        console.error('Failed to upload base64 featuredImage to Cloudinary:', uploadErr);
-      }
+    // Normalize featuredImage, gallery images, and variant images to Cloudinary (data URIs & any legacy Supabase URLs)
+    if (body.featuredImage) {
+      body.featuredImage = await ensureCloudinaryImageUrl(body.featuredImage, {
+        folder: 'vestro-wear/products',
+      });
     }
     if (Array.isArray(body.images)) {
-      body.images = await Promise.all(
-        body.images.map(async (img) => {
-          if (typeof img === 'string' && img.startsWith('data:')) {
-            try {
-              const uploadRes = await uploadToCloudinary(img, { folder: 'stellar-mart/products' });
-              return uploadRes.url;
-            } catch (uploadErr) {
-              console.error('Failed to upload base64 images item to Cloudinary:', uploadErr);
-              return img;
-            }
-          }
-          return img;
-        })
-      );
+      body.images = await ensureCloudinaryImageList(body.images, {
+        folder: 'vestro-wear/products',
+      });
+    }
+    if (Array.isArray(body.variants) && body.variants.length > 0) {
+      body.variants = await ensureCloudinaryImageList(body.variants, {
+        folder: 'vestro-wear/products/variants',
+      });
     }
 
     const supabase = getSupabaseAdmin();

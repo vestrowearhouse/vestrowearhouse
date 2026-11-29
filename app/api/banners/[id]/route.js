@@ -4,6 +4,7 @@ import { verifyAdminToken } from '@/lib/secureJwt';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { clearCacheByPrefix } from '@/lib/api-cache';
 import { autoPurgeAffected } from '@/lib/cacheManager';
+import { ensureCloudinaryImageUrl } from '@/lib/cloudinary';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,7 +27,16 @@ export async function PUT(request, { params }) {
       updated_at: new Date().toISOString()
     };
     if (data.title !== undefined) updatePayload.title = data.title;
-    if (data.image !== undefined) updatePayload.image = data.image;
+    if (data.image !== undefined) {
+      updatePayload.image = data.image
+        ? await ensureCloudinaryImageUrl(data.image, { folder: 'vestro-wear/banners' })
+        : data.image;
+    }
+    if (data.mobile_image !== undefined) {
+      updatePayload.mobile_image = data.mobile_image
+        ? await ensureCloudinaryImageUrl(data.mobile_image, { folder: 'vestro-wear/banners' })
+        : data.mobile_image;
+    }
     if (data.link !== undefined) updatePayload.link = data.link;
     if (data.position !== undefined) updatePayload.position = parseInt(data.position) || 0;
     if (data.status !== undefined) updatePayload.status = data.status;

@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { getCache, setCache, clearCache, clearCacheByPrefix } from '@/lib/api-cache';
 import { reportApiError } from '@/lib/pageLogger';
 import { autoPurgeAffected } from '@/lib/cacheManager';
+import { ensureCloudinaryImageUrl } from '@/lib/cloudinary';
 
 export const dynamic = 'force-dynamic';
 
@@ -117,11 +118,15 @@ export async function POST(request) {
     const isValidUUID = (id) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
     const parentId = (data.parent_id && isValidUUID(data.parent_id)) ? data.parent_id : null;
 
+    const normalizedImage = data.image?.trim()
+      ? await ensureCloudinaryImageUrl(data.image.trim(), { folder: 'vestro-wear/categories' })
+      : null;
+
     const newCategory = {
       name: data.name.trim(),
       slug: slug,
       description: data.description?.trim() || null,
-      image: data.image?.trim() || null,
+      image: normalizedImage,
       parent_id: parentId,
       status: data.status === 'inactive' ? 'inactive' : 'active',
       sort_order: Number(data.sort_order) || 0,

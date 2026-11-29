@@ -4,6 +4,7 @@ import { verifyAdminToken } from '@/lib/secureJwt';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { cacheHeaders, getCache, setCache, clearCacheByPrefix } from '@/lib/api-cache';
 import { autoPurgeAffected, getRuntimeCacheTtl } from '@/lib/cacheManager';
+import { ensureCloudinaryImageUrl } from '@/lib/cloudinary';
 
 export const dynamic = 'force-dynamic';
 
@@ -72,11 +73,19 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Image URL is required' }, { status: 400 });
     }
 
+    const normalizedImage = await ensureCloudinaryImageUrl(data.image, {
+      folder: 'vestro-wear/banners',
+    });
+    const normalizedMobileImage = data.mobile_image
+      ? await ensureCloudinaryImageUrl(data.mobile_image, { folder: 'vestro-wear/banners' })
+      : undefined;
+
     const { data: createdBanner, error } = await supabase
       .from('banners')
       .insert([{
         title: data.title || null,
-        image: data.image,
+        image: normalizedImage,
+        ...(normalizedMobileImage !== undefined ? { mobile_image: normalizedMobileImage } : {}),
         link: data.link || null,
         position: parseInt(data.position) || 0,
         status: data.status || 'active'

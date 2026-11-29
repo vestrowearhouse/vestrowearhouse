@@ -5,6 +5,7 @@ import { verifyAdminToken } from '@/lib/secureJwt';
 import { revalidatePath } from 'next/cache';
 import { clearCache, clearCacheByPrefix } from '@/lib/api-cache';
 import { autoPurgeAffected } from '@/lib/cacheManager';
+import { ensureCloudinaryImageUrl } from '@/lib/cloudinary';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,11 +62,16 @@ export async function PUT(request, { params }) {
 
     const parentId = (data.parent_id && isValidUUID(data.parent_id)) ? data.parent_id : null;
 
+    const normalizedImage =
+      data.image !== undefined && data.image
+        ? await ensureCloudinaryImageUrl(data.image, { folder: 'vestro-wear/categories' })
+        : null;
+
     const updateData = {
       name: data.name?.trim(),
       slug: data.slug?.trim(),
       description: data.description !== undefined ? (data.description ? data.description.trim() : null) : null,
-      image: data.image !== undefined ? (data.image ? data.image.trim() : null) : null,
+      image: normalizedImage,
       parent_id: parentId,
       status: data.status === 'inactive' ? 'inactive' : 'active',
       sort_order: data.sort_order !== undefined ? Number(data.sort_order) || 0 : 0,
