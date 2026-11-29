@@ -17,11 +17,10 @@ const inter = Inter({
   adjustFontFallback: true,
 });
 
-// Lazily load chatbot and login modal – they are never visible on first paint
+// Lazily load chatbot and non-critical helpers – they are never visible on first paint
 const AIChatbot = dynamic(() => import('./components/AIChatbot'), { ssr: false });
 const WhatsAppFloatingButton = dynamic(() => import('./components/WhatsAppFloatingButton'), { ssr: false });
 const ServiceWorkerRegister = dynamic(() => import('./components/ServiceWorkerRegister'), { ssr: false });
-const LoginModal = dynamic(() => import('./components/LoginModal'), { ssr: false });
 const ChunkErrorHandler = dynamic(() => import('./components/ChunkErrorHandler'), { ssr: false });
 
 // Cache the layout for 60 seconds - revalidate on-demand via API
@@ -131,7 +130,6 @@ export default function RootLayout({ children }) {
               {children}
             </main>
           </UserLayoutWrapper>
-          <LoginModal />
           <AIChatbot />
           <WhatsAppFloatingButton />
         </AuthProvider>

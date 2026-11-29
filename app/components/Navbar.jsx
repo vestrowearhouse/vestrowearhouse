@@ -56,7 +56,7 @@ function formatNavCategoryLabel(name) {
 
 export default function Navbar() {
   const { cartCount, cartTotal } = useCart();
-  const { user, logout, openLoginModal } = useAuth();
+  const { user, logout } = useAuth();
   const { wishlistCount } = useWishlist();
   const router = useRouter();
   const pathname = usePathname();
@@ -421,12 +421,12 @@ export default function Navbar() {
                   </div>
                 </div>
               ) : (
-                <button
-                  onClick={openLoginModal}
+                <Link
+                  href="/login"
                   className="hidden sm:inline-flex items-center text-xs font-semibold tracking-wider uppercase text-neutral-800 hover:text-black py-2 px-3 transition-colors"
                 >
                   Sign In
-                </button>
+                </Link>
               )}
 
             </div>
@@ -671,12 +671,13 @@ export default function Navbar() {
                 </button>
               </div>
             ) : (
-              <button
-                onClick={() => { closeMobileDrawer(); openLoginModal(); }}
-                className="w-full py-2.5 bg-black text-white text-xs font-bold uppercase tracking-wider text-center active:scale-[0.98] transition-transform"
+              <Link
+                href="/login"
+                onClick={closeMobileDrawer}
+                className="block w-full py-2.5 bg-black text-white text-xs font-bold uppercase tracking-wider text-center active:scale-[0.98] transition-transform"
               >
                 Sign In / Register
-              </button>
+              </Link>
             )}
           </div>
         </div>
@@ -739,13 +740,13 @@ export default function Navbar() {
                 <span className="text-[10px] tracking-wider uppercase font-semibold">Account</span>
               </Link>
             ) : (
-              <button 
-                onClick={openLoginModal} 
+              <Link 
+                href="/login"
                 className="flex flex-col items-center gap-1 text-neutral-500 hover:text-black cursor-pointer"
               >
                 <User className="w-5 h-5" />
                 <span className="text-[10px] tracking-wider uppercase font-semibold">Sign In</span>
-              </button>
+              </Link>
             )}
           </div>
         </div>

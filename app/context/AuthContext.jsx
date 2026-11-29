@@ -145,10 +145,6 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
-  const openLoginModal = () => setIsLoginModalOpen(true);
-  const closeLoginModal = () => setIsLoginModalOpen(false);
-
   return (
     <AuthContext.Provider value={{ 
       user, 
@@ -157,10 +153,7 @@ export function AuthProvider({ children }) {
       login, 
       logout, 
       checkAuth, 
-      loginWithGoogle,
-      isLoginModalOpen,
-      openLoginModal,
-      closeLoginModal
+      loginWithGoogle
     }}>
       {children}
     </AuthContext.Provider>
