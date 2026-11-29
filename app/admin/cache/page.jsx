@@ -5,12 +5,15 @@ import Link from 'next/link';
 import {
   Activity,
   AlertTriangle,
+  CalendarClock,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
   FileText,
+  Flame,
   FolderTree,
+  Gauge,
   Globe,
   HardDrive,
   History,
@@ -20,6 +23,7 @@ import {
   Package,
   RefreshCw,
   RotateCcw,
+  Save,
   Search,
   Settings,
   ShieldAlert,
@@ -39,8 +43,16 @@ const QUICK_SCOPE_CARDS = [
   { id: 'settings', label: 'Settings', desc: 'Store metadata & global layout', Icon: Settings },
 ];
 
+const TTL_FIELDS = [
+  { key: 'homeSeconds', label: 'Home API (/api/home)', hint: 'Default 300s' },
+  { key: 'productsSeconds', label: 'Products API (/api/products)', hint: 'Default 300s' },
+  { key: 'bannersSeconds', label: 'Banners API (/api/banners)', hint: 'Default 300s' },
+  { key: 'flashSaleSeconds', label: 'Flash Sale API (/api/flash-sale)', hint: 'Default 60s' },
+  { key: 'settingsSeconds', label: 'Settings API (/api/settings)', hint: 'Default 86400s' },
+];
+
 function formatDhakaTime(iso) {
-  if (!iso) return 'Never cleared';
+  if (!iso) return 'Never';
   try {
     return new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Asia/Dhaka',
@@ -71,14 +83,18 @@ export default function CachePage() {
   const [historyPage, setHistoryPage] = useState(1);
 
   // Active execution & cooldowns
-  const [runningKey, setRunningKey] = useState(null); // e.g. 'clear_path', 'quick:products', 'purge_product', 'purge_urls', 'clear_all'
+  const [runningKey, setRunningKey] = useState(null);
   const [cooldowns, setCooldowns] = useState({
     clear_all: 0,
     clear_path: 0,
     quick_purge: 0,
     purge_product: 0,
     purge_urls: 0,
+    warm_up: 0,
   });
+
+  // Warm-up report
+  const [lastWarmUp, setLastWarmUp] = useState(null);
 
   // Single product search
   const [productQuery, setProductQuery] = useState('');
@@ -86,14 +102,32 @@ export default function CachePage() {
   const [productSearching, setProductSearching] = useState(false);
   const [productSearchError, setProductSearchError] = useState('');
 
-  // Custom URLs
+  // Custom URL Purge & URL Status Checker
   const [customUrlsInput, setCustomUrlsInput] = useState('');
   const [customUrlsError, setCustomUrlsError] = useState('');
+  const [probeUrlInput, setProbeUrlInput] = useState('/');
+  const [probingUrl, setProbingUrl] = useState(false);
+  const [probeError, setProbeError] = useState('');
+  const [probeResult, setProbeResult] = useState(null);
 
-  // Auto-purge setting saving
-  const [savingAutoPurge, setSavingAutoPurge] = useState(false);
+  // Auto-purge, warm-up & TTL settings
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [ttlForm, setTtlForm] = useState({
+    homeSeconds: '300',
+    productsSeconds: '300',
+    bannersSeconds: '300',
+    flashSaleSeconds: '60',
+    settingsSeconds: '86400',
+  });
 
-  // Danger Zone confirmation modal & toast
+  // Scheduled Purges (Asia/Dhaka)
+  const [schedLabel, setSchedLabel] = useState('');
+  const [schedScope, setSchedScope] = useState('all');
+  const [schedRunAt, setSchedRunAt] = useState('');
+  const [savingSchedule, setSavingSchedule] = useState(false);
+  const [schedError, setSchedError] = useState('');
+
+  // Danger Zone modal & toast
   const [confirmPurgeAllOpen, setConfirmPurgeAllOpen] = useState(false);
   const [toast, setToast] = useState(null);
 
@@ -108,6 +142,17 @@ export default function CachePage() {
     }, 5000);
     return () => clearTimeout(t);
   }, [toast]);
+
+  const syncTtlForm = useCallback((ttl) => {
+    if (!ttl) return;
+    setTtlForm({
+      homeSeconds: String(ttl.homeSeconds ?? 300),
+      productsSeconds: String(ttl.productsSeconds ?? 300),
+      bannersSeconds: String(ttl.bannersSeconds ?? 300),
+      flashSaleSeconds: String(ttl.flashSaleSeconds ?? 60),
+      settingsSeconds: String(ttl.settingsSeconds ?? 86400),
+    });
+  }, []);
 
   const fetchCacheStatus = useCallback(async () => {
     setStatusLoading(true);
@@ -127,6 +172,7 @@ export default function CachePage() {
         throw new Error(data?.error || `Failed to load cache status (HTTP ${res.status})`);
       }
       setStatusData(data);
+      syncTtlForm(data.settings?.ttlSettings);
       setCooldowns((prev) => ({
         ...prev,
         ...(data.cooldown || {}),
@@ -136,7 +182,7 @@ export default function CachePage() {
     } finally {
       setStatusLoading(false);
     }
-  }, [historyQ, historyStatus, historyFrom, historyTo, historyPage]);
+  }, [historyQ, historyStatus, historyFrom, historyTo, historyPage, syncTtlForm]);
 
   useEffect(() => {
     fetchCacheStatus();
@@ -158,7 +204,7 @@ export default function CachePage() {
     return () => clearInterval(timer);
   }, [cooldowns]);
 
-  // Escape key closes Purge All modal
+  // Escape closes Purge All modal
   useEffect(() => {
     if (!confirmPurgeAllOpen) return;
     const onKeyDown = (e) => {
@@ -203,13 +249,16 @@ export default function CachePage() {
         setCustomUrlsInput('');
         setCustomUrlsError('');
       }
+      if (data.warmUpResult) {
+        setLastWarmUp(data.warmUpResult);
+      }
       setConfirmPurgeAllOpen(false);
-      showToast('success', data.message || 'Cache refreshed successfully.');
+      showToast('success', data.message || 'Cache operation completed.');
       fetchCacheStatus();
     } catch {
       showToast(
         'error',
-        'Network error while purging cache. Check your connection and retry.',
+        'Network error while running cache operation. Check your connection and retry.',
         { payload, keyLabel }
       );
     } finally {
@@ -260,27 +309,124 @@ export default function CachePage() {
     executePurge({ action: 'purge_urls', urls: lines }, 'purge_urls');
   };
 
-  const handleToggleAutoPurge = async () => {
-    if (savingAutoPurge || !canPurge) return;
-    const nextVal = !(statusData?.settings?.autoPurgeEnabled !== false);
-    setSavingAutoPurge(true);
+  const handleCheckUrlStatus = async (e) => {
+    e.preventDefault();
+    const clean = probeUrlInput.trim();
+    if (!clean) {
+      setProbeError('Enter a relative path or own-domain URL to inspect.');
+      return;
+    }
+    setProbingUrl(true);
+    setProbeError('');
+    setProbeResult(null);
+    try {
+      const res = await fetch(`/api/admin/cache?inspectUrl=${encodeURIComponent(clean)}`, {
+        credentials: 'include',
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.error || 'URL inspection failed');
+      }
+      setProbeResult(data.probe);
+    } catch (err) {
+      setProbeError(err?.message || 'Failed to inspect URL cache headers');
+    } finally {
+      setProbingUrl(false);
+    }
+  };
+
+  const updateSettingsPatch = async (patch, successMessage) => {
+    if (savingSettings || !canPurge) return;
+    setSavingSettings(true);
     try {
       const res = await fetch('/api/admin/cache', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ autoPurgeEnabled: nextVal }),
+        body: JSON.stringify(patch),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.success) {
-        throw new Error(data?.error || 'Failed to save auto-purge setting');
+        throw new Error(data?.error || 'Failed to save cache settings');
       }
+      showToast('success', successMessage || data.message);
+      fetchCacheStatus();
+    } catch (err) {
+      showToast('error', err?.message || 'Could not update cache settings');
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
+  const handleSaveTtlSettings = (e) => {
+    e.preventDefault();
+    updateSettingsPatch(
+      {
+        ttlSettings: {
+          homeSeconds: Number(ttlForm.homeSeconds || 0),
+          productsSeconds: Number(ttlForm.productsSeconds || 0),
+          bannersSeconds: Number(ttlForm.bannersSeconds || 0),
+          flashSaleSeconds: Number(ttlForm.flashSaleSeconds || 0),
+          settingsSeconds: Number(ttlForm.settingsSeconds || 0),
+        },
+      },
+      'Runtime API cache durations updated.'
+    );
+  };
+
+  const handleAddSchedule = async (e) => {
+    e.preventDefault();
+    setSchedError('');
+    if (!schedLabel.trim() || !schedRunAt) {
+      setSchedError('Provide a schedule label and Asia/Dhaka date & time.');
+      return;
+    }
+    setSavingSchedule(true);
+    try {
+      const res = await fetch('/api/admin/cache', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          action: 'add_schedule',
+          label: schedLabel.trim(),
+          scope: schedScope,
+          runAtDhaka: schedRunAt,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.error || 'Failed to add scheduled purge');
+      }
+      setSchedLabel('');
+      setSchedRunAt('');
       showToast('success', data.message);
       fetchCacheStatus();
     } catch (err) {
-      showToast('error', err?.message || 'Could not update auto-purge setting');
+      setSchedError(err?.message || 'Could not save schedule');
     } finally {
-      setSavingAutoPurge(false);
+      setSavingSchedule(false);
+    }
+  };
+
+  const handleDeleteSchedule = async (scheduleId) => {
+    if (!canPurge || savingSchedule) return;
+    setSavingSchedule(true);
+    try {
+      const res = await fetch('/api/admin/cache', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ action: 'delete_schedule', scheduleId }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) throw new Error(data?.error || 'Delete failed');
+      showToast('success', 'Scheduled purge removed.');
+      fetchCacheStatus();
+    } catch (err) {
+      showToast('error', err?.message || 'Failed to delete schedule');
+    } finally {
+      setSavingSchedule(false);
     }
   };
 
@@ -289,6 +435,8 @@ export default function CachePage() {
   const stats24h = statusData?.stats24h || { total: 0, success: 0, failed: 0, totalAllTime: 0 };
   const mem = statusData?.memoryCache || null;
   const autoPurgeEnabled = statusData?.settings?.autoPurgeEnabled !== false;
+  const warmUpAfterPurge = Boolean(statusData?.settings?.warmUpAfterPurge);
+  const scheduledPurges = statusData?.settings?.scheduledPurges || [];
   const historyItems = statusData?.history?.items || [];
   const historyPagination = statusData?.history?.pagination || {
     page: 1,
@@ -298,6 +446,7 @@ export default function CachePage() {
   };
 
   const homepageDisabled = !canPurge || Boolean(runningKey) || cooldowns.clear_path > 0;
+  const warmUpDisabled = !canPurge || Boolean(runningKey) || cooldowns.warm_up > 0;
   const quickDisabled = !canPurge || Boolean(runningKey) || cooldowns.quick_purge > 0;
   const productPurgeDisabled = !canPurge || Boolean(runningKey) || cooldowns.purge_product > 0;
   const urlsPurgeDisabled = !canPurge || Boolean(runningKey) || cooldowns.purge_urls > 0;
@@ -312,7 +461,7 @@ export default function CachePage() {
             Cache Management
           </h1>
           <p className="text-sm text-neutral-600 mt-1">
-            Control Next.js route revalidation, selective purges, automatic invalidation, and audit history.
+            Control Next.js route revalidation, warm-up, runtime API durations, schedules, and audit history.
           </p>
         </div>
 
@@ -353,12 +502,12 @@ export default function CachePage() {
         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center gap-3 text-sm text-amber-900">
           <ShieldAlert className="w-5 h-5 text-amber-700 shrink-0" />
           <span>
-            Your role (<strong className="uppercase">{statusData.permissions?.role}</strong>) has read-only access. Only Super Admins and Editors can purge caches or change settings.
+            Your role (<strong className="uppercase">{statusData.permissions?.role}</strong>) has read-only access. Only Super Admins and Editors can run purges or modify cache settings.
           </span>
         </div>
       )}
 
-      {/* 1. Status Cards */}
+      {/* 1. Status Cards (Real Metrics Only) */}
       <section aria-label="Cache status overview">
         {statusLoading && !statusData ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -436,7 +585,7 @@ export default function CachePage() {
               </p>
               <p className="text-xs text-neutral-600 mt-1.5">
                 {mem && (mem.hits > 0 || mem.misses > 0)
-                  ? `Instance hits: ${mem.hits} · misses: ${mem.misses}${mem.hitRate !== null ? ` (${mem.hitRate}%)` : ''}`
+                  ? `Instance hits: ${mem.hits} · misses: ${mem.misses}${mem.hitRate !== null ? ` (${mem.hitRate}% hit rate)` : ''}`
                   : 'Live in-memory entries on current server instance'}
               </p>
             </div>
@@ -444,48 +593,107 @@ export default function CachePage() {
         )}
       </section>
 
-      {/* 2. Quick Actions & Single Product Refresh */}
+      {/* 2. Quick Actions, Warm-Up & Single Product Refresh */}
       <section aria-label="Quick cache actions" className="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm space-y-6">
-        {/* Primary Homepage CTA */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-neutral-200">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-6 border-b border-neutral-200">
           <div className="flex items-start gap-4">
             <div className="w-11 h-11 bg-black text-white rounded-xl flex items-center justify-center shrink-0">
               <Globe className="w-5 h-5" />
             </div>
             <div>
               <h2 className="font-black uppercase tracking-wider text-black text-sm">
-                Quick Actions — Storefront Sections
+                Quick Actions — Storefront Sections & Warm-Up
               </h2>
               <p className="text-sm text-neutral-600 mt-1">
-                Refresh the homepage first after banner or drop changes, or clear individual catalog and content scopes below.
+                Refresh the homepage first after banner or drop changes, run a selective section purge, or warm up core routes immediately.
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => executePurge({ action: 'clear_path', path: '/' }, 'clear_path')}
-            disabled={homepageDisabled}
-            className="w-full md:w-auto shrink-0 py-3 px-6 bg-black hover:bg-neutral-800 text-white font-bold uppercase tracking-wider text-xs rounded-xl flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
-          >
-            {runningKey === 'clear_path' ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Refreshing Homepage...
-              </>
-            ) : cooldowns.clear_path > 0 ? (
-              <>
-                <Clock className="w-4 h-4" />
-                Cooldown ({cooldowns.clear_path}s)
-              </>
-            ) : (
-              <>
-                <RefreshCw className="w-4 h-4" />
-                Refresh Homepage
-              </>
-            )}
-          </button>
+          <div className="flex flex-col sm:flex-row gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => executePurge({ action: 'warm_up' }, 'warm_up')}
+              disabled={warmUpDisabled}
+              className="py-3 px-4 border border-black bg-white hover:bg-neutral-100 text-black font-bold uppercase tracking-wider text-xs rounded-xl flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+            >
+              {runningKey === 'warm_up' ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Warming Up...
+                </>
+              ) : cooldowns.warm_up > 0 ? (
+                <>
+                  <Clock className="w-4 h-4" />
+                  Warm-Up ({cooldowns.warm_up}s)
+                </>
+              ) : (
+                <>
+                  <Flame className="w-4 h-4" />
+                  Warm Up Cache
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => executePurge({ action: 'clear_path', path: '/' }, 'clear_path')}
+              disabled={homepageDisabled}
+              className="py-3 px-6 bg-black hover:bg-neutral-800 text-white font-bold uppercase tracking-wider text-xs rounded-xl flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+            >
+              {runningKey === 'clear_path' ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Refreshing Homepage...
+                </>
+              ) : cooldowns.clear_path > 0 ? (
+                <>
+                  <Clock className="w-4 h-4" />
+                  Cooldown ({cooldowns.clear_path}s)
+                </>
+              ) : (
+                <>
+                  <RefreshCw className="w-4 h-4" />
+                  Refresh Homepage
+                </>
+              )}
+            </button>
+          </div>
         </div>
+
+        {/* Last Warm-Up Timings */}
+        {lastWarmUp && Array.isArray(lastWarmUp.results) && (
+          <div className="p-4 rounded-xl bg-neutral-50 border border-neutral-200 space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-black uppercase tracking-wider text-black flex items-center gap-1.5">
+                <Flame className="w-3.5 h-3.5" />
+                Last Cache Warm-Up ({lastWarmUp.succeeded}/{lastWarmUp.total} routes · {lastWarmUp.totalDurationMs} ms)
+              </span>
+              <button
+                type="button"
+                onClick={() => setLastWarmUp(null)}
+                className="text-neutral-600 hover:text-black font-bold"
+              >
+                Hide
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+              {lastWarmUp.results.map((r) => (
+                <div
+                  key={r.path}
+                  className="bg-white px-3 py-2 rounded-lg border border-neutral-200 flex items-center justify-between gap-2"
+                >
+                  <span className="truncate font-mono text-[11px] text-neutral-800" title={r.path}>
+                    {r.path}
+                  </span>
+                  <span className={`shrink-0 font-bold tabular-nums ${r.ok ? 'text-emerald-700' : 'text-red-700'}`}>
+                    {r.status || 'ERR'} · {r.durationMs}ms
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Section Quick Buttons */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -604,117 +812,363 @@ export default function CachePage() {
         </div>
       </section>
 
-      {/* 3. Custom URL Purge */}
-      <section aria-label="Custom URL Purge" className="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm space-y-4">
-        <div className="flex items-start gap-3.5">
-          <div className="w-10 h-10 bg-neutral-100 border border-neutral-200 text-black rounded-xl flex items-center justify-center shrink-0">
-            <Link2 className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="font-black uppercase tracking-wider text-black text-sm">
-              Custom URL Purge
-            </h2>
-            <p className="text-sm text-neutral-600 mt-1">
-              Purge one or multiple specific URLs or relative paths (one per line or comma-separated, max 25). Only your own storefront domain and valid paths starting with <code className="bg-neutral-100 px-1 rounded">/</code> are accepted by the server.
-            </p>
-          </div>
-        </div>
-
-        <form onSubmit={handleCustomUrlsSubmit} className="space-y-3">
-          <textarea
-            rows={3}
-            value={customUrlsInput}
-            onChange={(e) => {
-              setCustomUrlsInput(e.target.value);
-              if (customUrlsError) setCustomUrlsError('');
-            }}
-            placeholder={'/shop\n/category/hoodies\nhttps://www.vestrowearhouse.com/product/oversized-tee'}
-            className="w-full p-3.5 text-sm border border-neutral-300 rounded-xl bg-white text-black placeholder:text-neutral-500 font-mono focus:outline-none focus:border-black focus-visible:ring-2 focus-visible:ring-black"
-          />
-
-          {customUrlsError && (
-            <p className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
-              {customUrlsError}
-            </p>
-          )}
-
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <span className="text-xs text-neutral-600">
-              External domains and malformed URLs are rejected server-side.
-            </span>
-
-            <button
-              type="submit"
-              disabled={urlsPurgeDisabled}
-              className="px-5 py-2.5 rounded-xl bg-black hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
-            >
-              {runningKey === 'purge_urls' ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Purging URLs...
-                </>
-              ) : cooldowns.purge_urls > 0 ? (
-                <>
-                  <Clock className="w-4 h-4" />
-                  Cooldown ({cooldowns.purge_urls}s)
-                </>
-              ) : (
-                <>
-                  <RefreshCw className="w-4 h-4" />
-                  Purge Custom URLs
-                </>
-              )}
-            </button>
-          </div>
-        </form>
-      </section>
-
-      {/* 4. Auto Purge Settings */}
-      <section aria-label="Auto Purge Settings" className="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* 3. Custom URL Purge & URL Cache Status Checker */}
+      <section aria-label="Custom URL Purge and Checker" className="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm space-y-6">
+        <div className="space-y-4">
           <div className="flex items-start gap-3.5">
             <div className="w-10 h-10 bg-neutral-100 border border-neutral-200 text-black rounded-xl flex items-center justify-center shrink-0">
-              <Zap className="w-5 h-5" />
+              <Link2 className="w-5 h-5" />
             </div>
             <div>
               <h2 className="font-black uppercase tracking-wider text-black text-sm">
-                Automatic Affected-Page Purge
+                Custom URL Purge
               </h2>
               <p className="text-sm text-neutral-600 mt-1">
-                Automatically clear only the impacted product, category, banner, CMS page, or SEO caches when catalog or storefront content is edited.
+                Purge one or multiple specific URLs or relative paths (one per line or comma-separated, max 25). Only your own storefront domain and valid paths starting with <code className="bg-neutral-100 px-1 rounded">/</code> are accepted by the server.
               </p>
-              {statusData?.settings?.updatedAt && (
-                <p className="text-xs text-neutral-600 mt-1">
-                  Last updated by <strong className="text-black">{statusData.settings.updatedBy || 'Admin'}</strong> on{' '}
-                  {formatDhakaTime(statusData.settings.updatedAt)}
-                </p>
-              )}
             </div>
           </div>
 
-          <button
-            type="button"
-            role="switch"
-            aria-checked={autoPurgeEnabled}
-            disabled={!canPurge || savingAutoPurge || statusLoading}
-            onClick={handleToggleAutoPurge}
-            className={`shrink-0 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl border text-xs font-bold uppercase tracking-wider transition-all cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 ${
-              autoPurgeEnabled
-                ? 'bg-black text-white border-black hover:bg-neutral-800'
-                : 'bg-neutral-100 text-neutral-700 border-neutral-300 hover:border-black'
-            }`}
-          >
-            {savingAutoPurge ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <span
-                className={`w-2.5 h-2.5 rounded-full ${
-                  autoPurgeEnabled ? 'bg-emerald-400' : 'bg-neutral-400'
-                }`}
-              />
+          <form onSubmit={handleCustomUrlsSubmit} className="space-y-3">
+            <textarea
+              rows={3}
+              value={customUrlsInput}
+              onChange={(e) => {
+                setCustomUrlsInput(e.target.value);
+                if (customUrlsError) setCustomUrlsError('');
+              }}
+              placeholder={'/shop\n/category/hoodies\nhttps://www.vestrowearhouse.com/product/oversized-tee'}
+              className="w-full p-3.5 text-sm border border-neutral-300 rounded-xl bg-white text-black placeholder:text-neutral-500 font-mono focus:outline-none focus:border-black focus-visible:ring-2 focus-visible:ring-black"
+            />
+
+            {customUrlsError && (
+              <p className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                {customUrlsError}
+              </p>
             )}
-            {autoPurgeEnabled ? 'Auto-Purge Enabled' : 'Auto-Purge Paused'}
-          </button>
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span className="text-xs text-neutral-600">
+                External domains and malformed URLs are rejected server-side.
+              </span>
+
+              <button
+                type="submit"
+                disabled={urlsPurgeDisabled}
+                className="px-5 py-2.5 rounded-xl bg-black hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+              >
+                {runningKey === 'purge_urls' ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Purging URLs...
+                  </>
+                ) : cooldowns.purge_urls > 0 ? (
+                  <>
+                    <Clock className="w-4 h-4" />
+                    Cooldown ({cooldowns.purge_urls}s)
+                  </>
+                ) : (
+                  <>
+                    <RefreshCw className="w-4 h-4" />
+                    Purge Custom URLs
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+        </div>
+
+        {/* URL Cache Status Checker */}
+        <div className="pt-6 border-t border-neutral-200 space-y-3">
+          <div>
+            <h3 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-2">
+              <Gauge className="w-4 h-4" />
+              URL Cache Status & Latency Checker
+            </h3>
+            <p className="text-xs text-neutral-600 mt-0.5">
+              Probe any own-domain URL or API route to inspect live HTTP status, measured response latency, `Cache-Control`, edge cache headers (`x-vercel-cache`), and age.
+            </p>
+          </div>
+
+          <form onSubmit={handleCheckUrlStatus} className="flex flex-col sm:flex-row gap-2.5">
+            <input
+              type="text"
+              value={probeUrlInput}
+              onChange={(e) => {
+                setProbeUrlInput(e.target.value);
+                if (probeError) setProbeError('');
+              }}
+              placeholder="/api/home or / or /shop"
+              className="flex-1 px-3.5 py-2.5 text-sm font-mono border border-neutral-300 rounded-xl bg-white text-black placeholder:text-neutral-500 focus:outline-none focus:border-black focus-visible:ring-2 focus-visible:ring-black"
+            />
+            <button
+              type="submit"
+              disabled={probingUrl}
+              className="px-5 py-2.5 rounded-xl border border-black bg-white hover:bg-black hover:text-white text-black text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+            >
+              {probingUrl ? <Loader2 className="w-4 h-4 animate-spin" /> : <Gauge className="w-4 h-4" />}
+              Check URL Status
+            </button>
+          </form>
+
+          {probeError && (
+            <p className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+              {probeError}
+            </p>
+          )}
+
+          {probeResult && (
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 p-4 rounded-xl bg-neutral-50 border border-neutral-200 text-xs">
+              <div>
+                <p className="text-[11px] font-bold uppercase text-neutral-600">HTTP / Latency</p>
+                <p className="font-black text-black mt-0.5 tabular-nums">
+                  {probeResult.httpStatus} · {probeResult.responseTimeMs} ms
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-bold uppercase text-neutral-600">Cache Signal</p>
+                <p className={`font-black mt-0.5 ${probeResult.isCached ? 'text-emerald-700' : 'text-neutral-800'}`}>
+                  {probeResult.isCached ? 'Cached' : 'Origin / Dynamic'}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-bold uppercase text-neutral-600">Edge Header / Age</p>
+                <p className="font-bold text-black mt-0.5">
+                  {probeResult.edgeCacheHeader || 'N/A'} ·{' '}
+                  {probeResult.ageSeconds !== null ? `${probeResult.ageSeconds}s` : 'N/A'}
+                </p>
+              </div>
+              <div className="col-span-2">
+                <p className="text-[11px] font-bold uppercase text-neutral-600">Cache-Control</p>
+                <p className="font-mono text-[11px] text-neutral-800 mt-0.5 break-all">
+                  {probeResult.cacheControl}
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 4. Auto Purge, Cache Durations & Sale Schedule Settings */}
+      <section aria-label="Auto Purge and Schedule Settings" className="bg-white rounded-2xl p-6 border border-neutral-200 shadow-sm space-y-6">
+        {/* Toggles */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pb-6 border-b border-neutral-200">
+          <div className="p-4 rounded-xl border border-neutral-200 bg-neutral-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <Zap className="w-5 h-5 text-black shrink-0 mt-0.5" />
+              <div>
+                <h2 className="font-black uppercase tracking-wider text-black text-xs">
+                  Automatic Affected-Page Purge
+                </h2>
+                <p className="text-xs text-neutral-600 mt-1">
+                  Auto-purge impacted product, category, banner, page, or SEO routes on content updates.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={autoPurgeEnabled}
+              disabled={!canPurge || savingSettings || statusLoading}
+              onClick={() =>
+                updateSettingsPatch(
+                  { autoPurgeEnabled: !autoPurgeEnabled },
+                  `Auto-purge ${!autoPurgeEnabled ? 'enabled' : 'paused'}.`
+                )
+              }
+              className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-bold uppercase tracking-wider transition-all cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+                autoPurgeEnabled
+                  ? 'bg-black text-white border-black hover:bg-neutral-800'
+                  : 'bg-white text-neutral-700 border-neutral-300 hover:border-black'
+              }`}
+            >
+              <span className={`w-2 h-2 rounded-full ${autoPurgeEnabled ? 'bg-emerald-400' : 'bg-neutral-400'}`} />
+              {autoPurgeEnabled ? 'Enabled' : 'Paused'}
+            </button>
+          </div>
+
+          <div className="p-4 rounded-xl border border-neutral-200 bg-neutral-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <Flame className="w-5 h-5 text-black shrink-0 mt-0.5" />
+              <div>
+                <h2 className="font-black uppercase tracking-wider text-black text-xs">
+                  Auto Warm-Up After Purge
+                </h2>
+                <p className="text-xs text-neutral-600 mt-1">
+                  Automatically re-warm Homepage & popular product routes after Purge All or Homepage/Products clear.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={warmUpAfterPurge}
+              disabled={!canPurge || savingSettings || statusLoading}
+              onClick={() =>
+                updateSettingsPatch(
+                  { warmUpAfterPurge: !warmUpAfterPurge },
+                  `Auto warm-up after purge ${!warmUpAfterPurge ? 'enabled' : 'disabled'}.`
+                )
+              }
+              className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-bold uppercase tracking-wider transition-all cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black ${
+                warmUpAfterPurge
+                  ? 'bg-black text-white border-black hover:bg-neutral-800'
+                  : 'bg-white text-neutral-700 border-neutral-300 hover:border-black'
+              }`}
+            >
+              <span className={`w-2 h-2 rounded-full ${warmUpAfterPurge ? 'bg-emerald-400' : 'bg-neutral-400'}`} />
+              {warmUpAfterPurge ? 'Enabled' : 'Off'}
+            </button>
+          </div>
+        </div>
+
+        {/* Runtime API Cache Duration Settings */}
+        <form onSubmit={handleSaveTtlSettings} className="pb-6 border-b border-neutral-200 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-2">
+                <Settings className="w-4 h-4" />
+                Runtime API & Edge Header Cache Durations (Seconds)
+              </h3>
+              <p className="text-xs text-neutral-600 mt-0.5">
+                Controls live <code className="bg-neutral-100 px-1 rounded">s-maxage</code> and instance API TTL (<code className="bg-neutral-100 px-1 rounded">0</code> = no-store). Static Next.js page exports (`export const revalidate`) are build-time fixed.
+              </p>
+            </div>
+            <button
+              type="submit"
+              disabled={!canPurge || savingSettings}
+              className="self-start sm:self-auto px-4 py-2 rounded-xl bg-black hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+            >
+              {savingSettings ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+              Save Durations
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {TTL_FIELDS.map((f) => (
+              <div key={f.key} className="space-y-1">
+                <label htmlFor={`ttl-${f.key}`} className="block text-xs font-bold text-neutral-800">
+                  {f.label}
+                </label>
+                <input
+                  id={`ttl-${f.key}`}
+                  type="number"
+                  min={0}
+                  max={f.key === 'settingsSeconds' ? 604800 : 86400}
+                  value={ttlForm[f.key]}
+                  disabled={!canPurge}
+                  onChange={(e) => setTtlForm((prev) => ({ ...prev, [f.key]: e.target.value }))}
+                  className="w-full px-3 py-2 text-xs font-semibold border border-neutral-300 rounded-xl bg-white text-black focus:outline-none focus:border-black focus-visible:ring-2 focus-visible:ring-black"
+                />
+                <span className="block text-[11px] text-neutral-600">{f.hint}</span>
+              </div>
+            ))}
+          </div>
+        </form>
+
+        {/* Scheduled Purge (Asia/Dhaka) */}
+        <div className="space-y-4">
+          <div>
+            <h3 className="text-xs font-black uppercase tracking-wider text-black flex items-center gap-2">
+              <CalendarClock className="w-4 h-4" />
+              Scheduled Sale Start / End Purges (Asia/Dhaka)
+            </h3>
+            <p className="text-xs text-neutral-600 mt-0.5">
+              Schedule automatic cache refreshes for flash sale launches or ends in Bangladesh Standard Time (UTC+6). Automated cron triggers call <code className="bg-neutral-100 px-1 rounded">/api/cron/cache-purge</code> (due jobs also run automatically when this page refreshes).
+            </p>
+          </div>
+
+          <form onSubmit={handleAddSchedule} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <input
+              type="text"
+              value={schedLabel}
+              disabled={!canPurge}
+              onChange={(e) => setSchedLabel(e.target.value)}
+              placeholder="Label (e.g., Winter Sale Start)"
+              className="px-3 py-2 text-xs border border-neutral-300 rounded-xl bg-white text-black placeholder:text-neutral-500 focus:outline-none focus:border-black focus-visible:ring-2 focus-visible:ring-black"
+            />
+            <select
+              aria-label="Scheduled purge scope"
+              value={schedScope}
+              disabled={!canPurge}
+              onChange={(e) => setSchedScope(e.target.value)}
+              className="px-3 py-2 text-xs font-semibold border border-neutral-300 rounded-xl bg-white text-black focus:outline-none focus:border-black focus-visible:ring-2 focus-visible:ring-black"
+            >
+              <option value="all">All Cache</option>
+              <option value="homepage">Homepage Only</option>
+              <option value="products">Products & Flash Sale</option>
+              <option value="banners">Banners</option>
+            </select>
+            <input
+              type="datetime-local"
+              aria-label="Run time in Asia/Dhaka"
+              value={schedRunAt}
+              disabled={!canPurge}
+              onChange={(e) => setSchedRunAt(e.target.value)}
+              className="px-3 py-2 text-xs border border-neutral-300 rounded-xl bg-white text-black focus:outline-none focus:border-black focus-visible:ring-2 focus-visible:ring-black"
+            />
+            <button
+              type="submit"
+              disabled={!canPurge || savingSchedule}
+              className="px-4 py-2 rounded-xl bg-black hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+            >
+              {savingSchedule ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CalendarClock className="w-3.5 h-3.5" />}
+              Schedule Purge
+            </button>
+          </form>
+
+          {schedError && (
+            <p className="text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+              {schedError}
+            </p>
+          )}
+
+          {scheduledPurges.length > 0 ? (
+            <div className="divide-y divide-neutral-200 border border-neutral-200 rounded-xl overflow-hidden">
+              {scheduledPurges.map((s) => (
+                <div key={s.id} className="p-3.5 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <div>
+                    <p className="font-bold text-black">{s.label}</p>
+                    <p className="text-neutral-600 mt-0.5">
+                      Scope: <strong className="uppercase">{s.scope}</strong> · Scheduled:{' '}
+                      <strong>{formatDhakaTime(s.runAt)}</strong>
+                      {s.executedAt ? ` · Ran: ${formatDhakaTime(s.executedAt)}` : ''}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase border ${
+                        s.status === 'executed'
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                          : s.status === 'failed'
+                          ? 'bg-red-50 text-red-800 border-red-200'
+                          : 'bg-amber-50 text-amber-800 border-amber-200'
+                      }`}
+                    >
+                      {s.status}
+                    </span>
+                    {canPurge && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteSchedule(s.id)}
+                        disabled={savingSchedule}
+                        aria-label={`Delete schedule ${s.label}`}
+                        className="p-1.5 rounded-lg border border-neutral-200 text-neutral-600 hover:text-red-700 hover:border-red-300 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-neutral-600">
+              No scheduled purges configured yet. Add one above for upcoming flash sale starts or ends.
+            </p>
+          )}
         </div>
       </section>
 
@@ -733,7 +1187,6 @@ export default function CachePage() {
             </span>
           </div>
 
-          {/* Filters */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
             <form
               onSubmit={(e) => {
@@ -833,7 +1286,6 @@ export default function CachePage() {
           </div>
         ) : (
           <>
-            {/* Desktop Table */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -892,7 +1344,6 @@ export default function CachePage() {
               </table>
             </div>
 
-            {/* Mobile Cards (<768px) */}
             <div className="md:hidden divide-y divide-neutral-200">
               {historyItems.map((evt) => (
                 <div key={evt.id} className="p-4 space-y-2 text-xs">
@@ -919,7 +1370,6 @@ export default function CachePage() {
           </>
         )}
 
-        {/* Pagination */}
         {historyPagination.totalPages > 1 && (
           <div className="px-4 py-3 border-t border-neutral-200 flex items-center justify-between text-xs">
             <span className="text-neutral-600 font-medium">

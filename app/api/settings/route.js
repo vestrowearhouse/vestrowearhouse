@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { getCache, setCache } from '@/lib/api-cache';
+import { getRuntimeCacheTtl } from '@/lib/cacheManager';
 
 // Publicly readable site settings — no auth required
 export const revalidate = 86400; // Cache settings for 24 hours at the Edge
@@ -57,8 +58,11 @@ export async function GET() {
       if (data[key] !== undefined) publicData[key] = data[key];
     }
 
+    const ttl = await getRuntimeCacheTtl('settingsSeconds', 86400);
     const finalSettings = { ...DEFAULT_SETTINGS, ...publicData };
-    setCache('site:public-settings', finalSettings, 86400);
+    if (ttl > 0) {
+      setCache('site:public-settings', finalSettings, ttl);
+    }
 
     return NextResponse.json(
       { settings: finalSettings },

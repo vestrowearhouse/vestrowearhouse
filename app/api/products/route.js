@@ -4,6 +4,7 @@ import { checkAdminAccess, ROLES } from '@/lib/auth';
 import { logActivity } from '@/lib/logger';
 import { reportApiError } from '@/lib/pageLogger';
 import { cacheHeaders, getCache, setCache } from '@/lib/api-cache';
+import { getRuntimeCacheTtl } from '@/lib/cacheManager';
 import { assignProductAndVariantSKUs } from '@/lib/skuServer';
 import { autoPurgeAffected } from '@/lib/cacheManager';
 
@@ -39,14 +40,18 @@ What is the correct, intended search keyword? Return ONLY the single corrected w
 
 export async function GET(request) {
   try {
+    const ttl = await getRuntimeCacheTtl('productsSeconds', 300);
     const { searchParams } = new URL(request.url);
     const cacheKey = `products:${searchParams.toString() || 'all'}`;
-    const cached = getCache(cacheKey);
-    if (cached) {
-      if (Array.isArray(cached)) {
-        return NextResponse.json({ products: cached, hasMore: false, totalCount: cached.length }, { headers: cacheHeaders(300, 1800) });
+    if (ttl > 0) {
+      const cached = getCache(cacheKey);
+      if (cached) {
+        const hdrs = cacheHeaders(ttl, Math.max(ttl * 4, 600));
+        if (Array.isArray(cached)) {
+          return NextResponse.json({ products: cached, hasMore: false, totalCount: cached.length }, { headers: hdrs });
+        }
+        return NextResponse.json(cached, { headers: hdrs });
       }
-      return NextResponse.json(cached, { headers: cacheHeaders(300, 1800) });
     }
 
     const supabase = getSupabaseAdmin();
@@ -261,9 +266,12 @@ export async function GET(request) {
 
     const hasMore = from + limit < totalCount;
     const responseData = { products, hasMore, totalCount };
-    
-    setCache(cacheKey, responseData, 300);
-    return NextResponse.json(responseData, { headers: cacheHeaders(300, 1800) });
+
+    if (ttl > 0) {
+      setCache(cacheKey, responseData, ttl);
+      return NextResponse.json(responseData, { headers: cacheHeaders(ttl, Math.max(ttl * 4, 600)) });
+    }
+    return NextResponse.json(responseData, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     console.error('Products fetch error:', error);
     reportApiError({ req: request, statusCode: 500, err: error }).catch(() => {});

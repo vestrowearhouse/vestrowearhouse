@@ -8,14 +8,19 @@ import {
   COOLDOWN_SECONDS,
   QUICK_SCOPES,
   RATE_LIMIT_MAX_PURGES,
+  addScheduledPurge,
   checkPurgeCooldownAndRateLimit,
+  deleteScheduledPurge,
   executeCachePurge,
   getCacheSettings,
   getRemainingCooldowns,
+  inspectOwnUrlCacheStatus,
+  processDueScheduledPurges,
   queryPurgeHistory,
   serializeCacheEvent,
   updateCacheSettings,
   validateAndNormalizeOwnUrls,
+  warmUpCache,
 } from '@/lib/cacheManager';
 
 export const dynamic = 'force-dynamic';
@@ -54,11 +59,24 @@ export async function GET(request) {
       return NextResponse.json({ success: true, products: data || [] });
     }
 
+    const inspectUrl = searchParams.get('inspectUrl');
+    if (inspectUrl !== null) {
+      try {
+        const probe = await inspectOwnUrlCacheStatus(inspectUrl, request);
+        return NextResponse.json({ success: true, probe });
+      } catch (err) {
+        return NextResponse.json({ success: false, error: err?.message || 'URL inspection failed' }, { status: 400 });
+      }
+    }
+
+    // Run any due pending scheduled purges quietly on poll
+    const dueRun = await processDueScheduledPurges({ request, trigger: 'admin_poll' });
+
     let lastCleared = null;
     let lastAttempt = null;
     let stats24h = { total: 0, success: 0, failed: 0 };
     let totalEventsAllTime = 0;
-    let history = { items: [], pagination: { page: 1, limit: 15, total: 0, totalPages: 1 } };
+    let history = { items: [], pagination: { page: 1, limit: 12, total: 0, totalPages: 1 } };
     let mongoAvailable = true;
 
     try {
@@ -79,7 +97,7 @@ export async function GET(request) {
           from: searchParams.get('historyFrom') || '',
           to: searchParams.get('historyTo') || '',
           page: searchParams.get('historyPage') || '1',
-          limit: searchParams.get('historyLimit') || '15',
+          limit: searchParams.get('historyLimit') || '12',
         }),
       ]);
 
@@ -116,6 +134,7 @@ export async function GET(request) {
       memoryCache: getCacheStats(),
       cooldown,
       settings,
+      scheduledExecutedNow: dueRun?.executedCount || 0,
       history,
       quickScopes: Object.entries(QUICK_SCOPES).map(([id, cfg]) => ({
         id,
@@ -153,12 +172,72 @@ export async function POST(request) {
     }
 
     const { action } = body;
+
+    // Non-purge management actions (schedule CRUD & read-only URL probe)
+    if (action === 'check_url_status') {
+      try {
+        const probe = await inspectOwnUrlCacheStatus(body.url, request);
+        return NextResponse.json({ success: true, probe });
+      } catch (err) {
+        return NextResponse.json({ success: false, error: err?.message || 'URL check failed' }, { status: 400 });
+      }
+    }
+
+    if (action === 'add_schedule') {
+      try {
+        const schedule = await addScheduledPurge(
+          { label: body.label, scope: body.scope, runAtDhaka: body.runAtDhaka },
+          auth.user,
+          request
+        );
+        const settings = await getCacheSettings();
+        return NextResponse.json({
+          success: true,
+          message: `Scheduled purge "${schedule?.label}" saved (Asia/Dhaka).`,
+          schedule,
+          settings,
+        }, { status: 201 });
+      } catch (err) {
+        return NextResponse.json({ success: false, error: err?.message || 'Invalid schedule' }, { status: 400 });
+      }
+    }
+
+    if (action === 'delete_schedule') {
+      try {
+        const settings = await deleteScheduledPurge(body.scheduleId, auth.user, request);
+        return NextResponse.json({
+          success: true,
+          message: 'Scheduled purge removed.',
+          settings,
+        });
+      } catch (err) {
+        return NextResponse.json({ success: false, error: err?.message || 'Delete failed' }, { status: 400 });
+      }
+    }
+
+    if (action === 'warm_up') {
+      const gate = await checkPurgeCooldownAndRateLimit('warm_up');
+      if (!gate.allowed) {
+        return NextResponse.json(
+          { success: false, error: gate.reason, retryAfter: gate.retryAfter, code: 'COOLDOWN_ACTIVE' },
+          { status: 429, headers: { 'Retry-After': String(gate.retryAfter || 10) } }
+        );
+      }
+      const warmUpResult = await warmUpCache({ request, authUser: auth.user, reason: 'manual' });
+      const cooldown = await getRemainingCooldowns();
+      return NextResponse.json({
+        success: warmUpResult.success,
+        message: `Cache warm-up completed (${warmUpResult.succeeded}/${warmUpResult.total} routes in ${warmUpResult.totalDurationMs}ms).`,
+        warmUpResult,
+        cooldown,
+      });
+    }
+
     const validActions = new Set(['clear_all', 'clear_path', 'quick_purge', 'purge_product', 'purge_urls']);
     if (!validActions.has(action)) {
       return NextResponse.json({ success: false, error: 'Invalid cache action' }, { status: 400 });
     }
 
-    // Validate payloads BEFORE touching cooldown
     let purgeParams = null;
 
     if (action === 'clear_all') {
@@ -237,7 +316,10 @@ export async function POST(request) {
       purgeParams = {
         action: 'purge_urls',
         scope: 'custom_urls',
-        target: validPaths.length === 1 ? validPaths[0] : `${validPaths.length} URLs (${validPaths.slice(0, 2).join(', ')}${validPaths.length > 2 ? '...' : ''})`,
+        target:
+          validPaths.length === 1
+            ? validPaths[0]
+            : `${validPaths.length} URLs (${validPaths.slice(0, 2).join(', ')}${validPaths.length > 2 ? '...' : ''})`,
         paths: validPaths,
       };
     }
@@ -282,6 +364,7 @@ export async function POST(request) {
           : `Cache refreshed for ${purgeParams.target}.`,
       event: result.event,
       clearedMemoryEntries: result.clearedMemoryEntries,
+      warmUpResult: result.warmUpResult,
       memoryCache: result.memoryCache,
       cooldown,
     });
@@ -305,23 +388,28 @@ export async function PATCH(request) {
     }
 
     const body = await request.json().catch(() => null);
-    if (!body || typeof body.autoPurgeEnabled !== 'boolean') {
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ success: false, error: 'Invalid JSON request body' }, { status: 400 });
+    }
+
+    const patch = {};
+    if (typeof body.autoPurgeEnabled === 'boolean') patch.autoPurgeEnabled = body.autoPurgeEnabled;
+    if (typeof body.warmUpAfterPurge === 'boolean') patch.warmUpAfterPurge = body.warmUpAfterPurge;
+    if (body.ttlSettings && typeof body.ttlSettings === 'object') patch.ttlSettings = body.ttlSettings;
+
+    if (Object.keys(patch).length === 0) {
       return NextResponse.json(
-        { success: false, error: 'autoPurgeEnabled boolean is required' },
+        { success: false, error: 'Provide at least one setting field to update' },
         { status: 400 }
       );
     }
 
-    const settings = await updateCacheSettings(
-      { autoPurgeEnabled: body.autoPurgeEnabled },
-      auth.user,
-      request
-    );
+    const settings = await updateCacheSettings(patch, auth.user, request);
 
     return NextResponse.json({
       success: true,
       settings,
-      message: `Auto-purge on content changes ${settings.autoPurgeEnabled ? 'enabled' : 'disabled'}.`,
+      message: 'Cache configuration updated.',
     });
   } catch (error) {
     console.error('[Admin Cache PATCH] Error:', error);

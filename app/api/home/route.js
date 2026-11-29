@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { cacheHeaders, getCache, setCache } from '@/lib/api-cache';
+import { getRuntimeCacheTtl } from '@/lib/cacheManager';
 import { reportApiError } from '@/lib/pageLogger';
 
 export const dynamic = 'force-dynamic';
@@ -8,10 +9,13 @@ export const dynamic = 'force-dynamic';
 const FALLBACK_LIMIT = 8;
 
 export async function GET(request) {
+  const ttl = await getRuntimeCacheTtl('homeSeconds', 300);
   const cacheKey = 'home:v2';
-  const cached = getCache(cacheKey);
-  if (cached) {
-    return NextResponse.json(cached, { headers: cacheHeaders(300, 900) });
+  if (ttl > 0) {
+    const cached = getCache(cacheKey);
+    if (cached) {
+      return NextResponse.json(cached, { headers: cacheHeaders(ttl, Math.max(ttl * 3, 300)) });
+    }
   }
 
   try {
@@ -75,9 +79,12 @@ export async function GET(request) {
       banners: bannersRes.data || [],
     };
 
-    return NextResponse.json(setCache(cacheKey, data, 300), {
-      headers: cacheHeaders(300, 900),
-    });
+    if (ttl > 0) {
+      return NextResponse.json(setCache(cacheKey, data, ttl), {
+        headers: cacheHeaders(ttl, Math.max(ttl * 3, 300)),
+      });
+    }
+    return NextResponse.json(data, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     console.error('Homepage API error:', error);
     reportApiError({ req: request, statusCode: 500, err: error, routePath: '/api/home' }).catch(() => {});

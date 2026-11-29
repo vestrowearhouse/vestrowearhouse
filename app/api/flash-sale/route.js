@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { cacheHeaders, getCache, setCache } from '@/lib/api-cache';
+import { getRuntimeCacheTtl } from '@/lib/cacheManager';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,10 +13,13 @@ const FLASH_SALE_SLUG = 'system-flash-sale-config';
 
 export async function GET(request) {
   try {
+    const ttl = await getRuntimeCacheTtl('flashSaleSeconds', 60);
     const cacheKey = 'flash-sale:public-data';
-    const cached = getCache(cacheKey);
-    if (cached) {
-      return NextResponse.json(cached, { status: 200, headers: cacheHeaders(60, 300) });
+    if (ttl > 0) {
+      const cached = getCache(cacheKey);
+      if (cached) {
+        return NextResponse.json(cached, { status: 200, headers: cacheHeaders(ttl, Math.max(ttl * 5, 300)) });
+      }
     }
 
     const supabase = getSupabaseClient();
@@ -183,11 +187,18 @@ export async function GET(request) {
       totalCount: flashItems.length
     };
 
-    setCache(cacheKey, responseData, 60);
+    const ttlFinal = await getRuntimeCacheTtl('flashSaleSeconds', 60);
+    if (ttlFinal > 0) {
+      setCache(cacheKey, responseData, ttlFinal);
+      return NextResponse.json(responseData, {
+        status: 200,
+        headers: cacheHeaders(ttlFinal, Math.max(ttlFinal * 5, 300)),
+      });
+    }
 
     return NextResponse.json(responseData, {
       status: 200,
-      headers: cacheHeaders(60, 300)
+      headers: { 'Cache-Control': 'no-store' },
     });
   } catch (error) {
     console.error('Error fetching public flash sale:', error);

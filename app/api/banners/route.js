@@ -3,7 +3,7 @@ import { getSupabaseAdmin } from '@/lib/supabase';
 import { verifyAdminToken } from '@/lib/secureJwt';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { cacheHeaders, getCache, setCache, clearCacheByPrefix } from '@/lib/api-cache';
-import { autoPurgeAffected } from '@/lib/cacheManager';
+import { autoPurgeAffected, getRuntimeCacheTtl } from '@/lib/cacheManager';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,12 +17,14 @@ export async function GET(request) {
     const status = searchParams.get('status');
     const isAdmin = searchParams.get('admin') === 'true';
 
+    const ttl = !isAdmin ? await getRuntimeCacheTtl('bannersSeconds', 300) : 0;
+
     // Bypass cache for admin dashboard queries to guarantee real-time data
-    if (!isAdmin) {
+    if (!isAdmin && ttl > 0) {
       const cacheKey = `banners:${searchParams.toString() || 'all'}`;
       const cached = getCache(cacheKey);
       if (cached) {
-        return NextResponse.json({ banners: cached }, { status: 200, headers: cacheHeaders(300, 900) });
+        return NextResponse.json({ banners: cached }, { status: 200, headers: cacheHeaders(ttl, Math.max(ttl * 3, 300)) });
       }
     }
     
@@ -38,8 +40,11 @@ export async function GET(request) {
 
     if (!isAdmin) {
       const cacheKey = `banners:${searchParams.toString() || 'all'}`;
-      setCache(cacheKey, banners, 300);
-      return NextResponse.json({ banners }, { status: 200, headers: cacheHeaders(300, 900) });
+      if (ttl > 0) {
+        setCache(cacheKey, banners, ttl);
+        return NextResponse.json({ banners }, { status: 200, headers: cacheHeaders(ttl, Math.max(ttl * 3, 300)) });
+      }
+      return NextResponse.json({ banners }, { status: 200, headers: { 'Cache-Control': 'no-store' } });
     }
 
     return NextResponse.json({ banners: banners || [] }, { 
