@@ -34,7 +34,7 @@ const pageTitles = {
   '/admin/analytics': 'Analytics',
   '/admin/reports': 'Reports',
   '/admin/system-health': 'System Health',
-  '/admin/build-logs': 'Build Logs',
+  '/admin/build-logs': 'Deployments & Build Logs',
   '/admin/page-logs': 'Page Logs',
   '/admin/activity-logs': 'Activity Logs',
   '/admin/notifications': 'Notifications',
