@@ -112,9 +112,9 @@ function HeroBanner({ banners: incomingBanners = [], autoPlayInterval = 6000 }) 
   const activeBanner = banners[currentSlide] || banners[0];
 
   return (
-    <section className="w-full bg-white pt-2 sm:pt-4 pb-4 sm:pb-8">
+    <section className="w-full bg-white pt-1.5 sm:pt-4 pb-3 sm:pb-8">
       {/* Contained, sleek luxury hero card with balanced height */}
-      <div className="max-w-[1240px] mx-auto px-4 sm:px-6">
+      <div className="max-w-[1240px] mx-auto px-3 sm:px-6">
         <div 
           className="relative rounded-2xl md:rounded-3xl overflow-hidden bg-[#141414] border border-neutral-800 shadow-xl"
           onMouseEnter={() => setIsPaused(true)}
@@ -122,49 +122,49 @@ function HeroBanner({ banners: incomingBanners = [], autoPlayInterval = 6000 }) 
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          <div className="grid grid-cols-1 md:grid-cols-12 items-stretch min-h-[440px] md:min-h-0 md:h-[400px] lg:h-[430px]">
+          <div className="grid grid-cols-1 md:grid-cols-12 items-stretch min-h-0 md:h-[400px] lg:h-[430px]">
             
             {/* Left Side: Brand Identity & Dual Action Buttons (~44% width) */}
-            <div className="md:col-span-5 relative bg-[#141414] p-7 sm:p-9 md:p-8 lg:p-11 flex flex-col justify-center text-white overflow-hidden order-2 md:order-1">
+            <div className="md:col-span-5 relative bg-[#141414] px-4 py-4 sm:p-7 md:p-8 lg:p-11 flex flex-col justify-center text-white overflow-hidden order-2 md:order-1">
               
               {/* Subtle V-Wing Watermark in Background */}
-              <div className="absolute right-[-15%] bottom-[-15%] w-[280px] h-[280px] pointer-events-none opacity-[0.035] select-none text-white">
+              <div className="absolute right-[-15%] bottom-[-15%] w-[200px] h-[200px] md:w-[280px] md:h-[280px] pointer-events-none opacity-[0.035] select-none text-white">
                 <svg viewBox="0 0 100 100" fill="currentColor" className="w-full h-full">
                   <path d="M15 15 L50 90 L85 15 L65 15 L50 60 L35 15 Z" />
                 </svg>
               </div>
 
               {/* Top Kicker */}
-              <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.28em] text-neutral-400 uppercase mb-2 block">
+              <span className="text-[9px] sm:text-[11px] font-bold tracking-[0.24em] md:tracking-[0.28em] text-neutral-400 uppercase mb-1 md:mb-2 block">
                 {activeBanner.kicker || 'BANGLADESH'}
               </span>
 
               {/* Main Headline / Brand Title */}
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-white leading-none">
+              <h1 className="text-xl sm:text-3xl lg:text-5xl font-black uppercase tracking-tight text-white leading-tight md:leading-none">
                 {activeBanner.title || 'VESTRO'}
               </h1>
 
               {/* Subtitle Label */}
-              <p className="text-xs sm:text-[13px] font-bold tracking-[0.3em] uppercase text-neutral-400 mt-1 mb-3">
+              <p className="text-[10px] sm:text-xs md:text-[13px] font-bold tracking-[0.2em] md:tracking-[0.3em] uppercase text-neutral-400 mt-0.5 md:mt-1 mb-2 md:mb-3 line-clamp-2 md:line-clamp-none">
                 {activeBanner.subtitle || 'WEAR HOUSE'}
               </p>
 
               {/* Tagline / Subtitle description */}
-              <p className="text-xs sm:text-[13px] text-neutral-300 max-w-sm mb-6 leading-relaxed font-normal">
+              <p className="hidden sm:block text-xs sm:text-[13px] text-neutral-300 max-w-sm mb-4 md:mb-6 leading-relaxed font-normal">
                 {activeBanner.description || 'Shoes and clothing. One shop.'}
               </p>
 
               {/* Dual Action Buttons */}
-              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 z-10">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 z-10 mt-1 md:mt-0">
                 <Link
                   href={activeBanner.link || '/shop'}
-                  className="px-6 py-2.5 sm:px-7 sm:py-2.5 rounded-full bg-white text-black text-xs sm:text-[13px] font-bold uppercase tracking-wider hover:bg-neutral-200 active:scale-95 transition-all text-center shadow-md cursor-pointer"
+                  className="px-4 py-1.5 sm:px-6 sm:py-2.5 rounded-full bg-white text-black text-[11px] sm:text-xs md:text-[13px] font-bold uppercase tracking-wider hover:bg-neutral-200 active:scale-95 transition-all text-center shadow-md cursor-pointer"
                 >
                   {activeBanner.primaryCta || 'Shop all'}
                 </Link>
                 <Link
                   href={activeBanner.secondaryLink || '/new'}
-                  className="px-6 py-2.5 sm:px-7 sm:py-2.5 rounded-full border border-neutral-600 hover:border-white text-white text-xs sm:text-[13px] font-semibold uppercase tracking-wider hover:bg-white/10 active:scale-95 transition-all text-center cursor-pointer"
+                  className="px-4 py-1.5 sm:px-6 sm:py-2.5 rounded-full border border-neutral-600 hover:border-white text-white text-[11px] sm:text-xs md:text-[13px] font-semibold uppercase tracking-wider hover:bg-white/10 active:scale-95 transition-all text-center cursor-pointer"
                 >
                   {activeBanner.secondaryCta || 'New arrival'}
                 </Link>
@@ -172,7 +172,7 @@ function HeroBanner({ banners: incomingBanners = [], autoPlayInterval = 6000 }) 
             </div>
 
             {/* Right Side: Model Photograph (~56% width) */}
-            <div className="md:col-span-7 relative min-h-[260px] md:min-h-full w-full overflow-hidden bg-neutral-900 order-1 md:order-2">
+            <div className="md:col-span-7 relative h-[165px] sm:h-[210px] md:h-auto md:min-h-full w-full overflow-hidden bg-neutral-900 order-1 md:order-2">
               {banners.map((b, idx) => {
                 const isActive = idx === currentSlide;
                 return (
@@ -199,7 +199,7 @@ function HeroBanner({ banners: incomingBanners = [], autoPlayInterval = 6000 }) 
 
               {/* Sleek Carousel Indicators & Controls */}
               {banners.length > 1 && (
-                <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-20 flex items-center gap-1.5 bg-black/60 backdrop-blur-md px-2.5 py-1.5 rounded-full border border-white/15 shadow-md">
+                <div className="absolute bottom-2.5 right-2.5 sm:bottom-4 sm:right-4 z-20 flex items-center gap-1.5 bg-black/60 backdrop-blur-md px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-full border border-white/15 shadow-md">
                   <button
                     onClick={goToPrev}
                     aria-label="Previous slide"
