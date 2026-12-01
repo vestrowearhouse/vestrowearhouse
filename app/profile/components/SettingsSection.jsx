@@ -230,6 +230,9 @@ export default function SettingsSection({
         credentials: "include",
       });
       if (res.ok) {
+        try {
+          localStorage.removeItem("currentUser");
+        } catch (_) {}
         showToast("success", "All devices have been logged out.");
         window.location.href = "/login?redirect=/profile/settings";
       } else {
@@ -294,6 +297,9 @@ export default function SettingsSection({
         showToast("error", data.error || "Invalid verification code.");
         return;
       }
+      try {
+        localStorage.removeItem("currentUser");
+      } catch (_) {}
       showToast("success", "Your account has been permanently deleted.");
       window.location.href = "/";
     } catch (_) {

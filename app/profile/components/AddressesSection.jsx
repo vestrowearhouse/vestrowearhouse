@@ -357,6 +357,9 @@ export default function AddressesSection({
                 required
               >
                 <option value="">Select District</option>
+                {formState.district && !districtsForDivision.includes(formState.district) && (
+                  <option value={formState.district}>{formState.district}</option>
+                )}
                 {districtsForDivision.map((d) => (
                   <option key={d} value={d}>
                     {d}

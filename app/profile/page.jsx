@@ -1,5 +1,3 @@
-import ProfileClient from "./ProfileClient";
-
 export default function ProfilePage() {
-  return <ProfileClient initialSection="profile" />;
+  return null;
 }

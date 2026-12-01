@@ -129,15 +129,21 @@ export default function SupportSection({
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3.5">
-          <a
-            href={`https://wa.me/${String(supportSettings.whatsapp).replace(/[^0-9]/g, "")}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2.5 px-6 py-3 text-xs font-bold uppercase tracking-wider text-white bg-[#25D366] rounded-lg hover:bg-[#1ebd5b] transition-colors shadow-sm w-full sm:w-auto"
-          >
-            <MessageCircle className="w-4 h-4" />
-            <span>WhatsApp Support</span>
-          </a>
+          {(() => {
+            const rawDigits = String(supportSettings.whatsapp || "+880 1345-447500").replace(/[^0-9]/g, "");
+            const waNumber = rawDigits.startsWith("01") ? `88${rawDigits}` : rawDigits;
+            return (
+              <a
+                href={`https://wa.me/${waNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2.5 px-6 py-3 text-xs font-bold uppercase tracking-wider text-white bg-[#25D366] rounded-lg hover:bg-[#1ebd5b] transition-colors shadow-sm w-full sm:w-auto"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>WhatsApp Support</span>
+              </a>
+            );
+          })()}
           <a
             href={`mailto:${supportSettings.email}`}
             className="inline-flex items-center justify-center gap-2.5 px-6 py-3 text-xs font-bold uppercase tracking-wider text-neutral-900 bg-white border border-neutral-300 rounded-lg hover:border-black hover:bg-neutral-50 transition-colors w-full sm:w-auto"

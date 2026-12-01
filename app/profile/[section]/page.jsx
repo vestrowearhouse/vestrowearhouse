@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import ProfileClient from "../ProfileClient";
 
 const ALLOWED_SECTIONS = new Set([
   "orders",
@@ -20,5 +19,5 @@ export default function ProfileSectionPage({ params }) {
     redirect("/profile");
   }
 
-  return <ProfileClient initialSection={section} />;
+  return null;
 }

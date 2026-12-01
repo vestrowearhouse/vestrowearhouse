@@ -31,7 +31,7 @@ export default function WishlistSection({
     if (!pid) return;
     try {
       setMovingId(pid);
-      await addToCart(
+      const cartRes = await addToCart(
         {
           id: pid,
           _id: pid,
@@ -44,7 +44,13 @@ export default function WishlistSection({
         },
         1
       );
-      await removeFromWishlist(pid);
+      if (cartRes && cartRes.success === false) {
+        throw new Error(cartRes.message || "Could not add item to bag.");
+      }
+      const removeRes = await removeFromWishlist(pid);
+      if (removeRes && removeRes.success === false) {
+        throw new Error(removeRes.message || "Added to bag, but failed to update wishlist.");
+      }
       showToast("success", `Moved "${item.name}" to your shopping bag.`);
     } catch (err) {
       showToast("error", err.message || "Could not move item to bag.");
@@ -209,9 +215,9 @@ export default function WishlistSection({
 
         {recentlyViewed.length > 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-            {recentlyViewed.map((item) => (
+            {recentlyViewed.map((item, idx) => (
               <Link
-                key={item.id}
+                key={item.id || item._id || item.slug || idx}
                 href={item.slug ? `/product/${item.slug}` : "/shop"}
                 className="group border border-neutral-200 rounded-xl overflow-hidden bg-white hover:border-black transition-colors"
               >

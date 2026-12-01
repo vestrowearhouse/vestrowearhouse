@@ -44,7 +44,7 @@ import NotificationsSection from "./components/NotificationsSection";
 import SupportSection from "./components/SupportSection";
 import SettingsSection from "./components/SettingsSection";
 import { computeProfileCompletion } from "../../lib/profileCompletion";
-import { formatAddressLine } from "../../lib/bangladeshLocations";
+import { formatAddressLine, resolveOrderItemMeta } from "../../lib/bangladeshLocations";
 
 export const PROFILE_SECTIONS = [
   { key: "profile", label: "My Profile", shortLabel: "Profile", icon: User },
@@ -63,6 +63,16 @@ export const VALID_PROFILE_SECTIONS = new Set(PROFILE_SECTIONS.map((s) => s.key)
 
 export function getProfileSectionUrl(sectionKey) {
   return !sectionKey || sectionKey === "profile" ? "/profile" : `/profile/${sectionKey}`;
+}
+
+function resolveSectionFromPath(pathname, fallback = "profile") {
+  if (!pathname) return VALID_PROFILE_SECTIONS.has(fallback) ? fallback : "profile";
+  if (pathname === "/profile") return "profile";
+  if (pathname.startsWith("/profile/")) {
+    const seg = pathname.replace("/profile/", "").split("/")[0].toLowerCase();
+    return VALID_PROFILE_SECTIONS.has(seg) ? seg : "profile";
+  }
+  return VALID_PROFILE_SECTIONS.has(fallback) ? fallback : "profile";
 }
 
 class SectionErrorBoundary extends React.Component {
@@ -108,15 +118,18 @@ class SectionErrorBoundary extends React.Component {
 }
 
 export default function ProfileClient({ initialSection = "profile" }) {
-  const normalizedInitial = VALID_PROFILE_SECTIONS.has(initialSection) ? initialSection : "profile";
-  const [activeTab, setActiveTab] = useState(normalizedInitial);
-  const [edit, setEdit] = useState(false);
-
   const { user, logout, loading, isCheckingAuth, checkAuth } = useAuth();
   const { cart, removeFromCart, updateQuantity, fetchCart, addToCart } = useCart();
   const { wishlist, removeFromWishlist } = useWishlist();
   const router = useRouter();
   const pathname = usePathname();
+
+  const [activeTab, setActiveTab] = useState(() => resolveSectionFromPath(pathname, initialSection));
+  const [edit, setEdit] = useState(false);
+
+  const loadedUserIdRef = useRef(null);
+  const loggingOutRef = useRef(false);
+  const avatarBlobUrlRef = useRef(null);
 
   const [profileUser, setProfileUser] = useState(null);
   const [addresses, setAddresses] = useState([]);
@@ -196,6 +209,10 @@ export default function ProfileClient({ initialSection = "profile" }) {
     const timers = toastTimerRef.current;
     return () => {
       Object.values(timers).forEach(clearTimeout);
+      if (avatarBlobUrlRef.current) {
+        URL.revokeObjectURL(avatarBlobUrlRef.current);
+        avatarBlobUrlRef.current = null;
+      }
     };
   }, []);
 
@@ -251,7 +268,11 @@ export default function ProfileClient({ initialSection = "profile" }) {
   );
 
   const handleExpiredSession = useCallback(() => {
+    if (loggingOutRef.current) return;
     setSessionExpired(true);
+    try {
+      localStorage.removeItem("currentUser");
+    } catch (_) {}
     const redirectTarget = encodeURIComponent(pathname || "/profile");
     router.push(`/login?redirect=${redirectTarget}`);
   }, [pathname, router]);
@@ -391,23 +412,28 @@ export default function ProfileClient({ initialSection = "profile" }) {
     }
   }, [handleExpiredSession]);
 
-  // Redirect if unauthenticated
+  const currentUserId = user?.id || user?._id || user?.uid || null;
+
+  // Redirect if unauthenticated; fetch profile & notifications once per authenticated user session
   useEffect(() => {
-    if (!loading && !isCheckingAuth && !user) {
+    if (loggingOutRef.current) return;
+    if (!loading && !isCheckingAuth && !currentUserId) {
+      loadedUserIdRef.current = null;
       const redirectTarget = encodeURIComponent(pathname || "/profile");
       router.push(`/login?redirect=${redirectTarget}`);
       return;
     }
 
-    if (user) {
+    if (currentUserId && loadedUserIdRef.current !== currentUserId) {
+      loadedUserIdRef.current = currentUserId;
       fetchProfileData();
       fetchNotifications();
     }
-  }, [user, loading, isCheckingAuth, router, pathname, fetchProfileData, fetchNotifications]);
+  }, [currentUserId, loading, isCheckingAuth, router, pathname, fetchProfileData, fetchNotifications]);
 
-  // Sync form inputs when user arrives
+  // Seed form inputs strictly before authoritative API data arrives (never clobber intentional empties)
   useEffect(() => {
-    if (user && !edit) {
+    if (user && !profileUser && !edit) {
       const addrString = formatAddressLine(user.address);
       setFormData((prev) => ({
         ...prev,
@@ -416,7 +442,7 @@ export default function ProfileClient({ initialSection = "profile" }) {
         address: prev.address || addrString || "",
       }));
     }
-  }, [user, edit]);
+  }, [user, profileUser, edit]);
 
   // Reset image fallback when avatar changes
   const activeAvatarSrc = avatarPreview || profileUser?.avatar || user?.photoURL || user?.avatar || "";
@@ -511,6 +537,7 @@ export default function ProfileClient({ initialSection = "profile" }) {
   };
 
   const performLogout = async () => {
+    loggingOutRef.current = true;
     setIsLoggingOut(true);
     setLogoutStatus(null);
 
@@ -520,10 +547,11 @@ export default function ProfileClient({ initialSection = "profile" }) {
         console.warn("[Profile] Logout returned error, continuing anyway:", result.error);
       }
       setLogoutStatus("success");
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      await new Promise((resolve) => setTimeout(resolve, 250));
       window.location.href = "/";
     } catch (error) {
       console.error("[Profile] Logout error:", error);
+      loggingOutRef.current = false;
       setLogoutStatus("error");
       setIsLoggingOut(false);
     }
@@ -556,7 +584,12 @@ export default function ProfileClient({ initialSection = "profile" }) {
       return;
     }
 
+    if (avatarBlobUrlRef.current) {
+      URL.revokeObjectURL(avatarBlobUrlRef.current);
+      avatarBlobUrlRef.current = null;
+    }
     const objectUrl = URL.createObjectURL(file);
+    avatarBlobUrlRef.current = objectUrl;
     setAvatarPreview(objectUrl);
     setIsUploading(true);
 
@@ -577,12 +610,20 @@ export default function ProfileClient({ initialSection = "profile" }) {
       if (!res.ok || !data.success) {
         throw new Error(data.error || "Failed to update profile picture.");
       }
+      if (data.url && avatarBlobUrlRef.current) {
+        URL.revokeObjectURL(avatarBlobUrlRef.current);
+        avatarBlobUrlRef.current = null;
+      }
       setAvatarPreview(data.url || objectUrl);
       showToast("success", "Profile photo updated.");
       await fetchProfileData();
       if (checkAuth) await checkAuth();
     } catch (err) {
       console.error("Avatar upload failed:", err);
+      if (avatarBlobUrlRef.current) {
+        URL.revokeObjectURL(avatarBlobUrlRef.current);
+        avatarBlobUrlRef.current = null;
+      }
       setAvatarPreview(null);
       const msg = err.message || "Avatar upload failed. Please try again.";
       setAvatarError(msg);
@@ -668,7 +709,7 @@ export default function ProfileClient({ initialSection = "profile" }) {
     );
   }
 
-  if (loading || isCheckingAuth || !user) {
+  if (!isLoggingOut && (loading || isCheckingAuth || (!user && !profileUser))) {
     return <ProfilePageSkeleton />;
   }
 
@@ -1240,6 +1281,7 @@ export default function ProfileClient({ initialSection = "profile" }) {
                             const productId = product._id || product.id || item.productId || item.id || index;
                             const variantSku = item.variantSku || item.variantData?.variantSku || null;
                             const itemKey = `${productId}-${variantSku || index}`;
+                            const meta = resolveOrderItemMeta(item);
                             const price = item.variantPrice || product.sellingPrice || product.price || 0;
                             const image =
                               item.variantData?.variantImage ||
@@ -1247,20 +1289,49 @@ export default function ProfileClient({ initialSection = "profile" }) {
                               (product.images && product.images[0]) ||
                               product.image ||
                               "/placeholder.png";
+                            const productHref = product.slug ? `/product/${product.slug}` : "/shop";
 
                             return (
                               <div
                                 key={itemKey}
                                 className="flex items-center gap-4 p-4 border border-neutral-200 rounded-xl bg-white hover:border-neutral-300 transition-colors"
                               >
-                                <div className="w-[72px] h-[72px] sm:w-20 sm:h-20 relative flex-shrink-0 bg-neutral-50 rounded-lg overflow-hidden border border-neutral-200">
+                                <Link
+                                  href={productHref}
+                                  className="w-[72px] h-[72px] sm:w-20 sm:h-20 relative flex-shrink-0 bg-neutral-50 rounded-lg overflow-hidden border border-neutral-200 block"
+                                >
                                   <img src={image} alt={product.name} className="w-full h-full object-cover" />
-                                </div>
+                                </Link>
 
                                 <div className="flex-1 min-w-0">
-                                  <h4 className="font-bold text-neutral-900 text-sm truncate pr-2">
+                                  <Link
+                                    href={productHref}
+                                    className="font-bold text-neutral-900 text-sm truncate pr-2 block hover:underline"
+                                  >
                                     {product.name}
-                                  </h4>
+                                  </Link>
+                                  {(meta.size || meta.color || meta.extraAttrs?.length > 0) && (
+                                    <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] text-neutral-600">
+                                      {meta.size && (
+                                        <span className="px-2 py-0.5 bg-neutral-100 rounded border border-neutral-200 font-semibold">
+                                          Size: {meta.size}
+                                        </span>
+                                      )}
+                                      {meta.color && (
+                                        <span className="px-2 py-0.5 bg-neutral-100 rounded border border-neutral-200 font-semibold">
+                                          Color: {meta.color}
+                                        </span>
+                                      )}
+                                      {meta.extraAttrs?.map((a) => (
+                                        <span
+                                          key={`${a.key}-${a.value}`}
+                                          className="px-2 py-0.5 bg-neutral-100 rounded border border-neutral-200 font-semibold"
+                                        >
+                                          {a.key}: {a.value}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  )}
                                   <p className="text-neutral-900 font-extrabold text-sm mt-1">
                                     ৳{Number(price).toLocaleString()}
                                   </p>

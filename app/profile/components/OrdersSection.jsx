@@ -241,21 +241,25 @@ export default function OrdersSection({
     }
   };
 
-  // PDF Invoice Download via existing jsPDF + jspdf-autotable
+  // PDF Invoice Download via existing jsPDF + jspdf-autotable v5
   const handleDownloadInvoice = async (order) => {
     const orderNum = order.orderNumber || order.order_number || String(order.id || "").slice(0, 8).toUpperCase();
     try {
       setDownloadingPdfId(orderNum);
       const { default: jsPDF } = await import("jspdf");
-      await import("jspdf-autotable");
+      const autoTableMod = await import("jspdf-autotable");
+      const autoTable = autoTableMod?.default || autoTableMod?.autoTable;
 
       const doc = new jsPDF();
       const addr = order.shipping_address || {};
-      const orderDate = new Date(order.createdAt || order.created_at || Date.now()).toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      });
+      const parsedDate = new Date(order.createdAt || order.created_at || Date.now());
+      const orderDate = Number.isNaN(parsedDate.getTime())
+        ? "N/A"
+        : parsedDate.toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          });
 
       doc.setFontSize(18);
       doc.setFont("helvetica", "bold");
@@ -275,15 +279,18 @@ export default function OrdersSection({
         56
       );
 
-      const destLines = [
-        `Customer: ${addr.fullName || addr.recipientName || activeUser?.name || "Customer"}`,
-        `Phone: ${addr.phone || activeUser?.phone || "N/A"}`,
-        `Address: ${[addr.address || addr.street, addr.thana, addr.district || addr.city, addr.division]
-          .filter(Boolean)
-          .join(", ")}`,
-      ];
-      doc.text(destLines, 14, 68);
+      const addressFull = [addr.address || addr.street, addr.thana, addr.district || addr.city, addr.division]
+        .filter(Boolean)
+        .join(", ");
+      const wrappedDest = doc.splitTextToSize(
+        `Customer: ${addr.fullName || addr.recipientName || activeUser?.name || "Customer"}\nPhone: ${
+          addr.phone || activeUser?.phone || "N/A"
+        }\nAddress: ${addressFull || "Provided at checkout"}`,
+        180
+      );
+      doc.text(wrappedDest, 14, 66);
 
+      const tableStartY = Math.max(92, 66 + wrappedDest.length * 5 + 4);
       const tableRows = (order.items || []).map((item) => {
         const meta = resolveOrderItemMeta(item);
         const variantStr = [meta.size ? `Size: ${meta.size}` : null, meta.color ? `Color: ${meta.color}` : null]
@@ -297,17 +304,21 @@ export default function OrdersSection({
         ];
       });
 
-      if (typeof doc.autoTable === "function") {
-        doc.autoTable({
-          startY: 90,
-          head: [["Item", "Qty", "Unit Price", "Line Total"]],
-          body: tableRows,
-          headStyles: { fillColor: [0, 0, 0], textColor: [255, 255, 255] },
-          styles: { fontSize: 9 },
-        });
+      const tableOptions = {
+        startY: tableStartY,
+        head: [["Item", "Qty", "Unit Price", "Line Total"]],
+        body: tableRows,
+        headStyles: { fillColor: [0, 0, 0], textColor: [255, 255, 255] },
+        styles: { fontSize: 9 },
+      };
+
+      if (typeof autoTable === "function") {
+        autoTable(doc, tableOptions);
+      } else if (typeof doc.autoTable === "function") {
+        doc.autoTable(tableOptions);
       }
 
-      const finalY = doc.lastAutoTable ? doc.lastAutoTable.finalY + 10 : 140;
+      const finalY = (doc.lastAutoTable?.finalY ?? tableStartY + 25) + 10;
       const subtotal = Number(order.amounts?.subtotal ?? order.subtotal ?? 0);
       const shipping = Number(order.amounts?.shipping ?? order.shipping_cost ?? 0);
       const discount = Number(order.discount ?? 0);
@@ -449,11 +460,16 @@ export default function OrdersSection({
                           #{orderKey}
                         </span>
                         <span className="text-xs text-neutral-500">
-                          {new Date(order.createdAt || order.created_at).toLocaleDateString("en-GB", {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                          })}
+                          {(() => {
+                            const d = new Date(order.createdAt || order.created_at || "");
+                            return Number.isNaN(d.getTime())
+                              ? ""
+                              : d.toLocaleDateString("en-GB", {
+                                  day: "numeric",
+                                  month: "short",
+                                  year: "numeric",
+                                });
+                          })()}
                         </span>
                         <span className="text-[11px] font-semibold text-neutral-600 uppercase">
                           {order.payment_method === "bkash" ? "bKash" : "Cash on Delivery"}
@@ -563,8 +579,8 @@ export default function OrdersSection({
                               </span>
                             );
                           }
-                          const deliveredRef = new Date(order.updated_at || order.created_at || order.createdAt).getTime();
-                          const within7Days = (Date.now() - deliveredRef) <= 7 * 24 * 60 * 60 * 1000;
+                          const deliveredRef = new Date(order.updated_at || order.created_at || order.createdAt || "").getTime();
+                          const within7Days = Number.isFinite(deliveredRef) && Date.now() - deliveredRef <= 7 * 24 * 60 * 60 * 1000;
                           if (!within7Days) return null;
                           return (
                             <button
