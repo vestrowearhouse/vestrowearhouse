@@ -1,10 +1,27 @@
 import { NextResponse } from 'next/server';
 import { verifyAdminToken } from '@/lib/secureJwt';
-import { adminSupabase } from '@/lib/dbExplorer';
+import connectMongo from '@/lib/mongodb';
+import { ContactMessage } from '@/lib/models';
 
 export const dynamic = 'force-dynamic';
 
-const supabase = adminSupabase;
+const STATUSES = ['unread', 'read', 'replied', 'archived'];
+const OBJECT_ID_RE = /^[0-9a-f]{24}$/i;
+
+function serializeMessage(doc) {
+  return {
+    id: String(doc._id),
+    name: doc.name || 'Anonymous',
+    email: doc.email || '',
+    phone: doc.phone || '',
+    subject: doc.subject || '(No Subject)',
+    message: doc.message || '',
+    status: doc.status || 'unread',
+    source: doc.source || 'inbound_email',
+    created_at: doc.createdAt ? new Date(doc.createdAt).toISOString() : null,
+    updated_at: doc.updatedAt ? new Date(doc.updatedAt).toISOString() : null,
+  };
+}
 
 export async function PATCH(request, { params }) {
   try {
@@ -13,59 +30,31 @@ export async function PATCH(request, { params }) {
     }
 
     const { id } = params;
-    if (!id) return NextResponse.json({ error: 'Message ID is required' }, { status: 400 });
-
-    const body = await request.json();
-    const { status } = body;
-
-    // 1. Try updating contact_messages table
-    try {
-      const { data, error } = await supabase
-        .from('contact_messages')
-        .update({ status, updated_at: new Date().toISOString() })
-        .eq('id', id)
-        .select()
-        .single();
-
-      if (!error && data) {
-        return NextResponse.json({ success: true, message: data });
-      }
-    } catch (e) {}
-
-    // 2. Try updating in categories (system-inbox record)
-    try {
-      const { data: catRow } = await supabase
-        .from('categories')
-        .select('id, custom_code')
-        .eq('id', id)
-        .single();
-
-      if (catRow) {
-        let details = {};
-        try {
-          if (catRow.custom_code) details = JSON.parse(catRow.custom_code);
-        } catch (e) {}
-
-        details.status = status;
-
-        const { data: updatedCat, error: catError } = await supabase
-          .from('categories')
-          .update({
-            custom_code: JSON.stringify(details),
-            updated_at: new Date().toISOString()
-          })
-          .eq('id', id)
-          .select()
-          .single();
-
-        if (catError) throw catError;
-        return NextResponse.json({ success: true, message: updatedCat });
-      }
-    } catch (catErr) {
-      console.error('System inbox update error:', catErr);
+    if (!OBJECT_ID_RE.test(String(id || ''))) {
+      return NextResponse.json({ error: 'Invalid message ID' }, { status: 400 });
     }
 
-    return NextResponse.json({ success: true, message: 'Status updated' });
+    const body = await request.json().catch(() => ({}));
+    const status = String(body.status || '').toLowerCase();
+    if (!STATUSES.includes(status)) {
+      return NextResponse.json(
+        { error: `Status must be one of: ${STATUSES.join(', ')}` },
+        { status: 400 }
+      );
+    }
+
+    await connectMongo();
+
+    const patch = { status };
+    if (status === 'read') patch.readAt = new Date();
+    if (status === 'replied') patch.repliedAt = new Date();
+
+    const updated = await ContactMessage.findByIdAndUpdate(id, { $set: patch }, { new: true }).lean();
+    if (!updated) {
+      return NextResponse.json({ error: 'Message not found' }, { status: 404 });
+    }
+
+    return NextResponse.json({ success: true, message: serializeMessage(updated) });
   } catch (error) {
     console.error('Update contact message error:', error);
     return NextResponse.json({ error: 'Failed to update message' }, { status: 500 });
@@ -79,35 +68,18 @@ export async function DELETE(request, { params }) {
     }
 
     const { id } = params;
-    if (!id) return NextResponse.json({ error: 'Message ID is required' }, { status: 400 });
-
-    // 1. Try deleting from contact_messages
-    try {
-      const { error } = await supabase
-        .from('contact_messages')
-        .delete()
-        .eq('id', id);
-
-      if (!error) {
-        return NextResponse.json({ success: true, message: 'Message deleted successfully' });
-      }
-    } catch (e) {}
-
-    // 2. Try deleting from categories (system-inbox)
-    try {
-      const { error: catError } = await supabase
-        .from('categories')
-        .delete()
-        .eq('id', id);
-
-      if (!catError) {
-        return NextResponse.json({ success: true, message: 'Message deleted successfully' });
-      }
-    } catch (catErr) {
-      console.error('System inbox delete error:', catErr);
+    if (!OBJECT_ID_RE.test(String(id || ''))) {
+      return NextResponse.json({ error: 'Invalid message ID' }, { status: 400 });
     }
 
-    return NextResponse.json({ success: true, message: 'Message deleted' });
+    await connectMongo();
+
+    const deleted = await ContactMessage.findByIdAndDelete(id).lean();
+    if (!deleted) {
+      return NextResponse.json({ error: 'Message not found' }, { status: 404 });
+    }
+
+    return NextResponse.json({ success: true, message: 'Message deleted successfully' });
   } catch (error) {
     console.error('Delete contact message error:', error);
     return NextResponse.json({ error: 'Failed to delete message' }, { status: 500 });

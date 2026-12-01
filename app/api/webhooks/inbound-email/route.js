@@ -1,14 +1,8 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import connectMongo from '@/lib/mongodb';
+import { ContactMessage } from '@/lib/models';
 
 export const dynamic = 'force-dynamic';
-
-const getSupabase = () => {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
-    process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
-};
 
 /**
  * Inbound Email Webhook
@@ -72,66 +66,26 @@ export async function POST(request) {
       ? messageText.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() 
       : String(messageText);
 
-    const supabase = getSupabase();
-    let savedId = null;
+    await connectMongo();
 
-    // 1. Try inserting into contact_messages table if present
-    try {
-      const { data: dbData } = await supabase
-        .from('contact_messages')
-        .insert([{
-          name: senderName.trim(),
-          email: cleanSender || 'unknown@customer.com',
-          phone: payload.phone || null,
-          subject: subject.trim(),
-          message: cleanMessage || 'No message body provided.',
-          status: 'unread',
-          created_at: new Date().toISOString()
-        }])
-        .select()
-        .single();
-
-      if (dbData?.id) savedId = dbData.id;
-    } catch (e) {}
-
-    // 2. Also save to resilient system-inbox storage in Supabase
-    if (!savedId) {
-      const uniqueSlug = `system-inbox-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
-      const messageDetails = {
-        name: senderName.trim(),
-        email: cleanSender || 'unknown@customer.com',
-        phone: payload.phone || null,
-        subject: subject.trim(),
-        message: cleanMessage || 'No message body provided.',
-        status: 'unread'
-      };
-
-      const { data: catData, error: catError } = await supabase
-        .from('categories')
-        .insert([{
-          name: senderName.trim().slice(0, 80),
-          slug: uniqueSlug,
-          description: subject.trim().slice(0, 150),
-          custom_code: JSON.stringify(messageDetails),
-          status: 'active',
-          icon: '📧',
-          sort_order: 0
-        }])
-        .select()
-        .single();
-
-      if (catError) {
-        console.error('System inbox insert error:', catError);
-        throw new Error('Failed to persist inbound email message');
-      }
-
-      if (catData?.id) savedId = catData.id;
-    }
+    const created = await ContactMessage.create({
+      name: String(senderName || 'Customer').trim().slice(0, 120) || 'Customer',
+      email: String(cleanSender || '').trim().toLowerCase().slice(0, 254),
+      phone: String(payload.phone || '').trim().slice(0, 40),
+      subject: String(subject || '(No Subject)').trim().slice(0, 200),
+      message: String(cleanMessage || 'No message body provided.').slice(0, 20000),
+      status: 'unread',
+      source: 'inbound_email',
+      meta: {
+        receivedAt: new Date().toISOString(),
+        to: payload.to || payload.To || payload.recipient || null,
+      },
+    });
 
     return NextResponse.json({
       success: true,
       message: 'Inbound email received and saved to Admin Webmail Inbox.',
-      id: savedId
+      id: String(created._id)
     }, { status: 201 });
 
   } catch (err) {

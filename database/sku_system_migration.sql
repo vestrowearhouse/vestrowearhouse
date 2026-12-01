@@ -257,7 +257,7 @@ BEGIN
             v_serial_str := v_curr_serial::TEXT;
         END IF;
 
-        v_sku := 'SMBD' || p_category_code || v_serial_str;
+        v_sku := 'VWH' || p_category_code || v_serial_str;
 
         -- Extract variant key if provided
         v_var_key := NULL;
@@ -305,12 +305,12 @@ DECLARE
     v_group_name TEXT;
     v_registry_row RECORD;
 BEGIN
-    IF v_clean !~ '^SMBD[0-9]{6,}$' THEN
-        RETURN jsonb_build_object('valid', false, 'error', 'Invalid SKU format. Expected ^SMBD\d{6,}$');
+    IF v_clean !~ '^VWH[0-9]{6,}$' THEN
+        RETURN jsonb_build_object('valid', false, 'error', 'Invalid SKU format. Expected ^VWH\d{6,}$');
     END IF;
 
-    v_cat_code := SUBSTRING(v_clean FROM 5 FOR 2);
-    v_serial_str := SUBSTRING(v_clean FROM 7);
+    v_cat_code := SUBSTRING(v_clean FROM 4 FOR 2);
+    v_serial_str := SUBSTRING(v_clean FROM 6);
 
     SELECT name, group_name INTO v_cat_name, v_group_name
     FROM public.sku_categories

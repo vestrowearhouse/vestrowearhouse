@@ -368,7 +368,7 @@ export default function SkuManagementPage() {
                     <td className="px-5 py-3.5 font-mono text-slate-800">
                       <span className="font-bold">{c.last_serial || 0}</span>
                       <span className="text-gray-400 text-xs ml-1.5 font-sans">
-                        (Next SKU: SMBD{c.code}{String((c.last_serial || 0) + 1).padStart(4, '0')})
+                        (Next SKU: VWH{c.code}{String((c.last_serial || 0) + 1).padStart(4, '0')})
                       </span>
                     </td>
                     <td className="px-5 py-3.5 text-center">

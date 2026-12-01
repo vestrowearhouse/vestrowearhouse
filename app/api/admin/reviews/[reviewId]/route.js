@@ -4,37 +4,12 @@
  */
 import { NextResponse } from 'next/server';
 import { verifyAdminToken } from '@/lib/secureJwt';
-import { createClient } from '@supabase/supabase-js';
 import connectMongo from '@/lib/mongodb';
 import { Review } from '@/lib/models';
+import { syncProductRating } from '@/lib/productRating';
 
 export const dynamic = 'force-dynamic';
 
-const getSupabase = () => {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new Error('Missing Supabase env vars');
-  return createClient(url, key);
-};
-
-// Sync avg rating back to Supabase products table
-async function syncRatingToSupabase(productId) {
-  try {
-    const supabase = getSupabase();
-    const stats = await Review.aggregate([
-      { $match: { productId, status: 'approved' } },
-      { $group: { _id: null, avg: { $avg: '$rating' }, count: { $sum: 1 } } },
-    ]);
-    const avg = stats[0]?.avg || 0;
-    const count = stats[0]?.count || 0;
-    await supabase
-      .from('products')
-      .update({ rating: Math.round(avg * 10) / 10, review_count: count })
-      .eq('id', productId);
-  } catch (e) {
-    console.warn('Rating sync to Supabase failed:', e.message);
-  }
-}
 
 // ── PATCH ────────────────────────────────────────────────────────────────────
 export async function PATCH(request, { params }) {
@@ -72,7 +47,7 @@ export async function PATCH(request, { params }) {
     await review.save();
 
     // Sync rating to Supabase products table
-    if (status) await syncRatingToSupabase(review.productId);
+    if (status) await syncProductRating(review.productId);
 
     return NextResponse.json({ success: true, review });
   } catch (error) {
@@ -95,7 +70,7 @@ export async function DELETE(request, { params }) {
     if (!review) return NextResponse.json({ error: 'Review not found' }, { status: 404 });
 
     // Sync rating after deletion
-    await syncRatingToSupabase(review.productId);
+    await syncProductRating(review.productId);
 
     return NextResponse.json({ success: true });
   } catch (error) {

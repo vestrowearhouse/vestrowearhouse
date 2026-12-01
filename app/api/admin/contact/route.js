@@ -1,93 +1,64 @@
 import { NextResponse } from 'next/server';
 import { verifyAdminToken } from '@/lib/secureJwt';
-import { adminSupabase } from '@/lib/dbExplorer';
+import connectMongo from '@/lib/mongodb';
+import { ContactMessage } from '@/lib/models';
 
 export const dynamic = 'force-dynamic';
 
-const supabase = adminSupabase;
+const STATUSES = ['unread', 'read', 'replied', 'archived'];
+
+/**
+ * The admin Contact page reads snake_case fields (created_at) and a plain
+ * `id`, so Mongo documents are normalised here rather than in the UI.
+ */
+function serializeMessage(doc) {
+  return {
+    id: String(doc._id),
+    name: doc.name || 'Anonymous',
+    email: doc.email || '',
+    phone: doc.phone || '',
+    subject: doc.subject || '(No Subject)',
+    message: doc.message || '',
+    status: doc.status || 'unread',
+    source: doc.source || 'inbound_email',
+    created_at: doc.createdAt ? new Date(doc.createdAt).toISOString() : null,
+    updated_at: doc.updatedAt ? new Date(doc.updatedAt).toISOString() : null,
+  };
+}
 
 export async function GET(request) {
   try {
     if (!(await verifyAdminToken(request))) {
-      return NextResponse.json(
-        { error: 'Not authenticated' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
     }
 
     const { searchParams } = new URL(request.url);
-    const limit = parseInt(searchParams.get('limit')) || 250;
-    const offset = parseInt(searchParams.get('offset')) || 0;
+    const limit = Math.min(Math.max(parseInt(searchParams.get('limit')) || 250, 1), 500);
+    const offset = Math.max(parseInt(searchParams.get('offset')) || 0, 0);
+    const statusParam = (searchParams.get('status') || '').toLowerCase();
 
-    let allMessages = [];
+    await connectMongo();
 
-    // 1. Try querying contact_messages table if present
-    try {
-      const { data: dbData } = await supabase
-        .from('contact_messages')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(limit);
+    const filter = STATUSES.includes(statusParam) ? { status: statusParam } : {};
 
-      if (Array.isArray(dbData) && dbData.length > 0) {
-        allMessages.push(...dbData);
-      }
-    } catch (err) {
-      // Table might not exist yet, fallback to system-inbox storage
-    }
+    const [docs, total] = await Promise.all([
+      ContactMessage.find(filter)
+        .sort({ createdAt: -1 })
+        .skip(offset)
+        .limit(limit)
+        .lean(),
+      ContactMessage.countDocuments(filter),
+    ]);
 
-    // 2. Query system-inbox messages stored in Supabase
-    try {
-      const { data: sysData } = await supabase
-        .from('categories')
-        .select('id, name, slug, description, custom_code, created_at, updated_at')
-        .like('slug', 'system-inbox-%')
-        .order('created_at', { ascending: false })
-        .limit(limit);
-
-      if (Array.isArray(sysData)) {
-        const formatted = sysData.map(row => {
-          let details = {};
-          try {
-            if (row.custom_code) {
-              details = JSON.parse(row.custom_code);
-            }
-          } catch (e) {}
-
-          return {
-            id: row.id,
-            slug: row.slug,
-            name: details.name || row.name || 'Anonymous User',
-            email: details.email || 'customer@stellarmartbd.com',
-            phone: details.phone || '',
-            subject: details.subject || row.description || '(No Subject)',
-            message: details.message || '',
-            status: details.status || 'unread',
-            created_at: row.created_at,
-            updated_at: row.updated_at
-          };
-        });
-
-        allMessages.push(...formatted);
-      }
-    } catch (err) {
-      console.warn('Failed to load system-inbox categories:', err.message);
-    }
-
-    // Sort all messages by created_at descending
-    allMessages.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-
-    const paginated = allMessages.slice(offset, offset + limit);
-
-    return NextResponse.json({
-      messages: paginated,
-      total: allMessages.length
-    });
+    return NextResponse.json(
+      {
+        messages: docs.map(serializeMessage),
+        total,
+      },
+      { headers: { 'Cache-Control': 'no-store, max-age=0' } }
+    );
   } catch (error) {
     console.error('Contact messages error:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch messages' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to fetch messages' }, { status: 500 });
   }
 }

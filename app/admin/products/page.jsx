@@ -779,7 +779,7 @@ export default function ProductsPage() {
                 type="text"
                 value={skuLookupInput}
                 onChange={(e) => setSkuLookupInput(e.target.value.toUpperCase())}
-                placeholder="Enter SKU (e.g. SMBD200001)..."
+                placeholder="Enter SKU (e.g. VWH200001)..."
                 className="flex-1 px-4 py-2 bg-white border border-neutral-300 rounded-lg text-sm font-mono uppercase focus:border-black outline-none"
               />
               <button
@@ -1300,7 +1300,7 @@ export default function ProductsPage() {
                     </span>
                   </div>
                   <p className="text-[11px] text-gray-400 mt-1">
-                    Format: SMBD + Category Code + Serial. Auto-assigned server-side upon saving.
+                    Format: VWH + Category Code + Serial. Auto-assigned server-side upon saving.
                   </p>
                 </div>
                 <div>
