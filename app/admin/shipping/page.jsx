@@ -511,8 +511,8 @@ export default function ShippingPage() {
                 icon: Gift,
                 label: 'Free shipping',
                 value:
-                  Number(policy.freeShippingThreshold) > 0
-                    ? `Over ${money(policy.freeShippingThreshold)}`
+                  Number(settings.freeShippingThreshold) > 0
+                    ? `Over ${money(settings.freeShippingThreshold)}`
                     : 'Off',
               },
               { icon: Timer, label: 'Fastest delivery', value: fastestDelivery },
@@ -576,9 +576,9 @@ export default function ShippingPage() {
         <StatCard
           icon={Gift}
           label="Free shipping"
-          value={Number(policy.freeShippingThreshold) > 0 ? money(policy.freeShippingThreshold) : 'Disabled'}
+          value={Number(settings.freeShippingThreshold) > 0 ? money(settings.freeShippingThreshold) : 'Disabled'}
           hint={
-            Number(policy.freeShippingThreshold) > 0
+            Number(settings.freeShippingThreshold) > 0
               ? 'Order subtotal threshold'
               : 'Turn it on in the policy panel'
           }
@@ -872,7 +872,7 @@ export default function ShippingPage() {
             </h2>
 
             <div className="space-y-3">
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 px-3.5 py-2.5">
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 px-3.5 py-2.5">
                 <span className="text-xs font-semibold text-neutral-700">Cash on delivery</span>
                 <Switch
                   checked={policy.codEnabled}
@@ -881,9 +881,9 @@ export default function ShippingPage() {
                   }
                   label="Cash on delivery"
                 />
-              </label>
+              </div>
 
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 px-3.5 py-2.5">
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 px-3.5 py-2.5">
                 <span className="text-xs font-semibold text-neutral-700">Store pickup</span>
                 <Switch
                   checked={policy.pickupEnabled}
@@ -892,7 +892,7 @@ export default function ShippingPage() {
                   }
                   label="Store pickup"
                 />
-              </label>
+              </div>
 
               <Field label="Return window (days)">
                 <input

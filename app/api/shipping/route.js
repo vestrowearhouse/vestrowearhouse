@@ -181,8 +181,13 @@ async function ensureSeeded() {
     ShippingZone.estimatedDocumentCount(),
     ShippingMethod.estimatedDocumentCount(),
   ]);
-  if (zoneCount === 0) await ShippingZone.insertMany(DEFAULT_ZONES);
-  if (methodCount === 0) await ShippingMethod.insertMany(DEFAULT_METHODS);
+  try {
+    if (zoneCount === 0) await ShippingZone.insertMany(DEFAULT_ZONES, { ordered: false });
+    if (methodCount === 0) await ShippingMethod.insertMany(DEFAULT_METHODS, { ordered: false });
+  } catch (error) {
+    // Two cold requests can race on first load — a duplicate slug is harmless.
+    if (error?.code !== 11000) throw error;
+  }
 }
 
 async function requireAdmin() {

@@ -137,21 +137,22 @@ function HeroBanner({ banners: incomingBanners = [], autoPlayInterval = 6000 }) 
   };
 
   const safeIndex = currentSlide < banners.length ? currentSlide : 0;
-  const activeBanner = banners[safeIndex] || banners[0];
+  // Left editorial panel remains fixed across slides; only the right showcase slides
+  const staticBanner = banners[0] || defaultFashionBanners[0];
 
   return (
     <section className="w-full bg-white pt-3 sm:pt-5 pb-4 sm:pb-8">
       {/* Flush alignment with Navbar & Features grid (max-w-7xl px-4 sm:px-6) */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div
-          className="group relative rounded-2xl overflow-hidden bg-[#0D0D0D] border border-neutral-200/80 shadow-[0_8px_30px_rgba(0,0,0,0.06)]"
+          className="relative rounded-2xl overflow-hidden bg-[#0D0D0D] border border-neutral-200/80 shadow-[0_8px_30px_rgba(0,0,0,0.06)]"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
           <div className="grid grid-cols-1 md:grid-cols-12 items-stretch md:h-[420px] lg:h-[460px]">
-            {/* Left Column: Clean Matte Editorial Typography */}
+            {/* Left Column: Static Brand & Drop Typography (never changes during slide transitions) */}
             <div className="md:col-span-5 relative bg-[#0D0D0D] px-5 py-6 sm:p-8 lg:p-11 flex flex-col justify-between text-white overflow-hidden order-2 md:order-1">
               {/* Subtle Monogram Watermark */}
               <div
@@ -169,68 +170,65 @@ function HeroBanner({ banners: incomingBanners = [], autoPlayInterval = 6000 }) 
                 <div className="flex items-center gap-2.5 mb-3">
                   <span className="w-5 h-px bg-neutral-500" aria-hidden="true" />
                   <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.26em] text-neutral-400 uppercase">
-                    {activeBanner.kicker}
+                    {staticBanner.kicker}
                   </span>
                 </div>
 
                 {/* Headline */}
                 <h2 className="text-2xl sm:text-3xl lg:text-[40px] font-black uppercase tracking-[-0.02em] text-white leading-[1.06] max-w-md">
-                  {activeBanner.title}
+                  {staticBanner.title}
                 </h2>
 
-                {/* Optional concise sub-label (only shown when distinct from body copy) */}
-                {activeBanner.subtitle && (
+                {/* Optional concise sub-label */}
+                {staticBanner.subtitle && (
                   <p className="text-[11px] sm:text-xs font-bold tracking-[0.22em] uppercase text-neutral-400 mt-2">
-                    {activeBanner.subtitle}
+                    {staticBanner.subtitle}
                   </p>
                 )}
 
                 {/* Single Refined Description */}
-                {activeBanner.description && (
+                {staticBanner.description && (
                   <p className="text-xs sm:text-[13px] text-neutral-300/90 max-w-sm mt-3 sm:mt-4 leading-relaxed font-normal">
-                    {activeBanner.description}
+                    {staticBanner.description}
                   </p>
                 )}
 
                 {/* Action Buttons */}
                 <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 mt-5 sm:mt-6">
                   <Link
-                    href={activeBanner.link || '/shop'}
+                    href={staticBanner.link || '/shop'}
                     className="inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-lg bg-white text-black text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] hover:bg-neutral-200 active:scale-[0.98] transition-all shadow-sm"
                   >
-                    <span>{activeBanner.primaryCta || 'Explore Collection'}</span>
+                    <span>{staticBanner.primaryCta || 'Explore Collection'}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                   <Link
-                    href={activeBanner.secondaryLink || '/new'}
+                    href={staticBanner.secondaryLink || '/new'}
                     className="inline-flex items-center justify-center px-5 py-2.5 sm:px-6 sm:py-3 rounded-lg border border-white/25 hover:border-white text-white text-[11px] sm:text-xs font-bold uppercase tracking-[0.14em] hover:bg-white/10 active:scale-[0.98] transition-all"
                   >
-                    {activeBanner.secondaryCta || 'New Arrival'}
+                    {staticBanner.secondaryCta || 'New Arrival'}
                   </Link>
                 </div>
               </div>
 
-              {/* Subtle Editorial Bottom Bar (Desktop) */}
+              {/* Subtle Static Editorial Bottom Bar (Desktop) */}
               <div className="hidden md:flex items-center justify-between pt-4 mt-4 border-t border-white/10 text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-500 relative z-10">
                 <span>Vestro Studio</span>
-                {banners.length > 1 ? (
-                  <span className="tabular-nums text-neutral-300">
-                    {String(safeIndex + 1).padStart(2, '0')} / {String(banners.length).padStart(2, '0')}
-                  </span>
-                ) : (
-                  <span>Heavyweight Essentials</span>
-                )}
+                <span>Heavyweight Essentials</span>
               </div>
             </div>
 
-            {/* Right Column: Crisp Lookbook Photography (Clean Architectural Divider, No Muddy Blur Seam) */}
-            <div className="md:col-span-7 relative h-[220px] sm:h-[280px] md:h-auto md:min-h-full w-full overflow-hidden bg-neutral-100 md:border-l md:border-white/10 order-1 md:order-2">
+            {/* Right Column: Sliding Lookbook Photography Only */}
+            <div className="group/photo md:col-span-7 relative h-[220px] sm:h-[280px] md:h-auto md:min-h-full w-full overflow-hidden bg-neutral-100 md:border-l md:border-white/10 order-1 md:order-2">
               {banners.map((b, idx) => {
                 const isActive = idx === safeIndex;
                 return (
-                  <div
+                  <Link
                     key={b.id || idx}
-                    className={`absolute inset-0 transition-all duration-700 ease-out ${
+                    href={b.link || '/shop'}
+                    tabIndex={isActive ? 0 : -1}
+                    aria-hidden={!isActive}
+                    className={`block absolute inset-0 transition-all duration-700 ease-out ${
                       isActive ? 'opacity-100 scale-100 z-10' : 'opacity-0 scale-[1.02] pointer-events-none z-0'
                     }`}
                   >
@@ -239,14 +237,14 @@ function HeroBanner({ banners: incomingBanners = [], autoPlayInterval = 6000 }) 
                       alt={b.title || 'Vestro Streetwear Apparel'}
                       fill
                       priority={idx === 0}
-                      className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                      className="object-cover object-top md:object-[center_20%] transition-transform duration-700 ease-out group-hover/photo:scale-[1.02]"
                       sizes="(max-width: 768px) 100vw, 760px"
                     />
-                  </div>
+                  </Link>
                 );
               })}
 
-              {/* Minimal Corner Gradient only when controls are present so light photos stay pristine */}
+              {/* Minimal Corner Gradient only when controls are present */}
               {banners.length > 1 && (
                 <div
                   aria-hidden="true"
@@ -254,7 +252,7 @@ function HeroBanner({ banners: incomingBanners = [], autoPlayInterval = 6000 }) 
                 />
               )}
 
-              {/* Carousel Controls Pill */}
+              {/* Carousel Controls + Slide Counter on Right Showcase */}
               {banners.length > 1 && (
                 <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-20 flex items-center gap-1.5 bg-black/75 backdrop-blur-md px-2.5 py-1.5 rounded-lg border border-white/15 shadow-lg">
                   <button
@@ -279,6 +277,10 @@ function HeroBanner({ banners: incomingBanners = [], autoPlayInterval = 6000 }) 
                       />
                     ))}
                   </div>
+
+                  <span className="text-[10px] font-semibold tabular-nums text-white/80 px-1 border-l border-white/15">
+                    {String(safeIndex + 1).padStart(2, '0')}/{String(banners.length).padStart(2, '0')}
+                  </span>
 
                   <button
                     type="button"
