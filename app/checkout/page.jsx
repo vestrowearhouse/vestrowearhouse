@@ -36,6 +36,34 @@ import {
 // Mark this page as dynamic since it uses useSearchParams()
 export const dynamic = 'force-dynamic';
 
+/**
+ * Fallback rates — used only when /api/shipping cannot be reached, so a
+ * temporary backend hiccup never blocks a customer from checking out.
+ */
+const FALLBACK_SHIPPING_ZONES = [
+  {
+    name: 'Inside Dhaka',
+    areas: ['dhaka', 'mirpur', 'gulshan', 'banani', 'dhanmondi', 'uttara', 'mohammadpur', 'motijheel', 'bashundhara', 'mohakhali', 'badda', 'tejgaon'],
+    cost: 60,
+    estimatedDeliveryDays: '1-2',
+    isDefault: false,
+  },
+  {
+    name: 'Dhaka Suburb',
+    areas: ['savar', 'keraniganj', 'gazipur', 'narayanganj', 'manikganj', 'manikgonj', 'tongi', 'narsingdi', 'munshiganj'],
+    cost: 80,
+    estimatedDeliveryDays: '1-3',
+    isDefault: false,
+  },
+  {
+    name: 'Outside Dhaka',
+    areas: [],
+    cost: 120,
+    estimatedDeliveryDays: '3-5',
+    isDefault: true,
+  },
+];
+
 function CheckoutContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -57,6 +85,8 @@ function CheckoutContent() {
   const [bkashNumber, setBkashNumber] = useState('01606069754');
   const [savedAddresses, setSavedAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState('');
+  const [shippingZones, setShippingZones] = useState([]);
+  const [freeShippingThreshold, setFreeShippingThreshold] = useState(0);
 
   const [formData, setFormData] = useState({
     fullName: '',
@@ -94,6 +124,22 @@ function CheckoutContent() {
         }
       })
       .catch(() => {});
+  }, []);
+
+  // Live shipping rates from the admin Shipping page (falls back silently).
+  useEffect(() => {
+    let active = true;
+    fetch('/api/shipping', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active || !data?.success) return;
+        if (Array.isArray(data.zones)) setShippingZones(data.zones);
+        setFreeShippingThreshold(Number(data?.settings?.freeShippingThreshold || 0));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Handle Buy Now vs Cart source
@@ -284,45 +330,55 @@ function CheckoutContent() {
     return () => { active = false; };
   }, [user]);
 
-  const getShippingCost = () => {
-    const dist = (formData.district || '').toLowerCase().trim();
-    const div = (formData.division || '').toLowerCase().trim();
-
-    if (!dist) {
-      return div === 'dhaka' ? 60 : 120;
-    }
-    if (
-      dist === 'dhaka' ||
-      dist.includes('dhaka city') ||
-      dist.includes('dhaka north') ||
-      dist.includes('dhaka south') ||
-      dist.includes('mirpur') ||
-      dist.includes('gulshan') ||
-      dist.includes('dhanmondi') ||
-      dist.includes('uttara') ||
-      dist.includes('banani') ||
-      dist.includes('mohammadpur')
-    ) {
-      return 60;
-    }
-    if (
-      dist.includes('dhaka') || 
-      dist.includes('manikganj') || 
-      dist.includes('manikgonj') ||
-      dist.includes('gazipur') ||
-      dist.includes('narayanganj')
-    ) {
-      return 80;
-    }
-    return 120;
-  };
-
-  const shippingCost = getShippingCost();
   const subtotal = orderItems.reduce((acc, item) => {
     const itemPrice = Number(item?.price || item?.sellingPrice || 0);
     const qty = Number(item?.quantity || 1);
     return acc + (itemPrice * qty);
   }, 0);
+
+  /**
+   * Resolve the delivery charge from the admin-configured zones.
+   * Most specific area match wins, then the default zone, then the last zone.
+   */
+  const shippingInfo = (() => {
+    const zones = (shippingZones.length ? shippingZones : FALLBACK_SHIPPING_ZONES).filter(
+      (zone) => zone && zone.isActive !== false
+    );
+    if (!zones.length) {
+      return { cost: 120, zoneName: 'Outside Dhaka', days: '3-5', freeApplied: false, threshold: 0 };
+    }
+
+    const dist = (formData.district || '').toLowerCase().trim();
+    const div = (formData.division || '').toLowerCase().trim();
+
+    const matches = zones
+      .filter((zone) =>
+        (zone.areas || []).some((area) => {
+          const key = String(area || '').toLowerCase().trim();
+          if (!key) return false;
+          return dist === key || div === key || (dist.length > 0 && dist.includes(key));
+        })
+      )
+      .sort((a, b) => (b.areas?.length || 0) - (a.areas?.length || 0));
+
+    const zone =
+      matches[0] ||
+      zones.find((z) => z.isDefault) ||
+      zones[zones.length - 1];
+
+    const threshold = Number(freeShippingThreshold) || 0;
+    const freeApplied = threshold > 0 && subtotal > 0 && subtotal >= threshold;
+
+    return {
+      cost: freeApplied ? 0 : Number(zone.cost || 0),
+      zoneName: zone.name || 'Delivery',
+      days: zone.estimatedDeliveryDays || '',
+      freeApplied,
+      threshold,
+    };
+  })();
+
+  const shippingCost = shippingInfo.cost;
   const tax = 0;
   const total = Math.max(0, subtotal + shippingCost + tax - discount);
 
@@ -700,8 +756,18 @@ function CheckoutContent() {
                 <span className="font-semibold text-slate-800 font-mono">৳{subtotal.toLocaleString()}</span>
               </div>
               <div className="flex justify-between">
-                <span>Delivery Charge {formData.district ? (shippingCost === 80 ? '(Dhaka/Nearby)' : '(Outside Dhaka)') : ''}</span>
-                <span className="font-semibold text-slate-800 font-mono">৳{shippingCost}</span>
+                <span>
+                  Delivery Charge
+                  {formData.district ? ` (${shippingInfo.zoneName})` : ''}
+                  {shippingInfo.freeApplied ? ' · Free' : ''}
+                </span>
+                <span className="font-semibold text-slate-800 font-mono">
+                  {shippingInfo.freeApplied ? (
+                    <span className="text-emerald-600">Free</span>
+                  ) : (
+                    `৳${shippingCost}`
+                  )}
+                </span>
               </div>
               {discount > 0 && (
                 <div className="flex justify-between text-emerald-600 font-semibold">
@@ -917,19 +983,20 @@ function CheckoutContent() {
                   </div>
 
                   {/* Dynamic Delivery Cost Indicator */}
-                  <div className={`p-3 rounded-xl border flex items-center justify-between text-xs transition-colors ${
-                    shippingCost === 80 
-                      ? 'bg-blue-50/70 border-blue-200/80 text-blue-900' 
-                      : 'bg-purple-50/70 border-purple-200/80 text-purple-900'
+                  <div className={`p-3 rounded-xl border flex items-center justify-between gap-3 text-xs transition-colors ${
+                    shippingInfo.freeApplied
+                      ? 'bg-emerald-50/70 border-emerald-200/80 text-emerald-900'
+                      : 'bg-blue-50/70 border-blue-200/80 text-blue-900'
                   }`}>
-                    <div className="flex items-center gap-2">
-                      <Truck className={`w-4 h-4 ${shippingCost === 80 ? 'text-blue-600' : 'text-purple-600'}`} />
-                      <span className="font-semibold">
-                        {shippingCost === 80 ? 'Inside Dhaka Division' : 'Outside Dhaka (Nationwide)'}
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Truck className={`w-4 h-4 shrink-0 ${shippingInfo.freeApplied ? 'text-emerald-600' : 'text-blue-600'}`} />
+                      <span className="font-semibold truncate">
+                        {shippingInfo.zoneName}
+                        {shippingInfo.days ? ` · ${shippingInfo.days} days` : ''}
                       </span>
                     </div>
-                    <span className="font-bold text-xs bg-white px-2.5 py-1 rounded-md shadow-2xs border border-slate-200/60 font-mono">
-                      ৳{shippingCost} Delivery Charge
+                    <span className="font-bold text-xs bg-white px-2.5 py-1 rounded-md shadow-2xs border border-slate-200/60 font-mono shrink-0">
+                      {shippingInfo.freeApplied ? 'Free Delivery' : `৳${shippingCost} Delivery`}
                     </span>
                   </div>
 
@@ -1465,9 +1532,16 @@ function CheckoutContent() {
                 
                 <div className="flex justify-between">
                   <span>
-                    Delivery Charge {formData.district ? (shippingCost === 80 ? '(Dhaka)' : '(Outside)') : ''}
+                    Delivery Charge{formData.district ? ` (${shippingInfo.zoneName})` : ''}
+                    {shippingInfo.freeApplied ? ' · Free' : ''}
                   </span>
-                  <span className="font-semibold text-slate-900 font-mono">৳{shippingCost}</span>
+                  <span className="font-semibold text-slate-900 font-mono">
+                    {shippingInfo.freeApplied ? (
+                      <span className="text-emerald-600">Free</span>
+                    ) : (
+                      `৳${shippingCost}`
+                    )}
+                  </span>
                 </div>
 
                 {discount > 0 && (
