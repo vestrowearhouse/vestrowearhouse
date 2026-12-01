@@ -1,48 +1,54 @@
 ﻿import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
 import { verifyAdminToken } from '@/lib/secureJwt';
+import connectMongo from '@/lib/mongodb';
+import { ChatSession } from '@/lib/models';
+import { appendMessage, touchSession, serializeMessage } from '@/lib/chat';
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-);
+export const dynamic = 'force-dynamic';
 
+const OBJECT_ID_RE = /^[0-9a-f]{24}$/i;
 
-
+/**
+ * POST /api/admin/chat/messages
+ *   { sessionId: <mongo session id>, content }
+ *
+ * Support agents reply here. Messages and sessions live in MongoDB, so no
+ * Postgres rows are created per reply.
+ */
 export async function POST(request) {
   if (!(await verifyAdminToken(request))) {
     return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
   }
 
   try {
-    const { sessionId, content } = await request.json();
+    const { sessionId, content } = await request.json().catch(() => ({}));
 
-    if (!sessionId || !content || content.trim() === '') {
-      return NextResponse.json({ error: 'Session ID and message content are required' }, { status: 400 });
+    if (!OBJECT_ID_RE.test(String(sessionId || ''))) {
+      return NextResponse.json({ error: 'Invalid session ID' }, { status: 400 });
     }
 
-    // Insert admin message
-    const { data: msg, error: msgErr } = await supabase
-      .from('chat_messages')
-      .insert({
-        session_id: sessionId,
-        sender: 'admin',
-        content: content.trim()
-      })
-      .select()
-      .single();
+    const text = String(content || '').trim();
+    if (!text) {
+      return NextResponse.json({ error: 'Message content is required' }, { status: 400 });
+    }
 
-    if (msgErr) throw msgErr;
+    await connectMongo();
 
-    // Update session update time
-    await supabase
-      .from('chat_sessions')
-      .update({ updated_at: new Date().toISOString() })
-      .eq('id', sessionId);
+    const session = await ChatSession.findById(sessionId);
+    if (!session) {
+      return NextResponse.json({ error: 'Session not found' }, { status: 404 });
+    }
 
-    return NextResponse.json({ success: true, message: msg });
+    const created = await appendMessage(session, 'admin', text);
+    // An agent reply keeps the conversation (and its 24h TTL) alive.
+    await touchSession(session);
+
+    return NextResponse.json({
+      success: true,
+      message: created ? serializeMessage(created) : null,
+    });
   } catch (err) {
     console.error('Admin reply send error:', err);
-    return NextResponse.json({ error: 'Failed to send message: ' + err.message }, { status: 500 });
+    return NextResponse.json({ error: 'Failed to send message' }, { status: 500 });
   }
 }

@@ -1,30 +1,30 @@
 import { notFound } from 'next/navigation';
 import { headers } from 'next/headers';
-import { createClient } from '@supabase/supabase-js';
+import { cache } from 'react';
 import Link from 'next/link';
 import { Calendar, ChevronRight, FileText, Globe, ArrowLeft } from 'lucide-react';
 import { logPageError } from '@/lib/pageLogger';
+import connectMongo from '@/lib/mongodb';
+import { Page } from '@/lib/models';
+import { serializePage } from '@/lib/pageSerializer';
 
 export const dynamic = 'force-dynamic';
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-);
-
-async function getPage(slug) {
-  const { data, error } = await supabase
-    .from('pages')
-    .select('*')
-    .eq('slug', slug)
-    .eq('is_active', true)
-    .maybeSingle();
-
-  if (error || !data) {
+// `cache` de-duplicates the lookup between generateMetadata and the page body.
+const getPage = cache(async (slug) => {
+  if (!slug) return null;
+  try {
+    await connectMongo();
+    const doc = await Page.findOne({
+      slug: String(slug).toLowerCase().trim(),
+      is_active: true,
+    }).lean();
+    return serializePage(doc);
+  } catch (error) {
+    console.error('[CMSPage] lookup failed:', error?.message || error);
     return null;
   }
-  return data;
-}
+});
 
 export async function generateMetadata({ params }) {
   const page = await getPage(params.slug);

@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import { verifyAdminToken } from '@/lib/secureJwt';
-import { adminSupabase } from '@/lib/dbExplorer';
+import connectMongo from '@/lib/mongodb';
+import { Page } from '@/lib/models';
+import { serializePage, slugifyPage, PAGE_EDITABLE_FIELDS } from '@/lib/pageSerializer';
 import { autoPurgeAffected } from '@/lib/cacheManager';
 
 export const dynamic = 'force-dynamic';
-
-const supabase = adminSupabase;
 
 // Standard Starter Page Templates for Bangladeshi E-Commerce
 const DEFAULT_TEMPLATES = [
@@ -117,46 +117,32 @@ export async function GET(request) {
     }
 
     const { searchParams } = new URL(request.url);
-    const limit = parseInt(searchParams.get('limit')) || 200;
-    const offset = parseInt(searchParams.get('offset')) || 0;
-    const search = searchParams.get('search')?.trim();
+    const limit = Math.min(Math.max(parseInt(searchParams.get('limit')) || 200, 1), 500);
+    const offset = Math.max(parseInt(searchParams.get('offset')) || 0, 0);
+    const search = (searchParams.get('search') || '').trim();
     const status = searchParams.get('status');
 
-    let query = supabase
-      .from('pages')
-      .select('*', { count: 'exact' });
+    await connectMongo();
 
+    const filter = {};
     if (search) {
-      query = query.or(`title_en.ilike.%${search}%,slug.ilike.%${search}%,meta_title.ilike.%${search}%`);
+      const rx = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      filter.$or = [{ title_en: rx }, { slug: rx }, { meta_title: rx }];
     }
-
     if (status === 'published') {
-      query = query.eq('is_active', true);
+      filter.is_active = true;
     } else if (status === 'draft') {
-      query = query.eq('is_active', false);
+      filter.is_active = false;
     }
 
-    try {
-      query = query.order('created_at', { ascending: false });
-    } catch {
-      // Fallback
-    }
-
-    const { data, error, count } = await query.range(offset, offset + limit - 1);
-
-    if (error) {
-      console.warn('Pages fetch warning:', error);
-      // Retry without order in case created_at doesn't exist
-      const fallback = await supabase.from('pages').select('*', { count: 'exact' }).range(offset, offset + limit - 1);
-      return NextResponse.json({
-        pages: fallback.data || [],
-        total: fallback.count || 0
-      });
-    }
+    const [docs, total] = await Promise.all([
+      Page.find(filter).sort({ createdAt: -1 }).skip(offset).limit(limit).lean(),
+      Page.countDocuments(filter),
+    ]);
 
     return NextResponse.json({
-      pages: data || [],
-      total: count || (data?.length || 0)
+      pages: docs.map(serializePage),
+      total,
     });
   } catch (error) {
     console.error('Pages error:', error);
@@ -180,27 +166,17 @@ export async function POST(request) {
 
     // Special Action: Seed standard e-commerce templates
     if (body.action === 'seed_defaults') {
+      await connectMongo();
+
       const inserted = [];
       for (const tpl of DEFAULT_TEMPLATES) {
-        // Check if slug already exists
-        const { data: existing } = await supabase
-          .from('pages')
-          .select('id')
-          .eq('slug', tpl.slug)
-          .maybeSingle();
+        const existing = await Page.findOne({ slug: tpl.slug }).lean();
+        if (existing) continue;
 
-        if (!existing) {
-          const { data, error } = await supabase
-            .from('pages')
-            .insert([{
-              ...tpl,
-              created_at: new Date().toISOString(),
-              updated_at: new Date().toISOString()
-            }])
-            .select();
-          if (!error && data?.[0]) inserted.push(data[0]);
-        }
+        const created = await Page.create(tpl);
+        inserted.push(serializePage(created));
       }
+
       return NextResponse.json({
         success: true,
         message: `Successfully seeded ${inserted.length} default store policy pages!`,
@@ -213,53 +189,34 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Page title is required' }, { status: 400 });
     }
 
-    const slug = (body.slug || body.title_en)
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)+/g, '');
+    const slug = slugifyPage(body.slug || body.title_en);
 
-    // Check slug uniqueness
-    const { data: existingSlug } = await supabase
-      .from('pages')
-      .select('id')
-      .eq('slug', slug)
-      .maybeSingle();
+    await connectMongo();
 
+    const existingSlug = await Page.findOne({ slug }).lean();
     if (existingSlug) {
       return NextResponse.json({ error: `The URL slug "${slug}" is already used by another page.` }, { status: 400 });
     }
 
-    const payload = {
+    const created = await Page.create({
       title_en: body.title_en.trim(),
-      title_bn: body.title_bn?.trim() || null,
-      slug: slug,
+      title_bn: body.title_bn?.trim() || '',
+      slug,
       content_en: body.content_en || '',
-      content_bn: body.content_bn || null,
+      content_bn: body.content_bn || '',
       meta_title: body.meta_title?.trim() || body.title_en.trim(),
-      meta_description: body.meta_description?.trim() || null,
+      meta_description: body.meta_description?.trim() || '',
       is_active: body.is_active !== undefined ? Boolean(body.is_active) : true,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString()
-    };
-
-    const { data, error } = await supabase
-      .from('pages')
-      .insert([payload])
-      .select();
-
-    if (error) {
-      console.error('Supabase insert error:', error);
-      return NextResponse.json({ error: error.message || 'Failed to create page' }, { status: 400 });
-    }
+    });
 
     await autoPurgeAffected({
       entityType: 'page',
-      pageSlug: data?.[0]?.slug || slug,
+      pageSlug: created.slug,
       reason: 'page_create',
       request,
     }).catch(() => {});
 
-    return NextResponse.json({ success: true, data: data?.[0] });
+    return NextResponse.json({ success: true, data: serializePage(created) });
   } catch (error) {
     console.error('Page creation error:', error);
     return NextResponse.json(
@@ -274,28 +231,41 @@ export async function PATCH(request) {
     if (!(await verifyAdminToken(request))) {
       return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
     }
+
     const body = await request.json();
     if (!body.id) {
       return NextResponse.json({ error: 'Page ID is required' }, { status: 400 });
     }
-    const updatePayload = { ...body };
-    delete updatePayload.id;
-    updatePayload.updated_at = new Date().toISOString();
 
-    const { data, error } = await supabase
-      .from('pages')
-      .update(updatePayload)
-      .eq('id', body.id)
-      .select();
+    const patch = {};
+    for (const field of PAGE_EDITABLE_FIELDS) {
+      if (body[field] !== undefined) patch[field] = body[field];
+    }
+    if (typeof patch.slug === 'string') patch.slug = slugifyPage(patch.slug);
+    if (!Object.keys(patch).length) {
+      return NextResponse.json({ error: 'Nothing to update' }, { status: 400 });
+    }
 
-    if (error) throw error;
+    await connectMongo();
+
+    const updated = await Page.findByIdAndUpdate(
+      body.id,
+      { $set: patch },
+      { new: true, runValidators: true }
+    ).lean();
+
+    if (!updated) {
+      return NextResponse.json({ error: 'Page not found' }, { status: 404 });
+    }
+
     await autoPurgeAffected({
       entityType: 'page',
-      pageSlug: data?.[0]?.slug || '',
+      pageSlug: updated.slug || '',
       reason: 'page_update',
       request,
     }).catch(() => {});
-    return NextResponse.json({ success: true, page: data?.[0] });
+
+    return NextResponse.json({ success: true, page: serializePage(updated) });
   } catch (error) {
     console.error('Page update error:', error);
     return NextResponse.json({ error: error.message || 'Failed to update page' }, { status: 500 });

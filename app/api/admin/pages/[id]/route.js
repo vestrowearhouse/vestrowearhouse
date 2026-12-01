@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server';
 import { verifyAdminToken } from '@/lib/secureJwt';
-import { adminSupabase } from '@/lib/dbExplorer';
+import connectMongo from '@/lib/mongodb';
+import { Page } from '@/lib/models';
+import { serializePage, slugifyPage, PAGE_EDITABLE_FIELDS } from '@/lib/pageSerializer';
 import { autoPurgeAffected } from '@/lib/cacheManager';
 
 export const dynamic = 'force-dynamic';
 
-const supabase = adminSupabase;
+const OBJECT_ID_RE = /^[0-9a-f]{24}$/i;
 
 // GET /api/admin/pages/[id]
 export async function GET(request, { params }) {
@@ -15,28 +17,25 @@ export async function GET(request, { params }) {
     }
 
     const { id } = params;
-    if (!id) {
-      return NextResponse.json({ error: 'Page ID is required' }, { status: 400 });
+    if (!OBJECT_ID_RE.test(String(id || ''))) {
+      return NextResponse.json({ error: 'Invalid page ID' }, { status: 400 });
     }
 
-    const { data, error } = await supabase
-      .from('pages')
-      .select('*')
-      .eq('id', id)
-      .single();
+    await connectMongo();
 
-    if (error) {
-      return NextResponse.json({ error: error.message || 'Page not found' }, { status: 404 });
+    const doc = await Page.findById(id).lean();
+    if (!doc) {
+      return NextResponse.json({ error: 'Page not found' }, { status: 404 });
     }
 
-    return NextResponse.json({ page: data });
+    return NextResponse.json({ page: serializePage(doc) });
   } catch (error) {
     console.error('Fetch page error:', error);
     return NextResponse.json({ error: 'Failed to fetch page' }, { status: 500 });
   }
 }
 
-// PATCH /api/admin/pages/[id] - Update page details or toggle status
+// PATCH /api/admin/pages/[id] — update page details or toggle status
 export async function PATCH(request, { params }) {
   try {
     if (!(await verifyAdminToken(request))) {
@@ -44,45 +43,52 @@ export async function PATCH(request, { params }) {
     }
 
     const { id } = params;
-    if (!id) {
-      return NextResponse.json({ error: 'Page ID is required' }, { status: 400 });
+    if (!OBJECT_ID_RE.test(String(id || ''))) {
+      return NextResponse.json({ error: 'Invalid page ID' }, { status: 400 });
     }
 
-    const body = await request.json();
+    const body = await request.json().catch(() => ({}));
 
-    // Prepare update payload with allowed fields
-    const updatePayload = {};
-    if (body.title_en !== undefined) updatePayload.title_en = body.title_en;
-    if (body.title_bn !== undefined) updatePayload.title_bn = body.title_bn;
-    if (body.slug !== undefined) updatePayload.slug = body.slug.toLowerCase().trim();
-    if (body.content_en !== undefined) updatePayload.content_en = body.content_en;
-    if (body.content_bn !== undefined) updatePayload.content_bn = body.content_bn;
-    if (body.meta_title !== undefined) updatePayload.meta_title = body.meta_title;
-    if (body.meta_description !== undefined) updatePayload.meta_description = body.meta_description;
-    if (body.is_active !== undefined) updatePayload.is_active = Boolean(body.is_active);
-    
-    // Add updated_at timestamp
-    updatePayload.updated_at = new Date().toISOString();
+    const patch = {};
+    for (const field of PAGE_EDITABLE_FIELDS) {
+      if (body[field] !== undefined) patch[field] = body[field];
+    }
+    if (typeof patch.slug === 'string') patch.slug = slugifyPage(patch.slug);
+    if (!Object.keys(patch).length) {
+      return NextResponse.json({ error: 'Nothing to update' }, { status: 400 });
+    }
 
-    const { data, error } = await supabase
-      .from('pages')
-      .update(updatePayload)
-      .eq('id', id)
-      .select();
+    await connectMongo();
 
-    if (error) {
-      console.error('Supabase update page error:', error);
-      return NextResponse.json({ error: error.message || 'Failed to update page' }, { status: 400 });
+    // A slug change must not collide with another page.
+    if (patch.slug) {
+      const clash = await Page.findOne({ slug: patch.slug, _id: { $ne: id } }).lean();
+      if (clash) {
+        return NextResponse.json(
+          { error: `The URL slug "${patch.slug}" is already used by another page.` },
+          { status: 409 }
+        );
+      }
+    }
+
+    const updated = await Page.findByIdAndUpdate(
+      id,
+      { $set: patch },
+      { new: true, runValidators: true }
+    ).lean();
+
+    if (!updated) {
+      return NextResponse.json({ error: 'Page not found' }, { status: 404 });
     }
 
     await autoPurgeAffected({
       entityType: 'page',
-      pageSlug: data?.[0]?.slug || '',
+      pageSlug: updated.slug || '',
       reason: 'page_patch',
       request,
     }).catch(() => {});
 
-    return NextResponse.json({ success: true, page: data?.[0] });
+    return NextResponse.json({ success: true, page: serializePage(updated) });
   } catch (error) {
     console.error('Update page error:', error);
     return NextResponse.json({ error: 'Failed to update page' }, { status: 500 });
@@ -101,24 +107,20 @@ export async function DELETE(request, { params }) {
     }
 
     const { id } = params;
-    if (!id) {
-      return NextResponse.json({ error: 'Page ID is required' }, { status: 400 });
+    if (!OBJECT_ID_RE.test(String(id || ''))) {
+      return NextResponse.json({ error: 'Invalid page ID' }, { status: 400 });
     }
 
-    const { data: beforePage } = await supabase.from('pages').select('slug').eq('id', id).maybeSingle();
-    const { error } = await supabase
-      .from('pages')
-      .delete()
-      .eq('id', id);
+    await connectMongo();
 
-    if (error) {
-      console.error('Supabase delete page error:', error);
-      return NextResponse.json({ error: error.message || 'Failed to delete page' }, { status: 400 });
+    const deleted = await Page.findByIdAndDelete(id).lean();
+    if (!deleted) {
+      return NextResponse.json({ error: 'Page not found' }, { status: 404 });
     }
 
     await autoPurgeAffected({
       entityType: 'page',
-      pageSlug: beforePage?.slug || '',
+      pageSlug: deleted.slug || '',
       reason: 'page_delete',
       request,
     }).catch(() => {});

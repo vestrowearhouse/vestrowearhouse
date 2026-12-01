@@ -6,8 +6,11 @@ export const dynamic = 'force-dynamic';
 /**
  * Daily housekeeping — keeps the Postgres database deliberately small.
  *
- *   1. chat_sessions  : removed 24h after the last message (cascade removes messages)
- *   2. page_views     : removed after PAGE_VIEW_RETENTION_DAYS (default 60)
+ *   1. page_views : removed after PAGE_VIEW_RETENTION_DAYS (default 60)
+ *
+ * Chat is intentionally absent: `chat_sessions` / `chat_messages` now live in
+ * MongoDB and expire on their own through a TTL index (24h after the last
+ * message), so they never need a cron job.
  *
  * Every step is isolated: a missing table or a single failure never stops the
  * other cleanups, and never returns a scary 500 to the cron runner.
@@ -33,23 +36,7 @@ export async function GET(request) {
   const supabase = createClient(url, key, { auth: { persistSession: false } });
   const steps = [];
 
-  // 1. Stale chat sessions (chat_messages cascade with them)
-  try {
-    const { error } = await supabase
-      .from('chat_sessions')
-      .delete()
-      .lt('updated_at', daysAgo(1));
-
-    steps.push(
-      error
-        ? { name: 'chat_sessions', ok: false, error: error.message }
-        : { name: 'chat_sessions', ok: true, olderThanDays: 1 }
-    );
-  } catch (error) {
-    steps.push({ name: 'chat_sessions', ok: false, error: error?.message || 'failed' });
-  }
-
-  // 2. Page-view retention — this is the only table that grows with traffic
+  // Page views are the only Postgres table that grows with traffic.
   try {
     const cutoff = daysAgo(PAGE_VIEW_RETENTION_DAYS);
     const { error } = await supabase
