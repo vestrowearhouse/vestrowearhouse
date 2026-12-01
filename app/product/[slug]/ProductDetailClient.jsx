@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
@@ -29,7 +29,8 @@ import {
   ChevronLeft,
   CheckCheck,
   HelpCircle,
-  Clock
+  Clock,
+  Bell
 } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
@@ -185,6 +186,11 @@ export default function ProductPage({ params }) {
   const [aiSummary, setAiSummary] = useState('');
   const [isSummarizing, setIsSummarizing] = useState(false);
 
+  // Price Drop / Back in Stock Alert State
+  const [alertSubscribed, setAlertSubscribed] = useState({ price_drop: false, back_in_stock: false });
+  const [alertBusy, setAlertBusy] = useState(false);
+  const [alertNotice, setAlertNotice] = useState('');
+
   // Section Refs for Scroll Spy
   const overviewRef = useRef(null);
   const ratingsRef = useRef(null);
@@ -237,6 +243,33 @@ export default function ProductPage({ params }) {
 
       setProduct(productData);
       setLoading(false);
+
+      // Record Recently Viewed item in localStorage (max 12 unique items)
+      try {
+        const pid = normalizeId(productData.id || productData._id);
+        if (pid) {
+          const rawRecent = localStorage.getItem('vestro_recently_viewed');
+          const parsedRecent = rawRecent ? JSON.parse(rawRecent) : [];
+          const cleanList = Array.isArray(parsedRecent) ? parsedRecent : [];
+          const img =
+            productData.featuredImage ||
+            (Array.isArray(productData.images) ? productData.images[0] : null) ||
+            productData.image ||
+            '/placeholder.png';
+          const nextEntry = {
+            id: pid,
+            slug: productData.slug || slug,
+            name: productData.name || 'Product',
+            image: img,
+            price: Number(productData.regularPrice || productData.price || 0),
+            salePrice: Number(productData.sellingPrice || productData.price || 0),
+            category: typeof productData.category === 'string' ? productData.category : productData.category?.name || '',
+            viewedAt: new Date().toISOString(),
+          };
+          const updatedRecent = [nextEntry, ...cleanList.filter((i) => i.id !== pid)].slice(0, 12);
+          localStorage.setItem('vestro_recently_viewed', JSON.stringify(updatedRecent));
+        }
+      } catch (_) {}
 
 
       // Load REAL reviews from database - no demo data
@@ -302,6 +335,65 @@ export default function ProductPage({ params }) {
     }
     fetchData();
   }, [slug]);
+
+  // Sync user's active price-drop / back-in-stock alerts for this product
+  useEffect(() => {
+    const pid = normalizeId(product?.id || product?._id);
+    if (!user || !pid) {
+      setAlertSubscribed({ price_drop: false, back_in_stock: false });
+      return;
+    }
+    fetch('/api/user/alerts', { credentials: 'include', cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data?.alerts) return;
+        const forThis = data.alerts.filter((a) => String(a.productId) === String(pid));
+        setAlertSubscribed({
+          price_drop: forThis.some((a) => a.alertType === 'price_drop'),
+          back_in_stock: forThis.some((a) => a.alertType === 'back_in_stock'),
+        });
+      })
+      .catch(() => {});
+  }, [user, product?.id, product?._id]);
+
+  const handleToggleProductAlert = async (alertType) => {
+    if (!user) {
+      router.push(`/login?redirect=${encodeURIComponent(`/product/${slug}`)}`);
+      return;
+    }
+    const pid = normalizeId(product?.id || product?._id);
+    if (!pid || alertBusy) return;
+    const currentlyActive = Boolean(alertSubscribed[alertType]);
+    setAlertBusy(true);
+    setAlertNotice('');
+    try {
+      const res = await fetch(
+        currentlyActive
+          ? `/api/user/alerts?productId=${encodeURIComponent(pid)}&alertType=${encodeURIComponent(alertType)}`
+          : '/api/user/alerts',
+        {
+          method: currentlyActive ? 'DELETE' : 'POST',
+          headers: currentlyActive ? undefined : { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: currentlyActive ? undefined : JSON.stringify({ productId: pid, alertType }),
+        }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        setAlertSubscribed((prev) => ({ ...prev, [alertType]: !currentlyActive }));
+        setAlertNotice(
+          !currentlyActive
+            ? alertType === 'price_drop'
+              ? 'Price drop alert active'
+              : 'Back in stock alert active'
+            : 'Alert removed'
+        );
+      }
+    } catch (_) {
+    } finally {
+      setAlertBusy(false);
+    }
+  };
 
   // Derived variant & attributes values
   const parsedAttributes = useMemo(() => {
@@ -1076,6 +1168,34 @@ export default function ProductPage({ params }) {
                 >
                   <Zap className="w-4 h-4 fill-current" /> Order Now
                 </button>
+              </div>
+
+              {/* Price Drop / Back in Stock Alert Opt-In */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={alertBusy}
+                  onClick={() => handleToggleProductAlert(isInStock ? 'price_drop' : 'back_in_stock')}
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                    (isInStock ? alertSubscribed.price_drop : alertSubscribed.back_in_stock)
+                      ? 'bg-black text-white border-black'
+                      : 'bg-white text-neutral-800 border-neutral-300 hover:border-black'
+                  }`}
+                >
+                  <Bell className="w-3.5 h-3.5" />
+                  <span>
+                    {isInStock
+                      ? alertSubscribed.price_drop
+                        ? 'Price Drop Alert On'
+                        : 'Notify Price Drop'
+                      : alertSubscribed.back_in_stock
+                      ? 'Stock Alert On'
+                      : 'Notify Back in Stock'}
+                  </span>
+                </button>
+                {alertNotice && (
+                  <span className="text-[11px] font-semibold text-emerald-700">{alertNotice}</span>
+                )}
               </div>
 
               {/* ── DELIVERY & SERVICE INFO CARDS (Desktop & Mobile) ── */}

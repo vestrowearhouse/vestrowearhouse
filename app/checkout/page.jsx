@@ -55,6 +55,8 @@ function CheckoutContent() {
   const [copiedNumber, setCopiedNumber] = useState(false);
   const [copiedOrderId, setCopiedOrderId] = useState(false);
   const [bkashNumber, setBkashNumber] = useState('01606069754');
+  const [savedAddresses, setSavedAddresses] = useState([]);
+  const [selectedAddressId, setSelectedAddressId] = useState('');
 
   const [formData, setFormData] = useState({
     fullName: '',
@@ -231,8 +233,24 @@ function CheckoutContent() {
     };
   }, [authLoading, searchParams, items.length, router]);
 
-  // Pre-fill form if user is logged in (guest checkout remains supported)
+  const applySavedAddress = (addr) => {
+    if (!addr) return;
+    setSelectedAddressId(addr.id || '');
+    const streetWithThana = [addr.street, addr.thana].filter(Boolean).join(', ');
+    setFormData(prev => ({
+      ...prev,
+      fullName: addr.recipientName || prev.fullName || user?.name || '',
+      phone: addr.phone || prev.phone || user?.phone || '',
+      division: addr.division || prev.division || 'Dhaka',
+      district: addr.district || prev.district || '',
+      address: streetWithThana || addr.full || prev.address || '',
+    }));
+    setError('');
+  };
+
+  // Pre-fill form & fetch saved address book if user is logged in (guest checkout remains supported)
   useEffect(() => {
+    let active = true;
     if (user) {
       setFormData(prev => ({
         ...prev,
@@ -240,7 +258,30 @@ function CheckoutContent() {
         email: user.email || prev.email || '',
         phone: user.phone || prev.phone || '',
       }));
+
+      fetch('/api/user/address', { credentials: 'include', cache: 'no-store' })
+        .then(res => (res.ok ? res.json() : null))
+        .then(data => {
+          if (!active || !data?.success) return;
+          const list = Array.isArray(data.addresses) ? data.addresses : [];
+          setSavedAddresses(list);
+          const def = data.defaultAddress || list.find(a => a.isDefault) || list[0];
+          if (def) {
+            setSelectedAddressId(def.id || '');
+            const streetWithThana = [def.street, def.thana].filter(Boolean).join(', ');
+            setFormData(prev => ({
+              ...prev,
+              fullName: prev.fullName || def.recipientName || user.name || '',
+              phone: prev.phone || def.phone || user.phone || '',
+              division: def.division || prev.division || 'Dhaka',
+              district: prev.district || def.district || '',
+              address: prev.address || streetWithThana || def.full || '',
+            }));
+          }
+        })
+        .catch(() => {});
     }
+    return () => { active = false; };
   }, [user]);
 
   const getShippingCost = () => {
@@ -708,6 +749,57 @@ function CheckoutContent() {
                   <div className="mb-6 p-4 bg-red-50/90 border border-red-200 rounded-xl flex items-center gap-3 text-red-700 text-sm">
                     <AlertCircle className="w-5 h-5 flex-shrink-0 text-red-500" />
                     <span>{error}</span>
+                  </div>
+                )}
+
+                {/* Saved Addresses Selector for Signed-In Customers */}
+                {user && savedAddresses.length > 0 && (
+                  <div className="mb-6 p-4 bg-neutral-50 border border-neutral-200 rounded-xl">
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <span className="text-xs font-bold uppercase tracking-wider text-neutral-800">
+                        Use Saved Address
+                      </span>
+                      <Link
+                        href="/profile/addresses"
+                        className="text-[11px] font-semibold uppercase tracking-wider text-neutral-600 hover:text-black underline"
+                      >
+                        Manage Addresses
+                      </Link>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {savedAddresses.map((addr) => {
+                        const isSelected = selectedAddressId === addr.id;
+                        return (
+                          <button
+                            key={addr.id}
+                            type="button"
+                            onClick={() => applySavedAddress(addr)}
+                            className={`text-left p-3 rounded-lg border transition-all ${
+                              isSelected
+                                ? 'bg-white border-black ring-1 ring-black shadow-xs'
+                                : 'bg-white border-neutral-200 hover:border-neutral-400'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2 mb-1">
+                              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-neutral-100 text-neutral-900">
+                                {addr.label || 'Home'}
+                              </span>
+                              {addr.isDefault && (
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                                  Default
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs font-bold text-neutral-900 truncate">
+                              {addr.recipientName || formData.fullName}
+                            </p>
+                            <p className="text-[11px] text-neutral-600 line-clamp-1 mt-0.5">
+                              {[addr.street, addr.thana, addr.district].filter(Boolean).join(', ') || addr.full}
+                            </p>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
 

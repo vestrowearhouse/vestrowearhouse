@@ -16,8 +16,10 @@ export default function WhatsAppFloatingButton() {
   const message = encodeURIComponent('Hello Vestro Wear House, I want to inquire about a product.');
   const whatsappUrl = `https://wa.me/${cleanNumber}?text=${message}`;
 
+  const isProfileRoute = pathname?.startsWith('/profile');
+
   return (
-    <div className="fixed bottom-[140px] md:bottom-24 right-4 md:right-6 z-40 flex items-center group">
+    <div className={`fixed bottom-[140px] md:bottom-24 right-4 md:right-6 z-40 items-center group ${isProfileRoute ? 'hidden md:flex' : 'flex'}`}>
       <a
         href={whatsappUrl}
         target="_blank"

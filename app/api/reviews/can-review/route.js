@@ -52,13 +52,13 @@ export async function GET(request) {
       });
     }
 
-    // Check purchase in Supabase orders
+    // Check delivered purchases in Supabase orders
     const supabase = getSupabase();
     const { data: orders } = await supabase
       .from('orders')
       .select('id, items, status')
       .eq('user_id', userId)
-      .in('status', ['delivered', 'confirmed', 'completed', 'processing', 'pending']);
+      .eq('status', 'delivered');
 
     let purchased = false;
     let orderId = null;

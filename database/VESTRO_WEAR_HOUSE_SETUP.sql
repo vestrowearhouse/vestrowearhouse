@@ -752,7 +752,7 @@ GRANT EXECUTE ON FUNCTION public.get_analytics_summary(integer, text[]) TO servi
 GRANT EXECUTE ON FUNCTION public.get_analytics_summary(integer, text[]) TO authenticated;
 
 -- 9. ROW LEVEL SECURITY (RLS) POLICIES
--- Enable RLS on core tables
+-- Enable RLS on public & private tables
 ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.categories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.banners ENABLE ROW LEVEL SECURITY;
@@ -760,8 +760,17 @@ ALTER TABLE public.settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.product_reviews ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.product_questions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.admins ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.wishlists ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.carts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.activity_logs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.chat_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.chat_messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.messages ENABLE ROW LEVEL SECURITY;
 
--- Public READ for storefront
+-- Public READ for storefront catalog & public config
 DROP POLICY IF EXISTS "Public can view active products" ON public.products;
 CREATE POLICY "Public can view active products" ON public.products FOR SELECT USING (true);
 
@@ -780,10 +789,30 @@ CREATE POLICY "Public can view approved reviews" ON public.product_reviews FOR S
 DROP POLICY IF EXISTS "Public can view approved questions" ON public.product_questions;
 CREATE POLICY "Public can view approved questions" ON public.product_questions FOR SELECT USING (status = 'approved');
 
+-- Authenticated user-scoped defense-in-depth policies
+DROP POLICY IF EXISTS "Users read own profile" ON public.users;
+CREATE POLICY "Users read own profile" ON public.users FOR SELECT TO authenticated USING (auth.uid() = id);
+
+DROP POLICY IF EXISTS "Users update own profile" ON public.users;
+CREATE POLICY "Users update own profile" ON public.users FOR UPDATE TO authenticated USING (auth.uid() = id) WITH CHECK (auth.uid() = id);
+
+DROP POLICY IF EXISTS "Users read own orders" ON public.orders;
+CREATE POLICY "Users read own orders" ON public.orders FOR SELECT TO authenticated USING (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users manage own wishlists" ON public.wishlists;
+CREATE POLICY "Users manage own wishlists" ON public.wishlists FOR ALL TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users read own notifications" ON public.notifications;
+CREATE POLICY "Users read own notifications" ON public.notifications FOR SELECT TO authenticated USING (auth.uid() = recipient_id OR recipient_type IN ('all', 'all_users'));
+
+DROP POLICY IF EXISTS "Users update own notifications" ON public.notifications;
+CREATE POLICY "Users update own notifications" ON public.notifications FOR UPDATE TO authenticated USING (auth.uid() = recipient_id) WITH CHECK (auth.uid() = recipient_id);
+
 -- Service Role Full Access (Bypasses RLS)
 GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO service_role;
 GRANT ALL ON ALL ROUTINES IN SCHEMA public TO service_role;
 
-GRANT SELECT ON ALL TABLES IN SCHEMA public TO anon;
-GRANT SELECT ON ALL TABLES IN SCHEMA public TO authenticated;
+-- Explicit anon/authenticated read grants ONLY on public catalog/reference tables
+REVOKE ALL ON TABLE public.users, public.admins, public.orders, public.wishlists, public.notifications, public.carts, public.activity_logs, public.chat_sessions, public.chat_messages, public.messages FROM anon, authenticated;
+GRANT SELECT ON TABLE public.products, public.categories, public.banners, public.settings, public.sku_categories, public.sizes, public.colors, public.product_reviews, public.product_questions TO anon, authenticated;

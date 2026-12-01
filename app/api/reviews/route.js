@@ -22,12 +22,12 @@ async function hasPurchasedProduct(userId, productId) {
 
   const supabase = getSupabase();
 
-  // Check orders in Supabase — look for any non-cancelled order containing this product
+  // Check delivered orders in Supabase — reviews allowed strictly for delivered purchased items
   const { data: orders, error } = await supabase
     .from('orders')
     .select('id, items, status')
     .eq('user_id', userId)
-    .in('status', ['delivered', 'confirmed', 'completed', 'processing', 'pending']);
+    .eq('status', 'delivered');
 
   if (error || !orders?.length) return { purchased: false, orderId: null };
 

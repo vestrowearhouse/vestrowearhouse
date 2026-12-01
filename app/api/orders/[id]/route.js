@@ -1,18 +1,12 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { getSupabaseAdmin } from '@/lib/supabase';
 import { verifyUserToken } from '@/lib/secureJwt';
 import { reportApiError } from '@/lib/pageLogger';
 
 export const dynamic = 'force-dynamic';
 
-const getSupabaseClient = () => {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !supabaseKey) {
-    throw new Error('Missing Supabase URL or Key');
-  }
-  return createClient(supabaseUrl, supabaseKey);
-};
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ORDER_NUM_RE = /^ORD-[A-Z0-9-]{4,40}$/i;
 
 export async function GET(req, { params }) {
   try {
@@ -21,21 +15,23 @@ export async function GET(req, { params }) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { id } = params;
-    const supabase = getSupabaseClient();
-    const userId = tokenData.id;
-
-    // We can query by id or order_number
-    let query = supabase.from('orders').select('*').eq('user_id', userId);
-    
-    // Check if id is UUID or OrderNumber
-    if (id.startsWith('ORD-')) {
-      query = query.eq('order_number', id);
-    } else {
-      query = query.eq('id', id);
+    const cleanId = String(params?.id || '').trim();
+    if (!UUID_RE.test(cleanId) && !ORDER_NUM_RE.test(cleanId)) {
+      return NextResponse.json({ error: 'Invalid order identifier' }, { status: 400 });
     }
 
-    const { data, error } = await query.single();
+    const supabase = getSupabaseAdmin();
+    const userId = tokenData.id;
+
+    // Strictly restrict query to orders owned by authenticated user
+    let query = supabase.from('orders').select('*').eq('user_id', userId);
+    if (ORDER_NUM_RE.test(cleanId)) {
+      query = query.eq('order_number', cleanId);
+    } else {
+      query = query.eq('id', cleanId);
+    }
+
+    const { data, error } = await query.maybeSingle();
 
     if (error || !data) {
       reportApiError({ req, statusCode: 404, errorType: 'ApiOrderNotFound', err: new Error(`Order ${id} not found`) }).catch(() => {});

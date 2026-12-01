@@ -198,8 +198,10 @@ export default function AIChatbot() {
     return null;
   }
 
+  const isProfileRoute = pathname?.startsWith('/profile');
+
   return (
-    <div className={`fixed bottom-20 md:bottom-6 right-4 md:right-6 ${isOpen ? 'z-50' : 'z-40'}`}>
+    <div className={`fixed bottom-20 md:bottom-6 right-4 md:right-6 ${isOpen ? 'z-50' : 'z-40'} ${isProfileRoute && !isOpen ? 'hidden md:block' : ''}`}>
       {/* Chat Button */}
       {!isOpen && (
         <button

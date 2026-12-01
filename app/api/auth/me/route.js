@@ -119,6 +119,26 @@ export async function GET(request) {
         { status: 200 }
       );
     }
+
+    // Enforce global session revocation ("Log out from all devices")
+    try {
+      if (decoded?.iat) {
+        const [{ default: connectMongo }, { CustomerProfile }] = await Promise.all([
+          import('@/lib/mongodb'),
+          import('@/lib/models'),
+        ]);
+        await connectMongo();
+        const prof = await CustomerProfile.findOne({ userId: String(user.id) })
+          .select('tokenInvalidBefore')
+          .lean();
+        if (prof?.tokenInvalidBefore && Number(decoded.iat) < Number(prof.tokenInvalidBefore)) {
+          return NextResponse.json(
+            { user: null, message: 'Session revoked' },
+            { status: 200 }
+          );
+        }
+      }
+    } catch (_) {}
     
     return NextResponse.json({
       user: {
