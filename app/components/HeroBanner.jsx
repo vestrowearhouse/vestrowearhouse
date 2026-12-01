@@ -3,64 +3,91 @@
 import { memo, useEffect, useMemo, useState, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 
 const defaultFashionBanners = [
   {
     id: 'vestro-hero-1',
-    kicker: 'BANGLADESH',
-    title: 'VESTRO',
-    subtitle: 'WEAR HOUSE',
-    description: 'Shoes and clothing. One shop.',
+    kicker: 'BANGLADESH · DROP 01',
+    title: 'NEW DROP: VESTRO ESSENTIALS',
+    subtitle: '',
+    description: 'Discover the latest streetwear silhouettes crafted with premium heavyweight cotton.',
     image: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=1200&auto=format&fit=crop',
     link: '/shop',
-    primaryCta: 'Shop all',
-    secondaryCta: 'New arrival',
+    primaryCta: 'Explore Collection',
+    secondaryCta: 'New Arrival',
     secondaryLink: '/new',
   },
   {
     id: 'vestro-hero-2',
     kicker: 'STREET ARCHIVE',
-    title: 'OVERSIZED',
-    subtitle: 'HEAVYWEIGHT FLEECE',
-    description: 'Crafted with 380 GSM French terry & relaxed boxy cuts.',
+    title: 'OVERSIZED HEAVYWEIGHT FLEECE',
+    subtitle: '',
+    description: 'Crafted with 380 GSM French terry and relaxed boxy cuts for daily rotation.',
     image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=1200&auto=format&fit=crop',
     link: '/category/hoodies-sweats',
-    primaryCta: 'Shop hoodies',
-    secondaryCta: 'New arrival',
+    primaryCta: 'Shop Hoodies',
+    secondaryCta: 'New Arrival',
     secondaryLink: '/new',
   },
   {
     id: 'vestro-hero-3',
-    kicker: 'AUTUMN / WINTER',
-    title: 'URBAN CUTS',
-    subtitle: 'JACKETS & TEES',
-    description: 'Modern silhouettes designed for daily rotation in Dhaka.',
+    kicker: 'SEASONAL EDIT',
+    title: 'URBAN CUTS: TEES & OUTERWEAR',
+    subtitle: '',
+    description: 'Minimalist silhouettes engineered for crisp comfort and effortless layering.',
     image: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=1200&auto=format&fit=crop',
     link: '/category/t-shirts',
-    primaryCta: 'Shop tees',
-    secondaryCta: 'New arrival',
+    primaryCta: 'Shop Tees',
+    secondaryCta: 'New Arrival',
     secondaryLink: '/new',
   },
 ];
 
+function normalizeBannerCopy(b) {
+  const rawSubtitle = typeof b.subtitle === 'string' ? b.subtitle.trim() : '';
+  const rawDescription = typeof b.description === 'string' ? b.description.trim() : '';
+
+  // Avoid showing two stacked paragraphs when subtitle itself is already the banner description
+  let shortLabel = '';
+  let bodyCopy = rawDescription;
+
+  if (!bodyCopy && rawSubtitle) {
+    if (rawSubtitle.length > 28) {
+      bodyCopy = rawSubtitle;
+    } else {
+      shortLabel = rawSubtitle;
+      bodyCopy = 'Crafted streetwear silhouettes engineered for everyday comfort across Bangladesh.';
+    }
+  } else if (rawSubtitle && rawSubtitle.toLowerCase() !== rawDescription.toLowerCase()) {
+    shortLabel = rawSubtitle;
+  }
+
+  return { shortLabel, bodyCopy };
+}
+
 function HeroBanner({ banners: incomingBanners = [], autoPlayInterval = 6000 }) {
   const banners = useMemo(() => {
     if (Array.isArray(incomingBanners) && incomingBanners.length > 0) {
-      return incomingBanners
-        .map((b) => ({
-          id: b._id || b.id,
-          kicker: b.badge || 'BANGLADESH',
-          title: b.title || 'VESTRO',
-          subtitle: b.subtitle || 'WEAR HOUSE',
-          description: b.description || 'Shoes and clothing. One shop.',
-          image: b.image,
-          link: b.link || '/shop',
-          primaryCta: b.button_text || 'Shop all',
-          secondaryCta: 'New arrival',
-          secondaryLink: '/new',
-        }))
+      const mapped = incomingBanners
+        .map((b) => {
+          const { shortLabel, bodyCopy } = normalizeBannerCopy(b);
+          return {
+            id: b._id || b.id,
+            kicker: b.badge || 'BANGLADESH · CURATED EDIT',
+            title: b.title || 'NEW DROP: VESTRO ESSENTIALS',
+            subtitle: shortLabel,
+            description: bodyCopy,
+            image: b.image,
+            mobileImage: b.mobile_image || b.image,
+            link: b.link || '/shop',
+            primaryCta: b.button_text || 'Explore Collection',
+            secondaryCta: 'New Arrival',
+            secondaryLink: '/new',
+          };
+        })
         .filter((b) => Boolean(b.image));
+      if (mapped.length > 0) return mapped;
     }
     return defaultFashionBanners;
   }, [incomingBanners]);
@@ -109,77 +136,102 @@ function HeroBanner({ banners: incomingBanners = [], autoPlayInterval = 6000 }) 
     touchStartXRef.current = null;
   };
 
-  const activeBanner = banners[currentSlide] || banners[0];
+  const safeIndex = currentSlide < banners.length ? currentSlide : 0;
+  const activeBanner = banners[safeIndex] || banners[0];
 
   return (
-    <section className="w-full bg-white pt-1.5 sm:pt-4 pb-3 sm:pb-8">
-      {/* Contained, sleek luxury hero card with balanced height */}
-      <div className="max-w-[1240px] mx-auto px-3 sm:px-6">
-        <div 
-          className="relative rounded-2xl md:rounded-3xl overflow-hidden bg-[#141414] border border-neutral-800 shadow-xl"
+    <section className="w-full bg-white pt-3 sm:pt-5 pb-4 sm:pb-8">
+      {/* Flush alignment with Navbar & Features grid (max-w-7xl px-4 sm:px-6) */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div
+          className="group relative rounded-2xl overflow-hidden bg-[#0D0D0D] border border-neutral-200/80 shadow-[0_8px_30px_rgba(0,0,0,0.06)]"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          <div className="grid grid-cols-1 md:grid-cols-12 items-stretch min-h-0 md:h-[400px] lg:h-[430px]">
-            
-            {/* Left Side: Brand Identity & Dual Action Buttons (~44% width) */}
-            <div className="md:col-span-5 relative bg-[#141414] px-4 py-4 sm:p-7 md:p-8 lg:p-11 flex flex-col justify-center text-white overflow-hidden order-2 md:order-1">
-              
-              {/* Subtle V-Wing Watermark in Background */}
-              <div className="absolute right-[-15%] bottom-[-15%] w-[200px] h-[200px] md:w-[280px] md:h-[280px] pointer-events-none opacity-[0.035] select-none text-white">
+          <div className="grid grid-cols-1 md:grid-cols-12 items-stretch md:h-[420px] lg:h-[460px]">
+            {/* Left Column: Clean Matte Editorial Typography */}
+            <div className="md:col-span-5 relative bg-[#0D0D0D] px-5 py-6 sm:p-8 lg:p-11 flex flex-col justify-between text-white overflow-hidden order-2 md:order-1">
+              {/* Subtle Monogram Watermark */}
+              <div
+                aria-hidden="true"
+                className="absolute -right-10 -bottom-10 w-[220px] h-[220px] md:w-[270px] md:h-[270px] pointer-events-none opacity-[0.03] select-none text-white"
+              >
                 <svg viewBox="0 0 100 100" fill="currentColor" className="w-full h-full">
                   <path d="M15 15 L50 90 L85 15 L65 15 L50 60 L35 15 Z" />
                 </svg>
               </div>
 
-              {/* Top Kicker */}
-              <span className="text-[9px] sm:text-[11px] font-bold tracking-[0.24em] md:tracking-[0.28em] text-neutral-400 uppercase mb-1 md:mb-2 block">
-                {activeBanner.kicker || 'BANGLADESH'}
-              </span>
+              {/* Center-aligned Main Copy */}
+              <div className="relative z-10 my-auto">
+                {/* Editorial Kicker Line */}
+                <div className="flex items-center gap-2.5 mb-3">
+                  <span className="w-5 h-px bg-neutral-500" aria-hidden="true" />
+                  <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.26em] text-neutral-400 uppercase">
+                    {activeBanner.kicker}
+                  </span>
+                </div>
 
-              {/* Main Headline / Brand Title */}
-              <h1 className="text-xl sm:text-3xl lg:text-5xl font-black uppercase tracking-tight text-white leading-tight md:leading-none">
-                {activeBanner.title || 'VESTRO'}
-              </h1>
+                {/* Headline */}
+                <h2 className="text-2xl sm:text-3xl lg:text-[40px] font-black uppercase tracking-[-0.02em] text-white leading-[1.06] max-w-md">
+                  {activeBanner.title}
+                </h2>
 
-              {/* Subtitle Label */}
-              <p className="text-[10px] sm:text-xs md:text-[13px] font-bold tracking-[0.2em] md:tracking-[0.3em] uppercase text-neutral-400 mt-0.5 md:mt-1 mb-2 md:mb-3 line-clamp-2 md:line-clamp-none">
-                {activeBanner.subtitle || 'WEAR HOUSE'}
-              </p>
+                {/* Optional concise sub-label (only shown when distinct from body copy) */}
+                {activeBanner.subtitle && (
+                  <p className="text-[11px] sm:text-xs font-bold tracking-[0.22em] uppercase text-neutral-400 mt-2">
+                    {activeBanner.subtitle}
+                  </p>
+                )}
 
-              {/* Tagline / Subtitle description */}
-              <p className="hidden sm:block text-xs sm:text-[13px] text-neutral-300 max-w-sm mb-4 md:mb-6 leading-relaxed font-normal">
-                {activeBanner.description || 'Shoes and clothing. One shop.'}
-              </p>
+                {/* Single Refined Description */}
+                {activeBanner.description && (
+                  <p className="text-xs sm:text-[13px] text-neutral-300/90 max-w-sm mt-3 sm:mt-4 leading-relaxed font-normal">
+                    {activeBanner.description}
+                  </p>
+                )}
 
-              {/* Dual Action Buttons */}
-              <div className="flex flex-wrap items-center gap-2 sm:gap-3 z-10 mt-1 md:mt-0">
-                <Link
-                  href={activeBanner.link || '/shop'}
-                  className="px-4 py-1.5 sm:px-6 sm:py-2.5 rounded-full bg-white text-black text-[11px] sm:text-xs md:text-[13px] font-bold uppercase tracking-wider hover:bg-neutral-200 active:scale-95 transition-all text-center shadow-md cursor-pointer"
-                >
-                  {activeBanner.primaryCta || 'Shop all'}
-                </Link>
-                <Link
-                  href={activeBanner.secondaryLink || '/new'}
-                  className="px-4 py-1.5 sm:px-6 sm:py-2.5 rounded-full border border-neutral-600 hover:border-white text-white text-[11px] sm:text-xs md:text-[13px] font-semibold uppercase tracking-wider hover:bg-white/10 active:scale-95 transition-all text-center cursor-pointer"
-                >
-                  {activeBanner.secondaryCta || 'New arrival'}
-                </Link>
+                {/* Action Buttons */}
+                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 mt-5 sm:mt-6">
+                  <Link
+                    href={activeBanner.link || '/shop'}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-lg bg-white text-black text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] hover:bg-neutral-200 active:scale-[0.98] transition-all shadow-sm"
+                  >
+                    <span>{activeBanner.primaryCta || 'Explore Collection'}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                  <Link
+                    href={activeBanner.secondaryLink || '/new'}
+                    className="inline-flex items-center justify-center px-5 py-2.5 sm:px-6 sm:py-3 rounded-lg border border-white/25 hover:border-white text-white text-[11px] sm:text-xs font-bold uppercase tracking-[0.14em] hover:bg-white/10 active:scale-[0.98] transition-all"
+                  >
+                    {activeBanner.secondaryCta || 'New Arrival'}
+                  </Link>
+                </div>
+              </div>
+
+              {/* Subtle Editorial Bottom Bar (Desktop) */}
+              <div className="hidden md:flex items-center justify-between pt-4 mt-4 border-t border-white/10 text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-500 relative z-10">
+                <span>Vestro Studio</span>
+                {banners.length > 1 ? (
+                  <span className="tabular-nums text-neutral-300">
+                    {String(safeIndex + 1).padStart(2, '0')} / {String(banners.length).padStart(2, '0')}
+                  </span>
+                ) : (
+                  <span>Heavyweight Essentials</span>
+                )}
               </div>
             </div>
 
-            {/* Right Side: Model Photograph (~56% width) */}
-            <div className="md:col-span-7 relative h-[165px] sm:h-[210px] md:h-auto md:min-h-full w-full overflow-hidden bg-neutral-900 order-1 md:order-2">
+            {/* Right Column: Crisp Lookbook Photography (Clean Architectural Divider, No Muddy Blur Seam) */}
+            <div className="md:col-span-7 relative h-[220px] sm:h-[280px] md:h-auto md:min-h-full w-full overflow-hidden bg-neutral-100 md:border-l md:border-white/10 order-1 md:order-2">
               {banners.map((b, idx) => {
-                const isActive = idx === currentSlide;
+                const isActive = idx === safeIndex;
                 return (
                   <div
                     key={b.id || idx}
-                    className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
-                      isActive ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none z-0'
+                    className={`absolute inset-0 transition-all duration-700 ease-out ${
+                      isActive ? 'opacity-100 scale-100 z-10' : 'opacity-0 scale-[1.02] pointer-events-none z-0'
                     }`}
                   >
                     <Image
@@ -187,51 +239,58 @@ function HeroBanner({ banners: incomingBanners = [], autoPlayInterval = 6000 }) 
                       alt={b.title || 'Vestro Streetwear Apparel'}
                       fill
                       priority={idx === 0}
-                      className="object-cover object-top md:object-center"
-                      sizes="(max-width: 768px) 100vw, 700px"
+                      className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                      sizes="(max-width: 768px) 100vw, 760px"
                     />
-
-                    {/* Left subtle shadow blend for seamless transition with branding card */}
-                    <div className="hidden md:block absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-[#141414] to-transparent pointer-events-none z-10" />
                   </div>
                 );
               })}
 
-              {/* Sleek Carousel Indicators & Controls */}
+              {/* Minimal Corner Gradient only when controls are present so light photos stay pristine */}
               {banners.length > 1 && (
-                <div className="absolute bottom-2.5 right-2.5 sm:bottom-4 sm:right-4 z-20 flex items-center gap-1.5 bg-black/60 backdrop-blur-md px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-full border border-white/15 shadow-md">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/25 via-transparent to-transparent z-10"
+                />
+              )}
+
+              {/* Carousel Controls Pill */}
+              {banners.length > 1 && (
+                <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-20 flex items-center gap-1.5 bg-black/75 backdrop-blur-md px-2.5 py-1.5 rounded-lg border border-white/15 shadow-lg">
                   <button
+                    type="button"
                     onClick={goToPrev}
                     aria-label="Previous slide"
-                    className="text-white/70 hover:text-white transition-colors p-0.5 cursor-pointer"
+                    className="text-white/75 hover:text-white transition-colors p-0.5 cursor-pointer"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                   </button>
 
-                  <div className="flex items-center gap-1 px-1">
+                  <div className="flex items-center gap-1.5 px-1">
                     {banners.map((_, i) => (
                       <button
                         key={i}
+                        type="button"
                         onClick={() => setCurrentSlide(i)}
                         aria-label={`Slide ${i + 1}`}
-                        className={`block rounded-full transition-all cursor-pointer ${
-                          i === currentSlide ? 'w-3.5 h-1 bg-white' : 'w-1 h-1 bg-white/40 hover:bg-white/70'
+                        className={`block rounded-full transition-all duration-300 cursor-pointer ${
+                          i === safeIndex ? 'w-5 h-1.5 bg-white' : 'w-1.5 h-1.5 bg-white/40 hover:bg-white/70'
                         }`}
                       />
                     ))}
                   </div>
 
                   <button
+                    type="button"
                     onClick={goToNext}
                     aria-label="Next slide"
-                    className="text-white/70 hover:text-white transition-colors p-0.5 cursor-pointer"
+                    className="text-white/75 hover:text-white transition-colors p-0.5 cursor-pointer"
                   >
                     <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
               )}
             </div>
-
           </div>
         </div>
       </div>

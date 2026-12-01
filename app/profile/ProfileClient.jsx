@@ -47,16 +47,16 @@ import { computeProfileCompletion } from "../../lib/profileCompletion";
 import { formatAddressLine, resolveOrderItemMeta } from "../../lib/bangladeshLocations";
 
 export const PROFILE_SECTIONS = [
-  { key: "profile", label: "My Profile", shortLabel: "Profile", icon: User },
-  { key: "orders", label: "My Orders", shortLabel: "Orders", icon: Package },
-  { key: "addresses", label: "Addresses", shortLabel: "Addresses", icon: MapPin },
-  { key: "wishlist", label: "Wishlist", shortLabel: "Wishlist", icon: Heart },
-  { key: "reviews", label: "Reviews", shortLabel: "Reviews", icon: Star },
-  { key: "coupons", label: "My Coupons", shortLabel: "Coupons", icon: Tag },
-  { key: "notifications", label: "Notifications & Alerts", shortLabel: "Alerts", icon: Bell },
-  { key: "support", label: "Support", shortLabel: "Support", icon: Headphones },
-  { key: "settings", label: "Settings", shortLabel: "Settings", icon: Settings },
-  { key: "cart", label: "Shopping Bag", shortLabel: "Bag", icon: ShoppingBag },
+  { key: "profile", label: "My Profile", shortLabel: "Profile", subtitle: "Manage your personal details, photo, and clothing fit preferences.", icon: User },
+  { key: "orders", label: "My Orders", shortLabel: "Orders", subtitle: "Track deliveries, check item variants, and download PDF invoices.", icon: Package },
+  { key: "addresses", label: "Addresses", shortLabel: "Addresses", subtitle: "Manage saved Home and Office locations for faster checkout.", icon: MapPin },
+  { key: "wishlist", label: "Wishlist", shortLabel: "Wishlist", subtitle: "Revisit favorite items and recently viewed apparel.", icon: Heart },
+  { key: "reviews", label: "Reviews", shortLabel: "Reviews", subtitle: "Share verified reviews on your delivered purchases.", icon: Star },
+  { key: "coupons", label: "My Coupons", shortLabel: "Coupons", subtitle: "View and copy active Vestro Wear House discount codes.", icon: Tag },
+  { key: "notifications", label: "Notifications & Alerts", shortLabel: "Alerts", subtitle: "Manage order alerts, price drops, restock alerts, and preferences.", icon: Bell },
+  { key: "support", label: "Support", shortLabel: "Support", subtitle: "Reach customer care, open tickets, or check size & return guides.", icon: Headphones },
+  { key: "settings", label: "Settings", shortLabel: "Settings", subtitle: "Manage password, email verification, active sessions, and account safety.", icon: Settings },
+  { key: "cart", label: "Shopping Bag", shortLabel: "Bag", subtitle: "Review selected pieces in your bag before checkout.", icon: ShoppingBag },
 ];
 
 export const VALID_PROFILE_SECTIONS = new Set(PROFILE_SECTIONS.map((s) => s.key));
@@ -781,46 +781,103 @@ export default function ProfileClient({ initialSection = "profile" }) {
         </AnimatePresence>
       </div>
 
-      {/* Main Storefront Container — clears fixed bottom nav & desktop floating chat/WhatsApp buttons */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 md:pr-24 2xl:pr-8">
-        {/* Page Header + Breadcrumb */}
-        <header className="pb-6 mb-6 md:mb-8 border-b border-neutral-200">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-400 mb-2.5">
-            <Link
-              href="/"
-              className="hover:text-black transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+      {/* Main Storefront Container — aligned flush with Navbar gutters */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-8">
+        {/* Refined Monochrome Account Header + Breadcrumb */}
+        <header className="bg-neutral-50/80 border border-neutral-200 rounded-2xl px-5 py-5 sm:px-7 sm:py-6 mb-6 md:mb-8 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <div className="flex items-center justify-between gap-3">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-400"
             >
-              Home
-            </Link>
-            <ChevronRight className="w-3 h-3 text-neutral-300" />
-            <Link
-              href="/profile"
-              onClick={(e) => {
-                if (activeTab !== "profile") {
-                  e.preventDefault();
-                  navigateToSection("profile");
-                }
-              }}
-              className="hover:text-black transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
-            >
-              My Account
-            </Link>
-            <ChevronRight className="w-3 h-3 text-neutral-300" />
-            <span className="text-neutral-900">{currentSection.shortLabel}</span>
-          </nav>
-
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-            <div>
-              <p className="text-[11px] font-bold tracking-[0.25em] uppercase text-neutral-400 mb-1">
-                Vestro Wear House
-              </p>
-              <h1 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-neutral-900">
+              <Link
+                href="/"
+                className="hover:text-black transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+              >
+                Home
+              </Link>
+              <ChevronRight className="w-3 h-3 text-neutral-300" />
+              <Link
+                href="/profile"
+                onClick={(e) => {
+                  if (activeTab !== "profile") {
+                    e.preventDefault();
+                    navigateToSection("profile");
+                  }
+                }}
+                className="hover:text-black transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
+              >
                 My Account
-              </h1>
+              </Link>
+              <ChevronRight className="w-3 h-3 text-neutral-300" />
+              <span className="text-neutral-900">{currentSection.shortLabel}</span>
+            </nav>
+
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-neutral-200 text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-700">
+              {(() => {
+                const SectionIcon = currentSection.icon;
+                return <SectionIcon className="w-3 h-3 text-black" />;
+              })()}
+              <span>{currentSection.label}</span>
+            </span>
+          </div>
+
+          <div className="mt-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5 min-w-0">
+              <div className="w-1 h-10 sm:h-11 bg-black rounded-full flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="min-w-0">
+                <h1 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-[0.06em] text-neutral-900 leading-none">
+                  My Account
+                </h1>
+                <p className="text-xs text-neutral-500 mt-1.5 leading-relaxed">
+                  {currentSection.subtitle}
+                </p>
+              </div>
             </div>
-            <p className="text-xs text-neutral-500">
-              Signed in as <span className="font-semibold text-neutral-900">{activeUser?.email}</span>
-            </p>
+
+            <div className="bg-white border border-neutral-200 rounded-xl px-4 py-2.5 flex items-center gap-3.5 sm:gap-4 w-full lg:w-auto overflow-hidden">
+              <div className="min-w-0 flex-1 lg:flex-initial">
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-400">
+                  Signed In As
+                </p>
+                <p
+                  className="text-xs font-semibold text-neutral-900 truncate max-w-[200px] sm:max-w-[230px]"
+                  title={activeUser?.email || ""}
+                >
+                  {activeUser?.email}
+                </p>
+              </div>
+
+              <div className="h-7 w-px bg-neutral-200 flex-shrink-0" aria-hidden="true" />
+
+              <button
+                type="button"
+                onClick={() => navigateToSection("orders")}
+                className="text-left flex-shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black rounded px-1"
+              >
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-400 group-hover:text-neutral-600 transition-colors">
+                  Orders
+                </p>
+                <p className="text-xs font-extrabold text-neutral-900 tabular-nums">
+                  {orders.length}
+                </p>
+              </button>
+
+              <div className="h-7 w-px bg-neutral-200 flex-shrink-0" aria-hidden="true" />
+
+              <button
+                type="button"
+                onClick={() => navigateToSection("profile")}
+                className="text-left flex-shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black rounded px-1"
+              >
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-400 group-hover:text-neutral-600 transition-colors">
+                  Profile
+                </p>
+                <p className="text-xs font-extrabold text-neutral-900 tabular-nums">
+                  {completionScore}%
+                </p>
+              </button>
+            </div>
           </div>
         </header>
 
@@ -1552,10 +1609,10 @@ function EmptyState({ icon: Icon, title, description, actionLabel, onAction }) {
 function ProfilePageSkeleton() {
   return (
     <div className="min-h-screen bg-white pt-8 pb-24">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="pb-6 mb-8 border-b border-neutral-200 space-y-2.5 animate-pulse">
-          <div className="h-3 w-40 bg-neutral-200 rounded" />
-          <div className="h-8 w-52 bg-neutral-200 rounded" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="bg-neutral-50/80 border border-neutral-200 rounded-2xl px-5 py-5 sm:px-7 sm:py-6 mb-6 md:mb-8 space-y-3 animate-pulse">
+          <div className="h-3 w-44 bg-neutral-200 rounded" />
+          <div className="h-8 w-56 bg-neutral-200 rounded" />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 lg:gap-8 animate-pulse">
           <div className="hidden md:block bg-white border border-neutral-200 rounded-xl p-6 space-y-4 h-fit">

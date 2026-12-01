@@ -246,11 +246,12 @@ export default function OrdersSection({
     const orderNum = order.orderNumber || order.order_number || String(order.id || "").slice(0, 8).toUpperCase();
     try {
       setDownloadingPdfId(orderNum);
-      const { default: jsPDF } = await import("jspdf");
+      const jspdfMod = await import("jspdf");
+      const JsPDF = jspdfMod?.jsPDF || jspdfMod?.default?.jsPDF || jspdfMod?.default;
       const autoTableMod = await import("jspdf-autotable");
-      const autoTable = autoTableMod?.default || autoTableMod?.autoTable;
+      const autoTable = autoTableMod?.default?.default || autoTableMod?.default || autoTableMod?.autoTable;
 
-      const doc = new jsPDF();
+      const doc = new JsPDF();
       const addr = order.shipping_address || {};
       const parsedDate = new Date(order.createdAt || order.created_at || Date.now());
       const orderDate = Number.isNaN(parsedDate.getTime())
