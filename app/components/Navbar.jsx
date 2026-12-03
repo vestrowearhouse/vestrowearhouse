@@ -250,8 +250,8 @@ export default function Navbar() {
           mobileDrawerOpen || (!showHeader && !cartOpen && !searchOpen) ? '-translate-y-full' : 'translate-y-0'
         }`}
       >
-        {/* 1. Top Announcement Bar (Onfire style) */}
-        <div className="bg-black text-white text-[11px] sm:text-[12px] font-medium tracking-[0.14em] uppercase py-2 px-4 text-center">
+        {/* 1. Top Announcement Bar (Onfire style) — hidden on mobile/tablet (<lg) */}
+        <div className="hidden lg:block bg-black text-white text-[11px] sm:text-[12px] font-medium tracking-[0.14em] uppercase py-2 px-4 text-center">
           <span>Free Nationwide Delivery On Orders Over ৳3,000 · Cash On Delivery Available</span>
         </div>
 
