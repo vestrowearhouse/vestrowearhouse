@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { verifyAdminToken } from '@/lib/secureJwt';
 import { logActivity } from '@/lib/logger';
 import { adminSupabase } from '@/lib/dbExplorer';
+import { clearCacheByPrefix } from '@/lib/api-cache';
 
 const supabase = adminSupabase;
 
@@ -29,6 +30,8 @@ export async function DELETE(request, { params }) {
       .eq('id', id);
 
     if (error) throw error;
+
+    clearCacheByPrefix('coupon:');
 
     await logActivity({
       action: 'COUPON_DELETE',
@@ -77,6 +80,7 @@ export async function PUT(request, { params }) {
     if (body.min_order_amount !== undefined) updateData.min_order_amount = body.min_order_amount;
     if (body.max_discount_amount !== undefined) updateData.max_discount_amount = body.max_discount_amount;
     if (body.usage_limit !== undefined) updateData.usage_limit = body.usage_limit;
+    if (body.user_usage_limit !== undefined) updateData.user_usage_limit = body.user_usage_limit;
     if (body.start_date !== undefined) updateData.start_date = body.start_date;
     if (body.end_date !== undefined) updateData.end_date = body.end_date;
 
@@ -89,6 +93,8 @@ export async function PUT(request, { params }) {
       .select();
 
     if (error) throw error;
+
+    clearCacheByPrefix('coupon:');
 
     await logActivity({
       action: 'COUPON_UPDATE',

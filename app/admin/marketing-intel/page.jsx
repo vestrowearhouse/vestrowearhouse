@@ -41,6 +41,29 @@ export default function MarketingIntelPage() {
 
   const { kpiData, campaigns, channels, topProducts } = data;
 
+  const handleExportCSV = () => {
+    const rows = [
+      ['Metric', 'Value', 'Change %'],
+      ['Total Revenue (BDT)', kpiData.revenue?.value || 0, `${kpiData.revenue?.change || 0}%`],
+      ['Total Orders', kpiData.orders?.value || 0, `${kpiData.orders?.change || 0}%`],
+      ['Conversion Rate', `${kpiData.conversionRate?.value || 0}%`, `${kpiData.conversionRate?.change || 0}%`],
+      ['Avg Order Value (BDT)', kpiData.avgOrderValue?.value || 0, `${kpiData.avgOrderValue?.change || 0}%`],
+      [],
+      ['Channel', 'Visitors', 'Attributed Revenue (BDT)', 'Share %'],
+      ...(channels || []).map((c) => [c.channel, c.visitors, c.revenue, `${c.percentage}%`]),
+      [],
+      ['Top Product', 'Units Sold', 'Revenue (BDT)'],
+      ...(topProducts || []).map((p) => [`"${String(p.name || '').replace(/"/g, '""')}"`, p.sales, p.revenue]),
+    ];
+    const csv = 'data:text/csv;charset=utf-8,' + rows.map((r) => r.join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = encodeURI(csv);
+    a.download = `vestro_marketing_intel_${timeRange}d_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  };
+
   if (loading) {
     return (
       <div className="max-w-7xl mx-auto animate-pulse space-y-6">
@@ -76,7 +99,11 @@ export default function MarketingIntelPage() {
             <option value="30">Last 30 days</option>
             <option value="90">Last 90 days</option>
           </select>
-          <button className="px-4 py-2 bg-black hover:bg-neutral-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors">
+          <button
+            type="button"
+            onClick={handleExportCSV}
+            className="px-4 py-2 bg-black hover:bg-neutral-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer"
+          >
             <Download className="w-3.5 h-3.5" />
             Export
           </button>

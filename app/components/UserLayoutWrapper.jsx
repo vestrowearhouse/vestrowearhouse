@@ -10,7 +10,7 @@ import dynamic from "next/dynamic";
 // Lazy-load Footer — it's below the fold and not needed for first paint
 const Footer = dynamic(() => import("./Footer"), { ssr: true });
 
-export default function UserLayoutWrapper({ children }) {
+export default function UserLayoutWrapper({ children, footerSettings = null }) {
   const pathname = usePathname();
   
   // Check if we're on an admin route
@@ -26,7 +26,7 @@ export default function UserLayoutWrapper({ children }) {
             <CartProvider>
               <Navbar />
               {children}
-              <Footer />
+              <Footer settings={footerSettings} />
             </CartProvider>
           </WishlistProvider>
         </CategoryProvider>

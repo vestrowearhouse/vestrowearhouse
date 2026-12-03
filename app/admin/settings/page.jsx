@@ -28,15 +28,16 @@ export default function SettingsPage() {
   const logoInputRef = useRef(null);
   
   const [formData, setFormData] = useState({
-    site_name: 'StellarMartBD',
-    site_tagline: 'Your Trusted Online Shopping Destination in Bangladesh',
-    email: 'support@stellarmartbd.com',
-    phone: '+880 1606-069754',
-    address: 'House #12, Road #5, Dhanmondi, Dhaka, Bangladesh',
-    logo_url: 'https://i.postimg.cc/CxQSCP22/Whats-App-Image-2026-04-29-at-9-49-48-PM.jpg',
-    facebook_url: 'https://www.facebook.com/stellarmartbd',
-    instagram_url: 'https://www.instagram.com/stellarmartbd',
-    youtube_url: 'https://www.youtube.com/@stellarmartbd'
+    site_name: 'Vestro Wear House',
+    site_tagline: 'Contemporary Urban Streetwear & High-Fashion Lifestyle Label in Bangladesh.',
+    email: 'support@vestrowearhouse.com',
+    phone: '+880 1345-447500',
+    bkash_number: '01847853887',
+    address: 'House 12, Road 5, Mirpur, Dhaka, Bangladesh',
+    logo_url: '/vestro-logo-dark.png',
+    facebook_url: 'https://www.facebook.com/vestrowearhouse',
+    instagram_url: 'https://www.instagram.com/vestrowearhouse',
+    youtube_url: 'https://www.youtube.com/@vestrowearhouse'
   });
 
   const [quickChannelsEnabled, setQuickChannelsEnabled] = useState(true);
@@ -460,9 +461,24 @@ export default function SettingsPage() {
                       value={formData.phone} 
                       onChange={handleChange} 
                       className="w-full px-3.5 py-2.5 bg-neutral-50 hover:bg-white focus:bg-white border border-neutral-200 rounded-xl text-sm focus:border-black focus:ring-2 focus:ring-black/10 focus:outline-none transition font-medium" 
-                      placeholder="+880 1606-069754" 
+                      placeholder="+880 1345-447500" 
                     />
                   </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-neutral-500 uppercase tracking-wider mb-1.5">
+                    Checkout bKash Personal Number (Send Money)
+                  </label>
+                  <input 
+                    type="text" 
+                    name="bkash_number" 
+                    value={formData.bkash_number || ''} 
+                    onChange={handleChange} 
+                    className="w-full px-3.5 py-2.5 bg-neutral-50 hover:bg-white focus:bg-white border border-neutral-200 rounded-xl text-sm font-mono focus:border-black focus:ring-2 focus:ring-black/10 focus:outline-none transition font-medium" 
+                    placeholder="01XXXXXXXXX" 
+                  />
+                  <p className="text-[11px] text-neutral-400 mt-1">Shown to customers on the Checkout payment step.</p>
                 </div>
 
                 <div>

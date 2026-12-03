@@ -11,7 +11,7 @@ export const metadata = {
   openGraph: {
     title: 'Limited Drops & Offers | Vestro Wear House',
     description: 'Exclusive streetwear discounts and limited drops before the timer runs out!',
-    url: 'https://www.vestrowearhouse.com/flash-sale',
+    url: 'https://www.vestrowearhouse.shop/flash-sale',
     siteName: 'Vestro Wear House',
     locale: 'en_US',
     type: 'website',
@@ -89,8 +89,8 @@ async function getFlashSaleData() {
       }
     }
 
-    // Ensure endDate is active (if in past or missing, set to 48h from now)
-    if (!config.endDate || new Date(config.endDate).getTime() <= Date.now()) {
+    // Only default endDate if never configured; respect expired past endDates
+    if (!config.endDate) {
       config.endDate = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
     }
 
@@ -222,12 +222,12 @@ export default async function FlashSalePage() {
     eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
     location: {
       '@type': 'VirtualLocation',
-      url: 'https://www.stellarmartbd.com/flash-sale'
+      url: 'https://www.vestrowearhouse.shop/flash-sale'
     },
     organizer: {
       '@type': 'Organization',
-      name: 'StellarMartBD',
-      url: 'https://www.stellarmartbd.com'
+      name: 'Vestro Wear House',
+      url: 'https://www.vestrowearhouse.shop'
     }
   };
 

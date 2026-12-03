@@ -3,13 +3,13 @@ import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { verifyUserToken } from '@/lib/secureJwt';
 import connectMongo from '@/lib/mongodb';
-import { ReturnRequest } from '@/lib/models';
+import { ReturnRequest, ShippingSetting } from '@/lib/models';
 
 export const dynamic = 'force-dynamic';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ORDER_NUM_RE = /^ORD-[A-Z0-9-]{4,40}$/i;
-const RETURN_WINDOW_DAYS = 7;
+const DEFAULT_RETURN_WINDOW_DAYS = 7;
 
 const ALLOWED_REASONS = new Set([
   'Size mismatch',
@@ -101,19 +101,29 @@ export async function POST(request) {
       );
     }
 
+    await connectMongo();
+    const shippingSetting = await ShippingSetting.findOne({ key: 'default' }).lean();
+    const returnWindowDays = Number(shippingSetting?.returnWindowDays ?? DEFAULT_RETURN_WINDOW_DAYS);
+
+    if (returnWindowDays <= 0) {
+      return NextResponse.json(
+        { success: false, error: 'Return & Exchange requests are currently closed.' },
+        { status: 400 }
+      );
+    }
+
     const deliveredRef = new Date(order.updated_at || order.created_at).getTime();
     const daysSince = (Date.now() - deliveredRef) / (1000 * 60 * 60 * 24);
-    if (daysSince > RETURN_WINDOW_DAYS) {
+    if (daysSince > returnWindowDays) {
       return NextResponse.json(
         {
           success: false,
-          error: `The ${RETURN_WINDOW_DAYS}-day return/exchange window for this order has expired.`,
+          error: `The ${returnWindowDays}-day return/exchange window for this order has expired.`,
         },
         { status: 400 }
       );
     }
 
-    await connectMongo();
     const existing = await ReturnRequest.findOne({ order_id: String(order.id) }).lean();
     if (existing) {
       return NextResponse.json(

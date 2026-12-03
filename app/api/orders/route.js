@@ -3,7 +3,13 @@ import { getSupabaseAdmin } from '@/lib/supabase';
 import { verifyUserToken } from '@/lib/secureJwt';
 import { logActivity, maskName } from '@/lib/logger';
 import connectMongo from '@/lib/mongodb';
-import { ShippingZone, ShippingSetting } from '@/lib/models';
+import { ShippingZone, ShippingMethod, ShippingSetting } from '@/lib/models';
+import {
+  calculateShippingBreakdown,
+  FALLBACK_SHIPPING_ZONES,
+  FALLBACK_SHIPPING_METHODS,
+  DEFAULT_SHIPPING_SETTINGS,
+} from '@/lib/shippingCalc';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,66 +20,67 @@ const getSupabaseClient = () => {
 const PROCESSING_STATUSES = new Set(['pending', 'confirmed', 'processing', 'shipped']);
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const FALLBACK_SHIPPING_ZONES = [
-  {
-    name: 'Inside Dhaka',
-    areas: ['dhaka', 'mirpur', 'gulshan', 'banani', 'dhanmondi', 'uttara', 'mohammadpur', 'motijheel', 'bashundhara', 'mohakhali', 'badda', 'tejgaon'],
-    cost: 60,
-    isActive: true,
-    isDefault: false,
-  },
-  {
-    name: 'Dhaka Suburb',
-    areas: ['savar', 'keraniganj', 'gazipur', 'narayanganj', 'manikganj', 'manikgonj', 'tongi', 'narsingdi', 'munshiganj'],
-    cost: 80,
-    isActive: true,
-    isDefault: false,
-  },
-  {
-    name: 'Outside Dhaka',
-    areas: [],
-    cost: 120,
-    isActive: true,
-    isDefault: true,
-  },
-];
-
-async function computeAuthoritativeShipping(shipping, subtotal) {
+async function resolveAuthoritativeShipping(shipping, subtotal, requestedMethodId = '') {
   let zones = FALLBACK_SHIPPING_ZONES;
-  let freeThreshold = 0;
+  let methods = FALLBACK_SHIPPING_METHODS;
+  let settings = { ...DEFAULT_SHIPPING_SETTINGS };
+  let rawRequestedMethod = null;
 
   try {
     await connectMongo();
-    const [dbZones, dbSettings] = await Promise.all([
+    const [dbZones, dbMethods, dbSettings] = await Promise.all([
       ShippingZone.find({ isActive: { $ne: false } }).sort({ sortOrder: 1, createdAt: 1 }).lean(),
+      ShippingMethod.find({}).sort({ sortOrder: 1, createdAt: 1 }).lean(),
       ShippingSetting.findOne({ key: 'default' }).lean(),
     ]);
     if (Array.isArray(dbZones) && dbZones.length > 0) {
-      zones = dbZones;
+      zones = dbZones.map((z) => ({ ...z, id: String(z._id) }));
     }
-    freeThreshold = Number(dbSettings?.freeShippingThreshold || 0);
+    if (Array.isArray(dbMethods) && dbMethods.length > 0) {
+      methods = dbMethods.map((m) => ({ ...m, id: String(m._id) }));
+      if (requestedMethodId) {
+        const reqLower = String(requestedMethodId).trim().toLowerCase();
+        rawRequestedMethod = methods.find(
+          (m) => m.id === String(requestedMethodId).trim() || String(m.name || '').toLowerCase() === reqLower
+        );
+      }
+    }
+    if (dbSettings) {
+      settings = {
+        freeShippingThreshold: Number(dbSettings.freeShippingThreshold || 0),
+        codEnabled: dbSettings.codEnabled !== false,
+        pickupEnabled: dbSettings.pickupEnabled !== false,
+        returnWindowDays: Number(dbSettings.returnWindowDays ?? 7),
+      };
+    }
   } catch (err) {
-    console.warn('[Orders] Shipping zone lookup fallback:', err?.message || err);
+    console.warn('[Orders] Shipping lookup fallback:', err?.message || err);
   }
 
-  const activeZones = zones.filter((z) => z && z.isActive !== false);
-  const dist = String(shipping?.district || '').toLowerCase().trim();
-  const div = String(shipping?.division || '').toLowerCase().trim();
+  if (rawRequestedMethod) {
+    if (rawRequestedMethod.isActive === false) {
+      return { error: `"${rawRequestedMethod.name}" is currently unavailable.` };
+    }
+    if (rawRequestedMethod.type === 'local_pickup' && settings.pickupEnabled === false) {
+      return { error: 'Store pickup is currently disabled.' };
+    }
+    const minOrder = Number(rawRequestedMethod.minimumOrderAmount || 0);
+    if (minOrder > 0 && subtotal < minOrder) {
+      return { error: `Minimum order of ৳${minOrder} is required for ${rawRequestedMethod.name}.` };
+    }
+  }
 
-  const matches = activeZones
-    .filter((zone) =>
-      (zone.areas || []).some((area) => {
-        const key = String(area || '').toLowerCase().trim();
-        if (!key) return false;
-        return dist === key || div === key || (dist.length > 0 && dist.includes(key));
-      })
-    )
-    .sort((a, b) => (b.areas?.length || 0) - (a.areas?.length || 0));
+  const breakdown = calculateShippingBreakdown({
+    zones,
+    methods,
+    settings,
+    district: shipping?.district || '',
+    division: shipping?.division || '',
+    subtotal,
+    selectedMethodId: requestedMethodId,
+  });
 
-  const zone = matches[0] || activeZones.find((z) => z.isDefault) || activeZones[activeZones.length - 1];
-  const baseCost = Number(zone?.cost ?? 120);
-  const freeApplied = freeThreshold > 0 && subtotal > 0 && subtotal >= freeThreshold;
-  return freeApplied ? 0 : Math.max(0, Math.round(baseCost));
+  return { breakdown, settings };
 }
 
 function resolveProductVariantMatch(product, orderedItem) {
@@ -120,7 +127,7 @@ export async function POST(req) {
       return NextResponse.json({ error: 'Invalid order payload' }, { status: 400 });
     }
 
-    const { items, shipping, payment, couponCode } = body;
+    const { items, shipping, payment, couponCode, deliveryMethodId, deliveryMethodName } = body;
     if (!Array.isArray(items) || items.length === 0) {
       return NextResponse.json({ error: 'Your order contains no items.' }, { status: 400 });
     }
@@ -238,7 +245,22 @@ export async function POST(req) {
     }
 
     serverSubtotal = Math.round(serverSubtotal);
-    const serverShipping = await computeAuthoritativeShipping(shipping, serverSubtotal);
+    const shippingResolution = await resolveAuthoritativeShipping(
+      shipping,
+      serverSubtotal,
+      deliveryMethodId || deliveryMethodName || ''
+    );
+    if (shippingResolution.error) {
+      return NextResponse.json({ error: shippingResolution.error }, { status: 400 });
+    }
+    if (payment?.method !== 'bkash' && shippingResolution.settings?.codEnabled === false) {
+      return NextResponse.json(
+        { error: 'Cash on delivery is currently disabled. Please pay via bKash.' },
+        { status: 400 }
+      );
+    }
+    const { breakdown: shippingBreakdown } = shippingResolution;
+    const serverShipping = shippingBreakdown.cost;
     const serverTax = 0;
 
     // Generate a unique Order Number (E.g. ORD-489123)
@@ -320,7 +342,14 @@ export async function POST(req) {
           user_id: userId,
           order_number: orderNumber,
           items: normalizedItems,
-          shipping_address: { ...shipping, transactionId: payment?.transactionId },
+          shipping_address: {
+            ...shipping,
+            transactionId: payment?.transactionId,
+            deliveryMethodId: shippingBreakdown.method?.id || null,
+            deliveryMethodName: shippingBreakdown.method?.name || null,
+            deliveryMethodType: shippingBreakdown.method?.type || null,
+            deliveryZoneName: shippingBreakdown.zoneName || null,
+          },
           payment_method: payment?.method === 'bkash' ? 'bkash' : 'cod',
           payment_status: payment?.status || 'unpaid',
           subtotal: serverSubtotal,

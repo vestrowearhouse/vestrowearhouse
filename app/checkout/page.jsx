@@ -30,39 +30,16 @@ import {
   Clock, 
   Home, 
   Package,
-  Sparkles
+  Sparkles,
+  Store
 } from 'lucide-react';
+import {
+  calculateShippingBreakdown,
+  DEFAULT_SHIPPING_SETTINGS,
+} from '@/lib/shippingCalc';
 
 // Mark this page as dynamic since it uses useSearchParams()
 export const dynamic = 'force-dynamic';
-
-/**
- * Fallback rates — used only when /api/shipping cannot be reached, so a
- * temporary backend hiccup never blocks a customer from checking out.
- */
-const FALLBACK_SHIPPING_ZONES = [
-  {
-    name: 'Inside Dhaka',
-    areas: ['dhaka', 'mirpur', 'gulshan', 'banani', 'dhanmondi', 'uttara', 'mohammadpur', 'motijheel', 'bashundhara', 'mohakhali', 'badda', 'tejgaon'],
-    cost: 60,
-    estimatedDeliveryDays: '1-2',
-    isDefault: false,
-  },
-  {
-    name: 'Dhaka Suburb',
-    areas: ['savar', 'keraniganj', 'gazipur', 'narayanganj', 'manikganj', 'manikgonj', 'tongi', 'narsingdi', 'munshiganj'],
-    cost: 80,
-    estimatedDeliveryDays: '1-3',
-    isDefault: false,
-  },
-  {
-    name: 'Outside Dhaka',
-    areas: [],
-    cost: 120,
-    estimatedDeliveryDays: '3-5',
-    isDefault: true,
-  },
-];
 
 function CheckoutContent() {
   const router = useRouter();
@@ -86,7 +63,9 @@ function CheckoutContent() {
   const [savedAddresses, setSavedAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState('');
   const [shippingZones, setShippingZones] = useState([]);
-  const [freeShippingThreshold, setFreeShippingThreshold] = useState(0);
+  const [shippingMethods, setShippingMethods] = useState([]);
+  const [shippingSettings, setShippingSettings] = useState(DEFAULT_SHIPPING_SETTINGS);
+  const [selectedMethodId, setSelectedMethodId] = useState('');
 
   const [formData, setFormData] = useState({
     fullName: '',
@@ -100,35 +79,19 @@ function CheckoutContent() {
     transactionId: '',
   });
 
-  // Fetch store bKash number from public settings (cached)
+  // Fetch store bKash number from public settings (always refreshed from /api/settings)
   useEffect(() => {
-    const cached = typeof window !== 'undefined'
-      ? (sessionStorage.getItem('vestro_settings_cache') || sessionStorage.getItem('stellar_settings_cache'))
-      : null;
-    if (cached) {
-      try {
-        const parsed = JSON.parse(cached);
-        if (parsed?.bkash_number) {
-          setBkashNumber(parsed.bkash_number);
-          return;
-        }
-      } catch(e) {}
-    }
-
-    fetch('/api/settings')
+    fetch('/api/settings', { cache: 'no-store' })
       .then((res) => res.json())
       .then((data) => {
-        if (data?.settings) {
-          try { sessionStorage.setItem('stellar_settings_cache', JSON.stringify(data.settings)); } catch(e) {}
-          if (data.settings.bkash_number) {
-            setBkashNumber(data.settings.bkash_number);
-          }
+        if (data?.settings?.bkash_number) {
+          setBkashNumber(data.settings.bkash_number);
         }
       })
       .catch(() => {});
   }, []);
 
-  // Live shipping rates from the admin Shipping page (falls back silently).
+  // Live shipping rates, methods, and policies from /admin/shipping (falls back silently).
   useEffect(() => {
     let active = true;
     fetch('/api/shipping', { cache: 'no-store' })
@@ -136,7 +99,16 @@ function CheckoutContent() {
       .then((data) => {
         if (!active || !data?.success) return;
         if (Array.isArray(data.zones)) setShippingZones(data.zones);
-        setFreeShippingThreshold(Number(data?.settings?.freeShippingThreshold || 0));
+        if (Array.isArray(data.methods)) setShippingMethods(data.methods);
+        if (data.settings && typeof data.settings === 'object') {
+          const nextSettings = { ...DEFAULT_SHIPPING_SETTINGS, ...data.settings };
+          setShippingSettings(nextSettings);
+          if (nextSettings.codEnabled === false) {
+            setFormData((prev) =>
+              prev.paymentMethod === 'cod' ? { ...prev, paymentMethod: 'bkash' } : prev
+            );
+          }
+        }
       })
       .catch(() => {});
     return () => {
@@ -339,46 +311,18 @@ function CheckoutContent() {
   }, 0);
 
   /**
-   * Resolve the delivery charge from the admin-configured zones.
-   * Most specific area match wins, then the default zone, then the last zone.
+   * Resolve the delivery charge from admin-configured zones, delivery option, and free-shipping rules.
    */
-  const shippingInfo = (() => {
-    const zones = (shippingZones.length ? shippingZones : FALLBACK_SHIPPING_ZONES).filter(
-      (zone) => zone && zone.isActive !== false
-    );
-    if (!zones.length) {
-      return { cost: 120, zoneName: 'Outside Dhaka', days: '3-5', freeApplied: false, threshold: 0 };
-    }
-
-    const dist = (formData.district || '').toLowerCase().trim();
-    const div = (formData.division || '').toLowerCase().trim();
-
-    const matches = zones
-      .filter((zone) =>
-        (zone.areas || []).some((area) => {
-          const key = String(area || '').toLowerCase().trim();
-          if (!key) return false;
-          return dist === key || div === key || (dist.length > 0 && dist.includes(key));
-        })
-      )
-      .sort((a, b) => (b.areas?.length || 0) - (a.areas?.length || 0));
-
-    const zone =
-      matches[0] ||
-      zones.find((z) => z.isDefault) ||
-      zones[zones.length - 1];
-
-    const threshold = Number(freeShippingThreshold) || 0;
-    const freeApplied = threshold > 0 && subtotal > 0 && subtotal >= threshold;
-
-    return {
-      cost: freeApplied ? 0 : Number(zone.cost || 0),
-      zoneName: zone.name || 'Delivery',
-      days: zone.estimatedDeliveryDays || '',
-      freeApplied,
-      threshold,
-    };
-  })();
+  const shippingInfo = calculateShippingBreakdown({
+    zones: shippingZones,
+    methods: shippingMethods,
+    settings: shippingSettings,
+    district: formData.district,
+    division: formData.division,
+    subtotal,
+    selectedMethodId,
+  });
+  const activeMethodId = String(shippingInfo.method?.id || shippingInfo.method?._id || '');
 
   const shippingCost = shippingInfo.cost;
   const tax = 0;
@@ -488,10 +432,12 @@ function CheckoutContent() {
     }
   };
 
+  const requiresTrxId = formData.paymentMethod === 'bkash' || shippingCost > 0;
+
   const handlePaymentSubmit = async (e) => {
     e.preventDefault();
     
-    if (!formData.transactionId.trim()) {
+    if (requiresTrxId && !formData.transactionId.trim()) {
       setError('bKash Transaction ID (TrxID) is required to place your order');
       return;
     }
@@ -525,8 +471,10 @@ function CheckoutContent() {
             variantTitle: item.variantTitle || (item.selectedAttributes && typeof item.selectedAttributes === 'object' ? Object.entries(item.selectedAttributes).map(([k, v]) => `${k}: ${v}`).join(' • ') : null),
           })),
           shipping: formData,
+          deliveryMethodId: activeMethodId,
+          deliveryMethodName: shippingInfo.method?.name || '',
           payment: {
-            method: formData.paymentMethod,
+            method: shippingSettings.codEnabled === false ? 'bkash' : formData.paymentMethod,
             transactionId: formData.transactionId,
           },
           amounts: {
@@ -1000,13 +948,80 @@ function CheckoutContent() {
                       <Truck className={`w-4 h-4 shrink-0 ${shippingInfo.freeApplied ? 'text-emerald-600' : 'text-blue-600'}`} />
                       <span className="font-semibold truncate">
                         {shippingInfo.zoneName}
-                        {shippingInfo.days ? ` · ${shippingInfo.days} days` : ''}
+                        {shippingInfo.days ? ` · ${shippingInfo.days}` : ''}
                       </span>
                     </div>
                     <span className="font-bold text-xs bg-white px-2.5 py-1 rounded-md shadow-2xs border border-slate-200/60 font-mono shrink-0">
-                      {shippingInfo.freeApplied ? 'Free Delivery' : `৳${shippingCost} Delivery`}
+                      {shippingInfo.cost === 0 ? 'Free Delivery' : `৳${shippingCost} Delivery`}
                     </span>
                   </div>
+
+                  {/* Delivery Options Selector (Standard, Express, Store Pickup) */}
+                  {shippingInfo.eligibleMethods.length > 0 && (
+                    <div>
+                      <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-2">
+                        Delivery Option
+                      </label>
+                      <div className="space-y-2">
+                        {shippingInfo.eligibleMethods.map((method) => {
+                          const mid = String(method.id || method._id || method.name);
+                          const isSelected = activeMethodId === mid;
+                          const isPickup = method.type === 'local_pickup';
+                          const extra = Number(method.extraCharge ?? method.cost ?? 0);
+                          return (
+                            <label
+                              key={mid}
+                              className={`flex items-center justify-between gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
+                                isSelected
+                                  ? 'border-blue-600 bg-blue-50/40 shadow-2xs'
+                                  : 'border-slate-200 bg-white hover:border-slate-300'
+                              }`}
+                            >
+                              <div className="flex items-start gap-2.5 min-w-0">
+                                <input
+                                  type="radio"
+                                  name="deliveryMethod"
+                                  value={mid}
+                                  checked={isSelected}
+                                  onChange={() => setSelectedMethodId(mid)}
+                                  className="mt-1 w-4 h-4 text-blue-600 cursor-pointer shrink-0"
+                                />
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    {isPickup ? (
+                                      <Store className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+                                    ) : (
+                                      <Truck className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+                                    )}
+                                    <span className="text-xs sm:text-sm font-bold text-slate-900">
+                                      {method.name}
+                                    </span>
+                                    {method.estimatedDeliveryDays && (
+                                      <span className="text-[11px] text-slate-500 font-medium">
+                                        ({method.estimatedDeliveryDays}{isPickup ? '' : ' days'})
+                                      </span>
+                                    )}
+                                  </div>
+                                  {method.description && (
+                                    <p className="text-[11px] text-slate-500 mt-0.5">{method.description}</p>
+                                  )}
+                                </div>
+                              </div>
+                              <span className="text-xs font-bold font-mono text-slate-900 shrink-0">
+                                {isPickup
+                                  ? (extra > 0 ? `৳${extra}` : 'Free')
+                                  : method.type === 'free_shipping'
+                                  ? 'Free'
+                                  : extra > 0
+                                  ? `+৳${extra}`
+                                  : 'Standard'}
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Full Delivery Address */}
                   <div>
@@ -1136,38 +1151,40 @@ function CheckoutContent() {
                 {/* Payment Options Selection Cards */}
                 <div className="space-y-3.5 mb-6">
                   
-                  {/* Method 1: Cash On Delivery (COD) */}
-                  <label 
-                    className={`block p-4 sm:p-5 rounded-2xl border-2 cursor-pointer transition-all ${
-                      formData.paymentMethod === 'cod'
-                        ? 'border-blue-600 bg-blue-50/30 shadow-xs'
-                        : 'border-slate-200 hover:border-slate-300 bg-white'
-                    }`}
-                  >
-                    <div className="flex items-start gap-3.5">
-                      <input
-                        type="radio"
-                        name="paymentMethod"
-                        value="cod"
-                        checked={formData.paymentMethod === 'cod'}
-                        onChange={handleInputChange}
-                        className="w-4 h-4 text-blue-600 mt-1 cursor-pointer"
-                      />
-                      <div className="flex-1">
-                        <div className="flex items-center justify-between">
-                          <span className="font-bold text-slate-900 text-sm sm:text-base">
-                            Cash On Delivery (ক্যাশ অন ডেলিভারি)
-                          </span>
-                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
-                            Popular
-                          </span>
+                  {/* Method 1: Cash On Delivery (COD) — shown only when enabled in admin Shipping Policy */}
+                  {shippingSettings.codEnabled !== false && (
+                    <label 
+                      className={`block p-4 sm:p-5 rounded-2xl border-2 cursor-pointer transition-all ${
+                        formData.paymentMethod === 'cod'
+                          ? 'border-blue-600 bg-blue-50/30 shadow-xs'
+                          : 'border-slate-200 hover:border-slate-300 bg-white'
+                      }`}
+                    >
+                      <div className="flex items-start gap-3.5">
+                        <input
+                          type="radio"
+                          name="paymentMethod"
+                          value="cod"
+                          checked={formData.paymentMethod === 'cod'}
+                          onChange={handleInputChange}
+                          className="w-4 h-4 text-blue-600 mt-1 cursor-pointer"
+                        />
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between">
+                            <span className="font-bold text-slate-900 text-sm sm:text-base">
+                              Cash On Delivery (ক্যাশ অন ডেলিভারি)
+                            </span>
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
+                              Popular
+                            </span>
+                          </div>
+                          <p className="text-xs sm:text-sm text-slate-600 mt-1">
+                            Pay with cash upon receiving or collecting your order.
+                          </p>
                         </div>
-                        <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                          Pay with cash to the delivery rider upon receiving your package at your doorstep.
-                        </p>
                       </div>
-                    </div>
-                  </label>
+                    </label>
+                  )}
 
                   {/* Method 2: bKash Direct Full Payment */}
                   <label 
@@ -1205,7 +1222,19 @@ function CheckoutContent() {
                 </div>
 
                 {/* ── Instructions Box for COD (Advance Delivery Charge Verification) ── */}
-                {formData.paymentMethod === 'cod' && (
+                {formData.paymentMethod === 'cod' && shippingCost === 0 && (
+                  <div className="mb-6 bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-emerald-900 flex items-start gap-3">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-bold">ডেলিভারি চার্জ ফ্রি (৳0)</p>
+                      <p className="mt-1 text-emerald-800">
+                        অগ্রিম কোনো টাকা সেন্ড মানি বা TrxID লাগবে না। সরাসরি অর্ডার কনফার্ম করে ডেলিভারি/পিকআপের সময় <strong className="font-mono">৳{Math.max(0, subtotal - discount).toLocaleString()}</strong> ক্যাশ প্রদান করুন।
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {formData.paymentMethod === 'cod' && shippingCost > 0 && (
                   <div className="mb-6 bg-gradient-to-br from-pink-50/70 via-rose-50/40 to-white border-2 border-pink-200/80 rounded-2xl p-4 sm:p-6 shadow-2xs">
                     <div className="flex items-center gap-2 mb-3">
                       <div className="w-7 h-7 rounded-full bg-pink-600 text-white font-bold text-xs flex items-center justify-center shadow-xs">

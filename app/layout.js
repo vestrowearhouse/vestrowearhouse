@@ -5,6 +5,7 @@ import { AuthProvider } from './context/AuthContext';
 import UserLayoutWrapper from './components/UserLayoutWrapper';
 import dynamic from 'next/dynamic';
 import CustomAnalytics from './components/CustomAnalytics';
+import { SITE_URL, getMergedSiteSettings } from '@/lib/siteSettings';
 
 // Load Inter font with display:swap to prevent render blocking
 // adjustFontFallback: true reduces CLS caused by font-swap by auto-adjusting
@@ -26,69 +27,80 @@ const ChunkErrorHandler = dynamic(() => import('./components/ChunkErrorHandler')
 // Cache the layout for 60 seconds - revalidate on-demand via API
 export const revalidate = 60;
 
-const SITE_URL = 'https://www.vestrowearhouse.com';
+export async function generateMetadata() {
+  const settings = await getMergedSiteSettings().catch(() => null);
+  const siteName = settings?.site_name || 'Vestro Wear House';
+  const defaultTitle = settings?.seo_title || `${siteName} - Premium Fashion & Lifestyle Destination`;
+  const description =
+    settings?.meta_description ||
+    settings?.site_tagline ||
+    'Explore premium clothing, fashion, streetwear, and lifestyle apparel at Vestro Wear House. Fast nationwide delivery and secure checkout.';
+  const keywords =
+    settings?.seo_keywords ||
+    'vestro wear house, fashion, apparel, clothing, streetwear, lifestyle, online shopping, Bangladesh';
 
-export const metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: 'Vestro Wear House - Premium Fashion & Lifestyle Destination',
-    template: '%s | Vestro Wear House',
-  },
-  description: 'Explore premium clothing, fashion, streetwear, and lifestyle apparel at Vestro Wear House. Fast nationwide delivery and secure checkout.',
-  keywords: 'vestro wear house, fashion, apparel, clothing, streetwear, lifestyle, online shopping, Bangladesh',
-  authors: [{ name: 'Vestro Wear House' }],
-  creator: 'Vestro Wear House',
-  publisher: 'Vestro Wear House',
-  formatDetection: { email: false, address: false, telephone: false },
-  alternates: {
-    canonical: SITE_URL,
-  },
-  manifest: '/manifest.json',
-  icons: {
-    icon: [
-      { url: '/tab-icon.png?v=circle-v1', sizes: '32x32', type: 'image/png' },
-      { url: '/tab-icon.png?v=circle-v1', sizes: '16x16', type: 'image/png' },
-      { url: '/tab-icon.png?v=circle-v1', sizes: '192x192', type: 'image/png' },
-      { url: '/tab-icon.png?v=circle-v1', sizes: '512x512', type: 'image/png' },
-    ],
-    shortcut: '/tab-icon.png?v=circle-v1',
-    apple: [
-      { url: '/tab-icon.png?v=circle-v1', sizes: '180x180', type: 'image/png' },
-    ],
-  },
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: 'default',
-    title: 'Vestro Wear House',
-  },
-  other: {
-    'mobile-web-app-capable': 'yes',
-  },
-  openGraph: {
-    title: 'Vestro Wear House - Premium Fashion & Lifestyle Destination',
-    description: 'Explore premium clothing, fashion, streetwear, and lifestyle apparel at Vestro Wear House.',
-    url: SITE_URL,
-    siteName: 'Vestro Wear House',
-    locale: 'en_US',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Vestro Wear House',
-    description: 'Premium Fashion & Lifestyle Destination in Bangladesh',
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: defaultTitle,
+      template: `%s | ${siteName}`,
+    },
+    description,
+    keywords,
+    authors: [{ name: siteName }],
+    creator: siteName,
+    publisher: siteName,
+    formatDetection: { email: false, address: false, telephone: false },
+    alternates: {
+      canonical: SITE_URL,
+    },
+    manifest: '/manifest.json',
+    icons: {
+      icon: [
+        { url: '/tab-icon.png?v=circle-v1', sizes: '32x32', type: 'image/png' },
+        { url: '/tab-icon.png?v=circle-v1', sizes: '16x16', type: 'image/png' },
+        { url: '/tab-icon.png?v=circle-v1', sizes: '192x192', type: 'image/png' },
+        { url: '/tab-icon.png?v=circle-v1', sizes: '512x512', type: 'image/png' },
+      ],
+      shortcut: '/tab-icon.png?v=circle-v1',
+      apple: [
+        { url: '/tab-icon.png?v=circle-v1', sizes: '180x180', type: 'image/png' },
+      ],
+    },
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: 'default',
+      title: siteName,
+    },
+    other: {
+      'mobile-web-app-capable': 'yes',
+    },
+    openGraph: {
+      title: defaultTitle,
+      description,
+      url: SITE_URL,
+      siteName,
+      locale: 'en_US',
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: siteName,
+      description,
+    },
+    robots: {
       index: true,
       follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-video-preview': -1,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+      },
     },
-  },
-};
+  };
+}
 
 export const viewport = {
   width: 'device-width',
@@ -97,7 +109,23 @@ export const viewport = {
   themeColor: '#000000',
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const rawSettings = await getMergedSiteSettings().catch(() => null);
+  const footerSettings = rawSettings
+    ? {
+      site_name: rawSettings.site_name,
+      site_tagline: rawSettings.site_tagline,
+      email: rawSettings.email,
+      phone: rawSettings.phone,
+      address: rawSettings.address,
+      facebook_url: rawSettings.facebook_url,
+      instagram_url: rawSettings.instagram_url,
+      youtube_url: rawSettings.youtube_url,
+      whatsapp_url: rawSettings.whatsapp_url,
+      logo_url: rawSettings.logo_url,
+    }
+    : null;
+
   return (
     <html lang="en" className={inter.variable}>
       <head>
@@ -125,7 +153,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <AuthProvider>
-          <UserLayoutWrapper>
+          <UserLayoutWrapper footerSettings={footerSettings}>
             <main className="min-h-screen pb-16 md:pb-0">
               {children}
             </main>

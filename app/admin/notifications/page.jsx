@@ -33,10 +33,10 @@ const PRESET_TEMPLATES = [
     message: 'Instant automated payment verification for bKash, Nagad, and Rocket is now fully operational. Enjoy seamless zero-delay order processing!'
   },
   {
-    label: '🛡️ Merchant Fulfillment Policy',
+    label: '🚚 Holiday Delivery Notice',
     type: 'alert',
-    title: 'Urgent: Dispatch Deadline Compliance',
-    message: 'Attention all verified merchants: Pending orders must be packed and assigned to couriers within 24 hours of confirmation to maintain your seller rating.'
+    title: 'Delivery Schedule Update',
+    message: 'Orders placed before 4:00 PM inside Dhaka are dispatched same day. Track your parcel anytime from your account or Track Order page.'
   }
 ];
 
@@ -111,7 +111,7 @@ export default function NotificationControlCenter() {
       showToast('Title and message are required', 'error');
       return;
     }
-    if ((targetType === 'single_user' || targetType === 'single_vendor') && selectedIds.length === 0) {
+    if (targetType === 'single_user' && selectedIds.length === 0) {
       showToast('Please select at least one recipient from the directory', 'error');
       return;
     }
@@ -204,14 +204,14 @@ export default function NotificationControlCenter() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `stellarmart_notifications_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute('download', `vestro_notifications_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     showToast('Exported notification ledger to CSV');
   };
 
-  const displayList = targetType === 'single_vendor' ? vendors : users;
+  const displayList = users;
   const filteredList = useMemo(() => {
     return displayList.filter(item => 
       (item.name || item.shop_name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -364,13 +364,13 @@ export default function NotificationControlCenter() {
 
         <div className="bg-white p-5 rounded-2xl border border-neutral-200 hover:border-black shadow-sm transition-colors">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-400">Merchant Network</span>
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-400">Broadcast Notices</span>
             <div className="w-10 h-10 bg-neutral-100 border border-neutral-200 rounded-xl text-black flex items-center justify-center">
               <Store className="w-5 h-5" />
             </div>
           </div>
-          <div className="text-3xl font-black text-black">{stats.vendorCount}</div>
-          <p className="text-xs text-neutral-500 mt-1">Active verified merchant shops</p>
+          <div className="text-3xl font-black text-black">{stats.broadcastsCount}</div>
+          <p className="text-xs text-neutral-500 mt-1">Storewide customer announcements</p>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-neutral-200 hover:border-black shadow-sm transition-colors">
@@ -437,11 +437,9 @@ export default function NotificationControlCenter() {
                   }}
                   className="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:border-black focus:outline-none text-sm font-medium transition-all"
                 >
-                  <option value="all">📢 Broadcast to Everyone (Customers + Vendors)</option>
+                  <option value="all">📢 Broadcast to Everyone</option>
                   <option value="all_users">👥 All Registered Customers Only</option>
-                  <option value="all_vendors">🏪 All Verified Vendors Only</option>
                   <option value="single_user">🎯 Select Specific Customer(s)</option>
-                  <option value="single_vendor">🏢 Select Specific Vendor(s)</option>
                 </select>
               </div>
 
@@ -553,7 +551,7 @@ export default function NotificationControlCenter() {
 
         {/* Right Column: Dynamic View (Recipient Directory OR Broadcast History) (7 Cols) */}
         <div className="xl:col-span-7 space-y-6">
-          {(targetType === 'single_user' || targetType === 'single_vendor') ? (
+          {targetType === 'single_user' ? (
             /* Mode 1: Directory Selection */
             <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 overflow-hidden flex flex-col min-h-[640px]">
               <div className="p-5 border-b border-neutral-100 bg-neutral-50 flex items-center justify-between">

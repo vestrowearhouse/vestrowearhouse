@@ -54,6 +54,7 @@ export default function CouponsPage() {
     min_order_amount: '0',
     max_discount_amount: '',
     usage_limit: '',
+    user_usage_limit: '',
     start_date: '',
     end_date: '',
     status: 'active'
@@ -217,6 +218,7 @@ export default function CouponsPage() {
       min_order_amount: coupon.min_order_amount !== undefined ? String(coupon.min_order_amount) : '0',
       max_discount_amount: coupon.max_discount_amount ? String(coupon.max_discount_amount) : '',
       usage_limit: coupon.usage_limit ? String(coupon.usage_limit) : '',
+      user_usage_limit: coupon.user_usage_limit ? String(coupon.user_usage_limit) : '',
       start_date: formatDateForInput(coupon.start_date),
       end_date: formatDateForInput(coupon.end_date),
       status: coupon.status || 'active'
@@ -250,6 +252,7 @@ export default function CouponsPage() {
         min_order_amount: formData.min_order_amount ? Math.max(0, parseFloat(formData.min_order_amount)) : 0,
         max_discount_amount: formData.max_discount_amount ? parseFloat(formData.max_discount_amount) : null,
         usage_limit: formData.usage_limit ? parseInt(formData.usage_limit, 10) : null,
+        user_usage_limit: formData.user_usage_limit ? parseInt(formData.user_usage_limit, 10) : null,
         start_date: formData.start_date ? new Date(formData.start_date).toISOString() : null,
         end_date: formData.end_date ? new Date(formData.end_date).toISOString() : null,
         status: formData.status
@@ -951,6 +954,21 @@ export default function CouponsPage() {
                     placeholder="Leave empty for unlimited (∞)"
                   />
                   <span className="text-[11px] text-neutral-400 mt-1 block">Maximum total customer redemptions.</span>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-neutral-700 uppercase tracking-wide mb-1.5">
+                    Per-User Limit <span className="text-neutral-400 font-normal lowercase">(Optional)</span>
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={formData.user_usage_limit}
+                    onChange={(e) => setFormData({ ...formData, user_usage_limit: e.target.value })}
+                    className="w-full px-4 py-2.5 bg-neutral-50 border border-neutral-200 rounded-xl text-black focus:bg-white focus:outline-none focus:border-black"
+                    placeholder="e.g. 1 per customer"
+                  />
+                  <span className="text-[11px] text-neutral-400 mt-1 block">Max uses per signed-in customer.</span>
                 </div>
 
                 <div>

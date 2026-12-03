@@ -29,7 +29,7 @@ export async function GET(request) {
     const auth = await authenticate(request);
     if (!auth.authorized) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-    // Fetch users
+    // Fetch registered users
     const { data: users, error: usersError } = await supabase
       .from('users')
       .select('id, name, email, phone, role')
@@ -38,17 +38,6 @@ export async function GET(request) {
 
     if (usersError) {
       console.warn('Users fetch error in notifications:', usersError);
-    }
-
-    // Fetch vendors
-    const { data: vendors, error: vendorsError } = await supabase
-      .from('vendors')
-      .select('id, shop_name, email, phone')
-      .order('created_at', { ascending: false })
-      .limit(300);
-
-    if (vendorsError) {
-      console.warn('Vendors fetch error in notifications:', vendorsError);
     }
 
     // Fetch history
@@ -62,9 +51,9 @@ export async function GET(request) {
       console.warn('Notifications history error:', historyError);
     }
 
-    return NextResponse.json({ 
-      users: users || [], 
-      vendors: vendors || [],
+    return NextResponse.json({
+      users: users || [],
+      vendors: [],
       history: history || []
     });
   } catch (error) {
@@ -94,23 +83,23 @@ export async function POST(request) {
 
     let notificationsToInsert = [];
 
-    if (target_type === 'single_user' || target_type === 'single_vendor') {
+    if (target_type === 'single_user') {
       if (!target_ids || !Array.isArray(target_ids) || target_ids.length === 0) {
         return NextResponse.json({ error: 'Please select at least one recipient from the directory' }, { status: 400 });
       }
       notificationsToInsert = target_ids.map(id => ({
         sender_id,
         recipient_id: id,
-        recipient_type: target_type,
+        recipient_type: 'single_user',
         title: title.trim(),
         message: message.trim(),
         type,
         created_at: new Date().toISOString()
       }));
     } else {
-      // Broadcasts
-      if (!['all', 'all_users', 'all_vendors'].includes(target_type)) {
-        return NextResponse.json({ error: 'Invalid target type' }, { status: 400 });
+      // Broadcasts matching Postgres enum ('all', 'all_users', 'single_user')
+      if (!['all', 'all_users'].includes(target_type)) {
+        return NextResponse.json({ error: 'Invalid target type. Use "all", "all_users", or "single_user".' }, { status: 400 });
       }
       notificationsToInsert = [{
         sender_id,

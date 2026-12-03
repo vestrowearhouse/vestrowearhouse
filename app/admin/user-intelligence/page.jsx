@@ -37,6 +37,30 @@ export default function UserIntelligencePage() {
 
   const { stats, topUsers, userLocations, userDevices, userBehavior } = data;
 
+  const handleExportCSV = () => {
+    const rows = [
+      ['Metric', 'Value'],
+      ['Registered Users', stats.totalUsers || 0],
+      ['New Users', stats.newUsers || 0],
+      ['Active Users', stats.activeUsers || 0],
+      ['Bounce Rate', stats.bounceRate ?? 'N/A'],
+      ['Avg Session Duration', stats.avgSessionDuration || 'N/A'],
+      [],
+      ['Location / Country', 'Visitors', 'Share %'],
+      ...(userLocations || []).map((l) => [`"${String(l.country || '').replace(/"/g, '""')}"`, l.count || l.visitors || 0, `${l.percentage || 0}%`]),
+      [],
+      ['Device', 'Count', 'Share %'],
+      ...(userDevices || []).map((d) => [d.device || d.name || '', d.count || d.value || 0, `${d.percentage || 0}%`]),
+    ];
+    const csv = 'data:text/csv;charset=utf-8,' + rows.map((r) => r.join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = encodeURI(csv);
+    a.download = `vestro_user_intel_${timeRange}d_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  };
+
   if (loading) {
     return (
       <div className="max-w-7xl mx-auto animate-pulse space-y-6">
@@ -72,7 +96,11 @@ export default function UserIntelligencePage() {
             <option value="30">Last 30 days</option>
             <option value="90">Last 90 days</option>
           </select>
-          <button className="px-4 py-2 bg-black hover:bg-neutral-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors">
+          <button
+            type="button"
+            onClick={handleExportCSV}
+            className="px-4 py-2 bg-black hover:bg-neutral-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer"
+          >
             <Download className="w-3.5 h-3.5" />
             Export
           </button>

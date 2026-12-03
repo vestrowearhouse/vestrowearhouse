@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { verifyAdminToken } from '@/lib/secureJwt';
 import { adminSupabase as supabase, getExcludedVisitorIds } from '@/lib/dbExplorer';
+import connectMongo from '@/lib/mongodb';
+import { Campaign } from '@/lib/models';
 
 export const dynamic = 'force-dynamic';
 
@@ -151,11 +153,22 @@ export async function GET(request) {
       })).sort((a, b) => b.sales - a.sales);
     }
 
-    // Fetch Live Campaigns
-    const { data: campaigns } = await supabase
-      .from('marketing_campaigns')
-      .select('*')
-      .order('created_at', { ascending: false });
+    // Fetch Live Campaigns from MongoDB (same store used by /admin/campaigns)
+    let campaigns = [];
+    try {
+      await connectMongo();
+      const docs = await Campaign.find({}).sort({ createdAt: -1 }).limit(50).lean();
+      campaigns = (docs || []).map((c) => ({
+        id: String(c._id),
+        name: c.name || c.title || 'Campaign',
+        status: c.status || 'draft',
+        channel: c.channel || c.type || 'email',
+        budget: Number(c.budget || 0),
+        clicks: Number(c.clicks || 0),
+        conversions: Number(c.conversions || 0),
+        created_at: c.createdAt ? new Date(c.createdAt).toISOString() : null,
+      }));
+    } catch {}
 
     const totalViews = Math.max(1, organic + social + direct);
     const channels = [

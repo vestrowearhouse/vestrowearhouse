@@ -31,7 +31,14 @@ export async function GET(request) {
         days_back: 30,
         excluded_visitors: excludedVisitorIds
       });
-      if (!rpcError && rpcData && typeof rpcData === 'object') {
+      if (
+        !rpcError &&
+        rpcData &&
+        typeof rpcData === 'object' &&
+        Array.isArray(rpcData.traffic) &&
+        Array.isArray(rpcData.top_pages) &&
+        Array.isArray(rpcData.devices)
+      ) {
         const trafficMap = {};
         (rpcData.traffic || []).forEach(t => {
           trafficMap[t.day_str] = { views: Number(t.views || 0), visitors: Number(t.visitors || 0) };

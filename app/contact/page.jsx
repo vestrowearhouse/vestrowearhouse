@@ -1,7 +1,17 @@
-import Link from 'next/link';
-import { Mail, Phone, MapPin, MessageSquare, ArrowRight } from 'lucide-react';
+import { Mail, Phone, MapPin } from 'lucide-react';
+import { getMergedSiteSettings } from '@/lib/siteSettings';
+import ContactFormClient from '../components/ContactFormClient';
 
-export default function ContactPage() {
+export const dynamic = 'force-dynamic';
+
+export const metadata = {
+  title: 'Contact Us | Vestro Wear House',
+  description: 'Contact Vestro Wear House for order help, size consultation, and customer support.',
+};
+
+export default async function ContactPage() {
+  const settings = await getMergedSiteSettings();
+
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Header */}
@@ -41,8 +51,13 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-900">Phone & WhatsApp</h3>
-                  <a href="https://wa.me/8801345447500" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-neutral-700 hover:text-black transition-colors block mt-0.5">
-                    +880 1345-447500
+                  <a
+                    href={settings.whatsapp_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm font-semibold text-neutral-700 hover:text-black transition-colors block mt-0.5"
+                  >
+                    {settings.phone}
                   </a>
                 </div>
               </div>
@@ -53,8 +68,11 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-900">Email Inquiries</h3>
-                  <a href="mailto:support@vestrowearhouse.com" className="text-sm font-semibold text-neutral-700 hover:text-black transition-colors block mt-0.5">
-                    support@vestrowearhouse.com
+                  <a
+                    href={`mailto:${settings.email}`}
+                    className="text-sm font-semibold text-neutral-700 hover:text-black transition-colors block mt-0.5"
+                  >
+                    {settings.email}
                   </a>
                 </div>
               </div>
@@ -66,7 +84,7 @@ export default function ContactPage() {
                 <div>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-900">Warehouse Address</h3>
                   <p className="text-sm text-neutral-700 mt-0.5">
-                    House 12, Road 5, Mirpur, Dhaka, Bangladesh
+                    {settings.address}
                   </p>
                 </div>
               </div>
@@ -81,28 +99,7 @@ export default function ContactPage() {
             <p className="text-xs text-neutral-500 mb-6">
               Fill out the form below and we will get back to you shortly.
             </p>
-
-            <form className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">Your Name</label>
-                <input type="text" className="w-full px-4 py-2.5 bg-white border border-neutral-300 text-xs font-semibold text-neutral-900 focus:border-black focus:outline-none" placeholder="FULL NAME" />
-              </div>
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">Email Address</label>
-                <input type="email" className="w-full px-4 py-2.5 bg-white border border-neutral-300 text-xs font-semibold text-neutral-900 focus:border-black focus:outline-none" placeholder="YOUR@EMAIL.COM" />
-              </div>
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">Phone Number</label>
-                <input type="tel" className="w-full px-4 py-2.5 bg-white border border-neutral-300 text-xs font-semibold text-neutral-900 focus:border-black focus:outline-none" placeholder="01XXXXXXXXX" />
-              </div>
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-neutral-800 mb-1">Message</label>
-                <textarea rows={4} className="w-full px-4 py-2.5 bg-white border border-neutral-300 text-xs font-semibold text-neutral-900 focus:border-black focus:outline-none" placeholder="WRITE YOUR INQUIRY..."></textarea>
-              </div>
-              <button type="submit" className="w-full py-3.5 bg-black text-white text-xs font-bold uppercase tracking-[0.2em] hover:bg-neutral-800 transition-colors">
-                Send Message
-              </button>
-            </form>
+            <ContactFormClient />
           </div>
 
         </div>

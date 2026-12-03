@@ -75,8 +75,8 @@ export async function GET(request) {
       }
     }
 
-    // Ensure endDate is active (if in past or missing, set to 48h from now)
-    if (!config.endDate || new Date(config.endDate).getTime() <= Date.now()) {
+    // Only default endDate if never configured; respect expired past endDates
+    if (!config.endDate) {
       config.endDate = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
     }
 

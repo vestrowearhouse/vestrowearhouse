@@ -21,7 +21,6 @@ const DEFAULT_ROBOTS = `User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /api/
-Disallow: /vendor/
 Disallow: /checkout
 Disallow: /cart
 Disallow: /profile
@@ -29,8 +28,8 @@ Disallow: /orders
 Disallow: /settings
 Disallow: /wishlist
 
-Sitemap: https://www.stellarmartbd.com/sitemap.xml
-Host: https://www.stellarmartbd.com`;
+Sitemap: https://www.vestrowearhouse.shop/sitemap.xml
+Host: https://www.vestrowearhouse.shop`;
 
 export default function SeoManagerPage() {
   const [loading, setLoading] = useState(true);
@@ -136,7 +135,7 @@ export default function SeoManagerPage() {
 
         <div className="flex items-center gap-3 self-start md:self-auto">
           <a
-            href="https://www.stellarmartbd.com/sitemap.xml"
+            href="/sitemap.xml"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-neutral-50 text-black border border-neutral-200 hover:border-black rounded-xl text-xs font-bold uppercase tracking-wider transition-all"
@@ -146,7 +145,7 @@ export default function SeoManagerPage() {
             <ExternalLink className="w-3 h-3 ml-0.5" />
           </a>
           <a
-            href="https://www.stellarmartbd.com/robots.txt"
+            href="/robots.txt"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 px-3.5 py-2 bg-black hover:bg-neutral-800 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all"

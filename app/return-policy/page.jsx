@@ -1,12 +1,29 @@
 import Link from 'next/link';
 import { ArrowLeft, RefreshCw, ShieldCheck, Clock, CheckCircle2, AlertCircle } from 'lucide-react';
+import connectMongo from '@/lib/mongodb';
+import { ShippingSetting } from '@/lib/models';
+import { getMergedSiteSettings } from '@/lib/siteSettings';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'Return & Exchange Policy | Vestro Wear House',
-  description: 'Vestro Wear House hassle-free 7-day return and size exchange policy for premium streetwear and apparel.',
+  description: 'Vestro Wear House hassle-free return and size exchange policy for premium streetwear and apparel.',
 };
 
-export default function ReturnPolicyPage() {
+export default async function ReturnPolicyPage() {
+  let returnWindowDays = 7;
+  try {
+    await connectMongo();
+    const s = await ShippingSetting.findOne({ key: 'default' }).lean();
+    if (s && s.returnWindowDays !== undefined) {
+      returnWindowDays = Number(s.returnWindowDays);
+    }
+  } catch {}
+  const siteSettings = await getMergedSiteSettings();
+  const whatsappUrl = `${siteSettings.whatsapp_url}?text=${encodeURIComponent(
+    `Hello ${siteSettings.site_name}, I want to request an exchange.`
+  )}`;
   return (
     <div className="min-h-screen bg-white py-10 md:py-16">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
@@ -26,9 +43,11 @@ export default function ReturnPolicyPage() {
             <RefreshCw className="w-5 h-5 text-white" />
             <span className="text-xs font-bold uppercase tracking-[0.2em] text-neutral-300">100% Satisfaction Guarantee</span>
           </div>
-          <h1 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-white">7-Day Return & Exchange</h1>
+          <h1 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-white">
+            {returnWindowDays > 0 ? `${returnWindowDays}-Day Return & Exchange` : 'Return & Exchange Policy'}
+          </h1>
           <p className="mt-3 text-xs sm:text-sm text-neutral-400 max-w-2xl leading-relaxed">
-            Shopping at Vestro Wear House is risk-free. If you need a size exchange or receive a defective item, our 7-day exchange process is seamless and quick.
+            Shopping at {siteSettings.site_name} is risk-free. If you need a size exchange or receive a defective item, our {returnWindowDays}-day exchange process is seamless and quick.
           </p>
         </div>
 
@@ -38,8 +57,8 @@ export default function ReturnPolicyPage() {
             <div className="w-10 h-10 bg-black text-white rounded-full flex items-center justify-center mb-3">
               <Clock className="w-5 h-5" />
             </div>
-            <h3 className="font-bold text-neutral-900 text-xs uppercase tracking-wider">7 Days Exchange</h3>
-            <p className="text-xs text-neutral-500 mt-1">Request within 7 days of package delivery</p>
+            <h3 className="font-bold text-neutral-900 text-xs uppercase tracking-wider">{returnWindowDays} Days Exchange</h3>
+            <p className="text-xs text-neutral-500 mt-1">Request within {returnWindowDays} days of package delivery</p>
           </div>
 
           <div className="p-6 border border-neutral-200 bg-neutral-50/50 flex flex-col items-center text-center">
@@ -103,14 +122,14 @@ export default function ReturnPolicyPage() {
             </h2>
             <div className="space-y-3 text-xs text-neutral-700">
               <p>
-                Send a message to our official WhatsApp support at <strong>+880 1345-447500</strong> with your Order ID and photos/videos of the item.
+                Send a message to our official WhatsApp support at <strong>{siteSettings.phone}</strong> with your Order ID and photos/videos of the item.
               </p>
               <p>
                 Our quality check team will approve the exchange and dispatch the replacement piece via doorstep courier.
               </p>
               <div className="pt-2">
                 <a
-                  href="https://wa.me/8801345447500?text=Hello%20Vestro%20Wear%20House,%20I%20want%20to%20request%20an%20exchange."
+                  href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-5 py-2.5 bg-black hover:bg-neutral-800 text-white font-bold uppercase tracking-wider rounded-lg transition-colors text-xs"

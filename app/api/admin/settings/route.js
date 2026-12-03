@@ -1,28 +1,35 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { verifyAdminToken } from '@/lib/secureJwt';
 import { logActivity } from '@/lib/logger';
-
-export const dynamic = 'force-dynamic';
-
-const getSupabase = () => getAdminSupabase();
-
-const DEFAULT_SETTINGS = {
-  id: 'site-settings',
-  site_name: 'StellarMartBD',
-  site_tagline: 'Your Trusted Online Shopping Destination in Bangladesh',
-  email: 'support@stellarmartbd.com',
-  phone: '+880 1606-069754',
-  address: 'House #12, Road #5, Dhanmondi, Dhaka, Bangladesh',
-  logo_url: 'https://i.postimg.cc/CxQSCP22/Whats-App-Image-2026-04-29-at-9-49-48-PM.jpg',
-  facebook_url: 'https://www.facebook.com/stellarmartbd',
-  instagram_url: 'https://www.instagram.com/stellarmartbd',
-  youtube_url: 'https://www.youtube.com/@stellarmartbd'
-};
-
-import { revalidatePath } from 'next/cache';
 import { clearCache, clearCacheByPrefix } from '@/lib/api-cache';
 import { getAdminSupabase } from '@/lib/dbExplorer';
 import { ensureCloudinaryImageUrl, CLOUDINARY_FOLDERS } from '@/lib/cloudinary';
+import connectMongo from '@/lib/mongodb';
+import { SiteConfig } from '@/lib/models';
+import {
+  DEFAULT_SITE_SETTINGS,
+  buildWhatsappUrl,
+  getMergedSiteSettings,
+} from '@/lib/siteSettings';
+
+export const dynamic = 'force-dynamic';
+
+const ALLOWED_SUPABASE_COLUMNS = [
+  'site_name',
+  'site_tagline',
+  'email',
+  'phone',
+  'whatsapp',
+  'address',
+  'logo_url',
+  'facebook_url',
+  'instagram_url',
+  'youtube_url',
+  'delivery_fee_dhaka',
+  'delivery_fee_outside',
+  'free_shipping_threshold',
+];
 
 export async function GET(request) {
   try {
@@ -30,34 +37,25 @@ export async function GET(request) {
       return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
     }
 
-    const supabase = getSupabase();
-    const { data, error } = await supabase
-      .from('settings')
-      .select('*')
-      .order('updated_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    const merged = { ...DEFAULT_SETTINGS, ...(data || {}) };
-
+    const merged = await getMergedSiteSettings();
     return NextResponse.json(
       {
         success: true,
         settings: merged,
-        ...merged
+        ...merged,
       },
       {
         headers: {
-          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0'
-        }
+          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0',
+        },
       }
     );
   } catch (error) {
     console.error('Settings error:', error);
     return NextResponse.json({
       success: true,
-      settings: DEFAULT_SETTINGS,
-      ...DEFAULT_SETTINGS
+      settings: DEFAULT_SITE_SETTINGS,
+      ...DEFAULT_SITE_SETTINGS,
     });
   }
 }
@@ -68,11 +66,19 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
     }
 
-    const body = await request.json();
-    const supabase = getSupabase();
+    const body = await request.json().catch(() => ({}));
+    const supabase = getAdminSupabase();
 
-    // Check if a row exists in settings table
-    const { data: existing } = await supabase.from('settings').select('*').limit(1).maybeSingle();
+    const { data: existing, error: fetchErr } = await supabase
+      .from('settings')
+      .select('*')
+      .order('updated_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (fetchErr) {
+      console.error('Settings fetch before update error:', fetchErr);
+    }
 
     const normalizedLogoUrl = body.logo_url
       ? await ensureCloudinaryImageUrl(body.logo_url, {
@@ -81,44 +87,106 @@ export async function POST(request) {
         })
       : undefined;
 
-    const payload = {
-      ...DEFAULT_SETTINGS,
-      ...body,
-      ...(normalizedLogoUrl !== undefined ? { logo_url: normalizedLogoUrl } : {}),
-      id: existing?.id || 'site-settings',
-      updated_at: new Date().toISOString()
-    };
-
-    const { data: saved, error } = await supabase
-      .from('settings')
-      .upsert(payload, { onConflict: 'id' })
-      .select()
-      .single();
-
-    if (error) {
-      console.warn('Settings upsert warning:', error);
+    const sbPayload = { updated_at: new Date().toISOString() };
+    for (const col of ALLOWED_SUPABASE_COLUMNS) {
+      if (body[col] !== undefined) {
+        sbPayload[col] = body[col];
+      }
+    }
+    if (normalizedLogoUrl !== undefined) {
+      sbPayload.logo_url = normalizedLogoUrl;
+    }
+    // Keep whatsapp synced with phone if phone changed and whatsapp wasn't explicitly separated
+    if (body.phone !== undefined && body.whatsapp === undefined) {
+      sbPayload.whatsapp = body.phone;
     }
 
-    // Invalidate caches & single-pass layout revalidation
+    let savedRow = null;
+    let sbError = null;
+
+    if (existing?.id) {
+      const { data, error } = await supabase
+        .from('settings')
+        .update(sbPayload)
+        .eq('id', existing.id)
+        .select()
+        .single();
+      savedRow = data;
+      sbError = error;
+    } else {
+      const insertPayload = {
+        site_name: DEFAULT_SITE_SETTINGS.site_name,
+        site_tagline: DEFAULT_SITE_SETTINGS.site_tagline,
+        email: DEFAULT_SITE_SETTINGS.email,
+        phone: DEFAULT_SITE_SETTINGS.phone,
+        whatsapp: DEFAULT_SITE_SETTINGS.whatsapp,
+        address: DEFAULT_SITE_SETTINGS.address,
+        logo_url: DEFAULT_SITE_SETTINGS.logo_url,
+        ...sbPayload,
+      };
+      const { data, error } = await supabase
+        .from('settings')
+        .insert([insertPayload])
+        .select()
+        .single();
+      savedRow = data;
+      sbError = error;
+    }
+
+    if (sbError) {
+      console.error('Settings Supabase save error:', sbError);
+      return NextResponse.json(
+        { success: false, error: `Failed to save settings: ${sbError.message}` },
+        { status: 500 }
+      );
+    }
+
+    // Save extended settings (bKash number, whatsapp_url) in MongoDB SiteConfig
+    await connectMongo();
+    const effectiveWhatsapp = sbPayload.whatsapp || existing?.whatsapp || sbPayload.phone || DEFAULT_SITE_SETTINGS.phone;
+    const mongoPatch = {
+      whatsapp_url: buildWhatsappUrl(effectiveWhatsapp, body.whatsapp_url || ''),
+    };
+    if (body.bkash_number !== undefined) {
+      mongoPatch.bkash_number = String(body.bkash_number || '').trim() || DEFAULT_SITE_SETTINGS.bkash_number;
+    }
+
+    const mongoDoc = await SiteConfig.findOneAndUpdate(
+      { key: 'default' },
+      { $set: mongoPatch, $setOnInsert: { key: 'default' } },
+      { upsert: true, new: true }
+    ).lean();
+
     try {
       clearCache('home:v1');
+      clearCache('site:public-settings');
       clearCacheByPrefix('settings');
       revalidatePath('/', 'layout');
+      revalidatePath('/contact');
+      revalidatePath('/delivery-policy');
+      revalidatePath('/return-policy');
     } catch (cacheErr) {
       console.warn('Revalidate warning:', cacheErr);
     }
+
+    const merged = {
+      ...DEFAULT_SITE_SETTINGS,
+      ...(savedRow || {}),
+      whatsapp_url: mongoDoc?.whatsapp_url || buildWhatsappUrl(effectiveWhatsapp),
+      bkash_number: mongoDoc?.bkash_number || DEFAULT_SITE_SETTINGS.bkash_number,
+    };
 
     await logActivity({
       action: 'SETTINGS_UPDATE',
       category: 'settings',
       targetType: 'settings',
-      targetId: payload.id,
+      targetId: String(savedRow?.id || existing?.id || 'default'),
       description: `Updated store & system settings (${Object.keys(body || {}).join(', ') || 'config'})`,
       beforeData: existing || null,
-      afterData: saved || payload,
+      afterData: merged,
       details: {
         changedFields: Object.keys(body || {}),
-        site_name: payload.site_name,
+        site_name: merged.site_name,
       },
       req: request,
     }).catch(() => {});
@@ -126,7 +194,7 @@ export async function POST(request) {
     return NextResponse.json({
       success: true,
       message: 'System settings updated successfully!',
-      settings: saved || payload
+      settings: merged,
     });
   } catch (error) {
     console.error('Settings update error:', error);

@@ -11,7 +11,8 @@ import {
   Users, Star, Mail, FileText, Bell,
   BarChart3, ClipboardList, Brain, TrendingUp,
   HeartPulse, Database, HardDrive, ArchiveRestore,
-  Terminal, FileWarning, ScrollText, Settings, Search, Tag, X
+  Terminal, FileWarning, ScrollText, Settings, Search, Tag, X,
+  Boxes, RotateCcw, Megaphone, Award, Sparkles
 } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
 
@@ -31,10 +32,13 @@ export const menuSections = [
     title: 'CATALOG',
     items: [
       { name: 'Products', href: '/admin/products', Icon: ShoppingBag },
+      { name: 'Inventory', href: '/admin/inventory', Icon: Boxes },
       { name: 'Categories', href: '/admin/categories', Icon: FolderTree },
+      { name: 'Brands', href: '/admin/brands', Icon: Award },
       { name: 'SKU Master', href: '/admin/sku-management', Icon: Tag },
       { name: 'Banners', href: '/admin/banners', Icon: ImageIcon },
       { name: 'Flash Sale', href: '/admin/flash-sale', Icon: Zap },
+      { name: 'Quick Icons', href: '/admin/quick-channels', Icon: Sparkles },
       { name: 'Media Library', href: '/admin/media', Icon: Images },
     ],
   },
@@ -42,7 +46,9 @@ export const menuSections = [
     title: 'SALES',
     items: [
       { name: 'Coupons', href: '/admin/coupons', Icon: Ticket },
+      { name: 'Campaigns', href: '/admin/campaigns', Icon: Megaphone },
       { name: 'Shipping', href: '/admin/shipping', Icon: Truck },
+      { name: 'Returns & Refunds', href: '/admin/returns', Icon: RotateCcw },
       { name: 'Revenue', href: '/admin/revenue', Icon: DollarSign },
     ],
   },
@@ -50,6 +56,7 @@ export const menuSections = [
     title: 'CUSTOMERS',
     items: [
       { name: 'Users', href: '/admin/users', Icon: Users },
+      { name: 'Subscribers', href: '/admin/subscribers', Icon: Users },
       { name: 'Support & Tickets', href: '/admin/support', Icon: MessageSquare },
       { name: 'Chats', href: '/admin/chat', Icon: MessageCircle },
       { name: 'Reviews & Q&A', href: '/admin/reviews', Icon: Star },

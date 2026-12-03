@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
+import { verifyUserToken } from '@/lib/secureJwt';
 import { getCache, setCache } from '@/lib/api-cache';
 
 export const dynamic = 'force-dynamic';
@@ -11,13 +12,12 @@ export async function GET(request) {
     const active = searchParams.get('active');
 
     if (!code) {
-      return NextResponse.json(
-        { error: 'Coupon code is required' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Coupon code is required' }, { status: 400 });
     }
 
-    const cacheKey = `coupon:${code}:${active || 'all'}`;
+    const tokenData = await verifyUserToken(request).catch(() => null);
+    const userId = tokenData?.id ? String(tokenData.id) : '';
+    const cacheKey = `coupon:${code}:${active || 'all'}:${userId || 'anon'}`;
     const cached = getCache(cacheKey);
     if (cached) {
       return NextResponse.json(cached);
@@ -37,46 +37,42 @@ export async function GET(request) {
 
     if (error) {
       console.error('Database error fetching coupon:', error);
-      return NextResponse.json(
-        { error: 'Failed to fetch coupon' },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: 'Failed to fetch coupon' }, { status: 500 });
     }
 
     let validCoupons = data || [];
-    
+
     if (active === 'true' && validCoupons.length > 0) {
       const now = new Date();
-      now.setHours(0, 0, 0, 0);
-      
-      validCoupons = validCoupons.filter(c => {
-        if (c.start_date) {
-          const start = new Date(c.start_date);
-          start.setHours(0, 0, 0, 0);
-          if (now < start) return false;
+      const filtered = [];
+
+      for (const c of validCoupons) {
+        if (c.start_date && new Date(c.start_date) > now) continue;
+        if (c.end_date && new Date(c.end_date) < now) continue;
+        if (c.usage_limit !== null && c.usage_limit !== undefined && (c.used_count || 0) >= c.usage_limit) {
+          continue;
         }
-        if (c.end_date) {
-          const end = new Date(c.end_date);
-          end.setHours(0, 0, 0, 0);
-          if (now > end) return false;
+        if (userId && c.user_usage_limit !== null && c.user_usage_limit !== undefined) {
+          const { count: usedByUser } = await supabase
+            .from('orders')
+            .select('id', { count: 'exact', head: true })
+            .eq('user_id', userId)
+            .eq('coupon_code', code)
+            .neq('status', 'cancelled');
+          if ((usedByUser || 0) >= Number(c.user_usage_limit)) continue;
         }
-        // Check usage limits
-        if (c.usage_limit !== null && (c.used_count || 0) >= c.usage_limit) {
-          return false;
-        }
-        return true;
-      });
+        filtered.push(c);
+      }
+
+      validCoupons = filtered;
     }
 
     const responseData = { coupons: validCoupons };
-    setCache(cacheKey, responseData, 60);
+    setCache(cacheKey, responseData, 30);
 
     return NextResponse.json(responseData);
   } catch (error) {
     console.error('Coupon fetch error:', error);
-    return NextResponse.json(
-      { error: 'Server error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }

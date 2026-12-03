@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { verifyAdminToken } from '@/lib/secureJwt';
 import { logActivity } from '@/lib/logger';
 import { adminSupabase } from '@/lib/dbExplorer';
+import { clearCacheByPrefix } from '@/lib/api-cache';
 
 export const dynamic = 'force-dynamic';
 
@@ -67,6 +68,8 @@ export async function POST(request) {
 
     if (error) throw error;
 
+    clearCacheByPrefix('coupon:');
+
     await logActivity({
       action: 'COUPON_CREATE',
       resource: 'coupons',
@@ -75,7 +78,7 @@ export async function POST(request) {
       details: {
         code: body.code,
         discount_type: body.discount_type,
-        discount_amount: body.discount_amount,
+        discount_value: body.discount_value,
       },
       req: request,
     }).catch(() => {});

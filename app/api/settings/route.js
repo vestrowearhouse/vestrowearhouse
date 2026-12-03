@@ -1,31 +1,15 @@
 import { NextResponse } from 'next/server';
-import { getSupabaseAdmin } from '@/lib/supabase';
 import { getCache, setCache } from '@/lib/api-cache';
 import { getRuntimeCacheTtl } from '@/lib/cacheManager';
+import { DEFAULT_SITE_SETTINGS, getMergedSiteSettings } from '@/lib/siteSettings';
 
 // Publicly readable site settings — no auth required
-export const revalidate = 86400; // Cache settings for 24 hours at the Edge
+export const dynamic = 'force-dynamic';
 
-const DEFAULT_SETTINGS = {
-  site_name: 'Vestro Wear House',
-  site_tagline: 'Premium Streetwear & Contemporary Apparel in Bangladesh.',
-  email: 'support@vestrowearhouse.com',
-  phone: '+880 1847-853887',
-  bkash_number: '01847853887',
-  address: 'Dhaka, Bangladesh',
-  facebook_url: 'https://www.facebook.com/vestrowearhouse',
-  instagram_url: 'https://www.instagram.com/vestrowearhouse',
-  youtube_url: '#',
-  whatsapp: '+880 1847-853887',
-  whatsapp_url: 'https://wa.me/8801847853887',
-};
-
-// Only expose these keys publicly — never expose private/admin fields
 const PUBLIC_FIELDS = [
   'site_name', 'site_tagline', 'email', 'phone', 'address',
-  'facebook_url', 'instagram_url', 'youtube_url',
-  'support_phone', 'support_email', 'whatsapp', 'whatsapp_url',
-  'bkash_number',
+  'facebook_url', 'instagram_url', 'youtube_url', 'logo_url',
+  'whatsapp', 'whatsapp_url', 'bkash_number',
 ];
 
 export async function GET() {
@@ -35,45 +19,26 @@ export async function GET() {
   }
 
   try {
-    const supabase = getSupabaseAdmin();
-    if (!supabase) {
-      return NextResponse.json({ settings: DEFAULT_SETTINGS });
-    }
-
-    // OPTIMIZATION: Only select specific public fields instead of '*'
-    const { data, error } = await supabase
-      .from('settings')
-      .select(PUBLIC_FIELDS.join(','))
-      .order('updated_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-
-    if (error || !data) {
-      return NextResponse.json({ settings: DEFAULT_SETTINGS });
-    }
-
-    // Filter to only public fields
+    const merged = await getMergedSiteSettings();
     const publicData = {};
     for (const key of PUBLIC_FIELDS) {
-      if (data[key] !== undefined) publicData[key] = data[key];
+      publicData[key] = merged[key] ?? DEFAULT_SITE_SETTINGS[key] ?? '';
     }
 
-    const ttl = await getRuntimeCacheTtl('settingsSeconds', 86400);
-    const finalSettings = { ...DEFAULT_SETTINGS, ...publicData };
+    const ttl = await getRuntimeCacheTtl('settingsSeconds', 300);
     if (ttl > 0) {
-      setCache('site:public-settings', finalSettings, ttl);
+      setCache('site:public-settings', publicData, ttl);
     }
 
     return NextResponse.json(
-      { settings: finalSettings },
+      { settings: publicData },
       {
         headers: {
-          // Browser caches for 1 hour, CDN caches for 24 hours
-          'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
+          'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600',
         },
       }
     );
   } catch {
-    return NextResponse.json({ settings: DEFAULT_SETTINGS });
+    return NextResponse.json({ settings: DEFAULT_SITE_SETTINGS });
   }
 }

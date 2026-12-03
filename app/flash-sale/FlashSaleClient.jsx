@@ -182,7 +182,7 @@ export default function FlashSaleClient({ initialData }) {
               </h1>
               
               <p className="hidden sm:block mt-1 text-xs md:text-sm text-gray-300 font-medium max-w-xl">
-                Grab top-rated electronics and accessories at rock-bottom prices before discounts vanish!
+                Grab limited-drop streetwear, hoodies, tees, and accessories at exclusive flash prices before the timer runs out!
               </p>
 
               {/* Guarantees Badges - hidden on mobile to keep banner compact, visible on lg screens */}
@@ -342,7 +342,26 @@ export default function FlashSaleClient({ initialData }) {
       {/* ── 3. Products Grid ── */}
       <div className="max-w-7xl mx-auto px-4 py-8 md:py-12">
         
-        {displayItems.length > 0 ? (
+        {!isSaleActive ? (
+          <div className="text-center py-16 bg-white rounded-3xl border border-gray-200 p-8">
+            <div className="w-16 h-16 rounded-full bg-neutral-100 text-neutral-700 flex items-center justify-center mx-auto mb-4">
+              <Clock size={28} />
+            </div>
+            <h3 className="text-lg font-bold text-gray-900">
+              {data?.enabled === false ? 'Flash Sale Is Currently Paused' : 'This Flash Sale Has Ended'}
+            </h3>
+            <p className="text-sm text-gray-500 mt-1 max-w-md mx-auto">
+              Check back soon for our next limited drop, or browse our full streetwear catalog now.
+            </p>
+            <Link
+              href="/shop"
+              className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 bg-black hover:bg-neutral-800 text-white font-bold text-xs uppercase tracking-wider rounded-xl transition"
+            >
+              <span>Browse All Products</span>
+              <ChevronRight size={15} />
+            </Link>
+          </div>
+        ) : displayItems.length > 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
             {displayItems.map((item, index) => {
               const pId = normalizeId(item);
@@ -492,7 +511,7 @@ export default function FlashSaleClient({ initialData }) {
             </div>
             <h3 className="text-xl sm:text-2xl md:text-3xl font-black">Explore Our Entire Catalog</h3>
             <p className="text-xs sm:text-sm text-blue-100 max-w-lg">
-              Browse over hundreds of mechanical keyboards, wireless mice, audio gear, and lifestyle products with doorstep delivery.
+              Browse heavyweight tees, drop-shoulder fits, hoodies, cargos, footwear, and accessories with nationwide delivery.
             </p>
           </div>
 

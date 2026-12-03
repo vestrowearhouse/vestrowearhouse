@@ -18,7 +18,10 @@ export default function ReportsPage() {
     totalOrders: 0,
     averageOrderValue: 0,
     conversionRate: 0,
-    orders: []
+    orders: [],
+    products: [],
+    customers: [],
+    categories: [],
   });
   const [loading, setLoading] = useState(true);
 
@@ -66,31 +69,69 @@ export default function ReportsPage() {
     doc.text(`Date Range: Last ${dateRange} days`, 14, 40);
     doc.text(`Generated At: ${new Date().toLocaleString()}`, 14, 48);
 
+    const runTable = (tableOpts) => {
+      if (typeof autoTable === 'function') {
+        autoTable(doc, tableOpts);
+      } else if (typeof doc.autoTable === 'function') {
+        doc.autoTable(tableOpts);
+      }
+    };
+
     if (type === 'sales') {
-      doc.text(`Total Revenue: Tk ${Number(stats.totalRevenue || 0).toFixed(2)}`, 14, 60);
+      doc.text(`Total Delivered Revenue: Tk ${Number(stats.totalRevenue || 0).toFixed(2)}`, 14, 60);
       doc.text(`Total Orders: ${stats.totalOrders || 0}`, 14, 68);
       doc.text(`Average Order Value: Tk ${Number(stats.averageOrderValue || 0).toFixed(2)}`, 14, 76);
       doc.text(`Conversion Rate: ${stats.conversionRate || 0}%`, 14, 84);
 
       if (stats.orders && stats.orders.length > 0) {
-        const tableOpts = {
+        runTable({
           startY: 95,
           head: [['Order ID', 'Date', 'Status', 'Amount (Tk)']],
-          body: stats.orders.slice(0, 50).map((o) => [
+          body: stats.orders.slice(0, 60).map((o) => [
             String(o.order_number || o.id || '').substring(0, 14),
             o.created_at ? new Date(o.created_at).toLocaleDateString() : 'N/A',
-            o.status || 'Completed',
+            o.status || 'pending',
             Number(o.total ?? o.total_amount ?? 0).toFixed(2),
           ]),
-        };
-        if (typeof autoTable === 'function') {
-          autoTable(doc, tableOpts);
-        } else if (typeof doc.autoTable === 'function') {
-          doc.autoTable(tableOpts);
-        }
+        });
       }
-    } else {
-      doc.text('Detailed data for this report type is under development.', 14, 60);
+    } else if (type === 'products') {
+      doc.text(`Catalog Products Listed: ${(stats.products || []).length}`, 14, 60);
+      runTable({
+        startY: 70,
+        head: [['Product Name', 'Price (Tk)', 'Stock', 'Units Sold', 'Status']],
+        body: (stats.products || []).slice(0, 80).map((p) => [
+          String(p.name || '').slice(0, 38),
+          Number(p.price || 0).toFixed(0),
+          String(p.stock ?? 0),
+          String(p.sold ?? 0),
+          p.status || 'active',
+        ]),
+      });
+    } else if (type === 'customers') {
+      doc.text(`Registered Customers: ${(stats.customers || []).length}`, 14, 60);
+      runTable({
+        startY: 70,
+        head: [['Customer Name', 'Email', 'Phone', 'Status', 'Joined']],
+        body: (stats.customers || []).slice(0, 80).map((c) => [
+          String(c.name || '').slice(0, 26),
+          c.email || '-',
+          c.phone || '-',
+          c.status || 'active',
+          c.joined ? new Date(c.joined).toLocaleDateString() : 'N/A',
+        ]),
+      });
+    } else if (type === 'categories') {
+      doc.text(`Active Categories: ${(stats.categories || []).length}`, 14, 60);
+      runTable({
+        startY: 70,
+        head: [['Category Name', 'Slug', 'Products Count']],
+        body: (stats.categories || []).map((c) => [
+          c.name || '',
+          c.slug || '',
+          String(c.productCount ?? 0),
+        ]),
+      });
     }
 
     doc.save(`VestroWearHouse_${type}_Report.pdf`);
@@ -133,31 +174,16 @@ export default function ReportsPage() {
               <div className="flex-1">
                 <div className="flex items-center justify-between mb-1">
                   <h3 className="font-black uppercase tracking-wider text-sm text-black">{report.name}</h3>
-                  {report.id !== 'sales' && (
-                    <span className="text-[10px] bg-amber-50 text-amber-700 px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider border border-amber-200">
-                      Under Development
-                    </span>
-                  )}
                 </div>
                 <p className="text-neutral-500 text-xs mb-4">{report.description}</p>
                 <div className="flex gap-2">
-                  {report.id === 'sales' ? (
-                    <button
-                      onClick={() => generatePDF(report.id)}
-                      className="px-4 py-2 bg-black text-white rounded-xl hover:bg-neutral-800 flex items-center gap-2 text-xs font-bold uppercase tracking-wider transition-colors"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      Download PDF
-                    </button>
-                  ) : (
-                    <button
-                      disabled
-                      className="px-4 py-2 bg-neutral-100 text-neutral-400 rounded-xl cursor-not-allowed flex items-center gap-2 text-xs font-bold uppercase tracking-wider border border-neutral-200"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      Under Development
-                    </button>
-                  )}
+                  <button
+                    onClick={() => generatePDF(report.id)}
+                    className="px-4 py-2 bg-black text-white rounded-xl hover:bg-neutral-800 flex items-center gap-2 text-xs font-bold uppercase tracking-wider transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Download PDF
+                  </button>
                 </div>
               </div>
             </div>
