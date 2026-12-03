@@ -139,11 +139,12 @@ export default function BulkProductsPage() {
   const formatImportedRows = (rows, prefix = 'row') => {
     const ts = Date.now();
     return rows.map((r, i) => {
-      const cleanSell = parseCleanNumber(r.sellingPrice ?? r.price);
+      const cleanSell = parseCleanNumber(r.sellingPrice ?? r.price ?? r.regularPrice);
       const cleanReg = parseCleanNumber(r.regularPrice ?? r.oldPrice);
       const cleanStock = parseCleanNumber(r.stockQuantity ?? r.stock);
       const mergedImages = splitImageUrls(r.images || r.image || '', r.featuredImage || r.featured_image || '');
-      const matchedCatId = resolveCategoryId(r.category);
+      const matchedCatId = resolveCategoryId(r.subCategory) || resolveCategoryId(r.category);
+      const fallbackRawCat = r.subCategory || r.category || '';
 
       return {
         id: `${prefix}-${ts}-${i}`,
@@ -154,13 +155,15 @@ export default function BulkProductsPage() {
           : (Number.isFinite(cleanSell) ? String(cleanSell) : ''),
         stockQuantity: Number.isFinite(cleanStock) ? Math.max(0, Math.floor(cleanStock)) : 10,
         category: matchedCatId,
-        rawCategory: matchedCatId ? '' : (r.category || ''),
+        rawCategory: matchedCatId ? '' : fallbackRawCat,
         sku: '',
         brand: String(r.brand || 'Vestro Wear House').trim(),
         images: mergedImages.join(', '),
         description: String(r.description || '').trim(),
         shortDescription: String(r.shortDescription || '').trim(),
         tags: r.tags || '',
+        sizes: r.sizes || '',
+        colors: r.colors || '',
         isFeatured: String(r.isFeatured).toLowerCase() === 'true' || r.isFeatured === true,
       };
     });
@@ -683,6 +686,8 @@ export default function BulkProductsPage() {
           description: item.description ? String(item.description).trim() : null,
           shortDescription: item.shortDescription ? String(item.shortDescription).trim() : null,
           tags: item.tags || [],
+          sizes: item.sizes || '',
+          colors: item.colors || '',
           isFeatured: Boolean(item.isFeatured),
           isNewArrival: true,
           isActive: true,

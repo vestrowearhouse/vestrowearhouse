@@ -111,18 +111,22 @@ export async function POST(request) {
       const parsedStock = parseCleanNumber(rawStock);
       const stockQuantity = Math.max(0, Number.isFinite(parsedStock) ? Math.floor(parsedStock) : 0);
 
-      // Category resolution
-      let categoryId = null;
-      if (item.category) {
-        const catStr = String(item.category).trim();
+      // Category resolution (prefers more specific subCategory when both are provided)
+      const resolveCatMatch = (raw) => {
+        if (!raw) return null;
+        const catStr = String(raw).trim();
+        if (!catStr) return null;
         const norm = normalizeCatKey(catStr);
         const matched =
           categoryMap.get(catStr.toLowerCase()) ||
           categoryMap.get(norm) ||
           (norm.endsWith('s') && norm.length > 3 ? categoryMap.get(norm.slice(0, -1)) : null);
-        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(catStr);
-        categoryId = matched || (isUuid ? catStr : null);
-      }
+        if (matched) return matched;
+        return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(catStr)
+          ? catStr
+          : null;
+      };
+      const categoryId = resolveCatMatch(item.subCategory) || resolveCatMatch(item.category);
 
       // Images formatting & Cloudinary mirroring for external URLs / base64
       const rawImages = splitImageUrls(
@@ -164,6 +168,52 @@ export async function POST(request) {
         slug = createSlug(name);
       }
 
+      // Parse optional Sizes / Colors columns into attributes & variants
+      const splitCommaValues = (val) => {
+        if (Array.isArray(val)) return val.map((v) => String(v).trim()).filter(Boolean);
+        if (typeof val === 'string' && val.trim()) {
+          return val.split(/[,;|]+/).map((v) => v.trim()).filter(Boolean);
+        }
+        return [];
+      };
+      const parsedSizes = splitCommaValues(item.sizes);
+      const parsedColors = splitCommaValues(item.colors);
+
+      let attributes = Array.isArray(item.attributes) ? item.attributes : [];
+      let variants = Array.isArray(item.variants)
+        ? item.variants.map(({ sku: _vSku, legacy_sku: _vLeg, ...restVar }) => restVar)
+        : [];
+
+      if (attributes.length === 0 && (parsedSizes.length > 0 || parsedColors.length > 0)) {
+        if (parsedSizes.length > 0) attributes.push({ name: 'Size', values: parsedSizes });
+        if (parsedColors.length > 0) attributes.push({ name: 'Color', values: parsedColors });
+      }
+
+      if (variants.length === 0 && attributes.length > 0) {
+        const sizeList = parsedSizes.length > 0 ? parsedSizes : [null];
+        const colorList = parsedColors.length > 0 ? parsedColors : [null];
+        const combos = [];
+        for (const sz of sizeList) {
+          for (const col of colorList) {
+            const combo = {};
+            if (sz) combo.Size = sz;
+            if (col) combo.Color = col;
+            if (Object.keys(combo).length > 0) combos.push(combo);
+          }
+        }
+        const perVarStock = combos.length > 0 ? Math.max(0, Math.floor(stockQuantity / combos.length)) : stockQuantity;
+        variants = combos.map((combination) => ({
+          id: `var-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          title: Object.values(combination).join(' / '),
+          combination,
+          price: sellingPrice,
+          sellingPrice,
+          regularPrice: !isNaN(regularPrice) ? regularPrice : sellingPrice,
+          stock: perVarStock,
+          enabled: true,
+        }));
+      }
+
       validProducts.push({
         _originalIndex: rowIndex,
         name,
@@ -184,16 +234,16 @@ export async function POST(request) {
         legacy_sku: null,
         brand: item.brand ? String(item.brand).trim() : null,
         tags,
+        sizes: parsedSizes,
+        colors: parsedColors,
         images,
         featuredImage,
         isFeatured: Boolean(item.isFeatured || item.featured),
         isNewArrival: item.isNewArrival !== undefined ? Boolean(item.isNewArrival) : true,
         isBestSeller: Boolean(item.isBestSeller),
         isActive: item.isActive !== undefined ? Boolean(item.isActive) : true,
-        attributes: Array.isArray(item.attributes) ? item.attributes : [],
-        variants: Array.isArray(item.variants)
-          ? item.variants.map(({ sku: _vSku, legacy_sku: _vLeg, ...restVar }) => restVar)
-          : []
+        attributes,
+        variants
       });
     }
 
