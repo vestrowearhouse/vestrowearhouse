@@ -51,6 +51,7 @@ async function fetchLiveSupabaseData() {
     supabase
       .from('categories')
       .select('id, name, slug, image, icon, sort_order, isFeatured, status')
+      .is('parent_id', null)
       .not('slug', 'in', '("system-category-layout","system-flash-sale-config","system-quick-channels")')
       .eq('status', 'active')
       .order('sort_order', { ascending: true })
@@ -120,27 +121,27 @@ async function getHomePageData() {
 const defaultCategories = [
   {
     id: 'cat-1',
-    name: 'T-Shirts & Polos',
-    slug: 't-shirts',
-    image: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=800&auto=format&fit=crop',
+    name: 'Topwear',
+    slug: 'topwear',
+    image: 'https://res.cloudinary.com/bisrlbp9/image/upload/v1795970623/vestro-wear/categories/szxwtkwcl58kdxuyjfqi.jpg',
   },
   {
     id: 'cat-2',
-    name: 'Hoodies & Sweats',
-    slug: 'hoodies',
-    image: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=800&auto=format&fit=crop',
+    name: 'Winterwear',
+    slug: 'winterwear',
+    image: 'https://res.cloudinary.com/bisrlbp9/image/upload/v1795970656/vestro-wear/categories/b6pi9qk0tjtcf5ds0q1n.jpg',
   },
   {
     id: 'cat-3',
-    name: 'Bottoms & Pants',
-    slug: 'pants',
-    image: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?q=80&w=800&auto=format&fit=crop',
+    name: 'Bottomwear',
+    slug: 'bottomwear',
+    image: 'https://res.cloudinary.com/bisrlbp9/image/upload/v1795970658/vestro-wear/categories/ks2zm2mmfr0mqb7ywvjj.jpg',
   },
   {
     id: 'cat-4',
-    name: 'Footwear & Shoes',
-    slug: 'shoes',
-    image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?q=80&w=800&auto=format&fit=crop',
+    name: 'Footwear & Accessories',
+    slug: 'footwear-accessories',
+    image: 'https://res.cloudinary.com/bisrlbp9/image/upload/v1795970660/vestro-wear/categories/sufscx90h3orcujsrqu1.jpg',
   },
 ];
 

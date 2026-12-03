@@ -52,14 +52,16 @@ export async function GET(request) {
 
     let query = supabase
       .from('categories')
-      .select('id, name, slug, image, icon, icon_type, parent_id, sort_order, isFeatured, status')
+      .select('id, name, slug, description, image, icon, icon_type, parent_id, sort_order, isFeatured, status, sku_category_code')
       .not('slug', 'like', 'system-%')
       .not('slug', 'in', '("system-category-layout","system-flash-sale-config","system-quick-channels")')
       .order('sort_order', { ascending: true })
       .order('created_at', { ascending: false });
 
-    if (status) {
+    if (status && status !== 'all') {
       query = query.eq('status', status);
+    } else if (!isFreshRequest && status !== 'all') {
+      query = query.eq('status', 'active');
     }
 
     const { data: categories, error } = await query;

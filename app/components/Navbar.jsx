@@ -58,7 +58,7 @@ function formatNavCategoryLabel(name) {
       return (
         <span className="flex flex-col items-center justify-center text-center leading-[1.1] max-h-[2.4em] overflow-hidden">
           <span className="whitespace-nowrap text-center">{line1}</span>
-          <span className="whitespace-nowrap text-center truncate max-w-[95px] xl:max-w-[110px]">{line2}</span>
+          <span className="whitespace-nowrap text-center truncate max-w-[135px]">{line2}</span>
         </span>
       );
     }
@@ -92,11 +92,10 @@ export default function Navbar() {
   const isProductPage = pathname?.startsWith("/product/");
 
   const [categories, setCategories] = useState([
-    { id: '1', name: 'T-Shirts', slug: 't-shirts' },
-    { id: '2', name: 'Hoodies', slug: 'hoodies-sweats' },
-    { id: '3', name: 'Jackets', slug: 'outerwear' },
-    { id: '4', name: 'Pants', slug: 'pants-cargo' },
-    { id: '5', name: 'Caps', slug: 'accessories' }
+    { id: '1', name: 'Topwear', slug: 'topwear' },
+    { id: '2', name: 'Winterwear', slug: 'winterwear' },
+    { id: '3', name: 'Bottomwear', slug: 'bottomwear' },
+    { id: '4', name: 'Footwear & Accessories', slug: 'footwear-accessories' },
   ]);
 
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
@@ -654,10 +653,10 @@ export default function Navbar() {
                 })
               ) : (
                 <>
-                  <Link href="/category/t-shirts" onClick={closeMobileDrawer} className="block py-2 text-xs font-medium text-neutral-700 hover:text-black">T-Shirts</Link>
-                  <Link href="/category/hoodies" onClick={closeMobileDrawer} className="block py-2 text-xs font-medium text-neutral-700 hover:text-black">Hoodies & Sweats</Link>
-                  <Link href="/category/pants" onClick={closeMobileDrawer} className="block py-2 text-xs font-medium text-neutral-700 hover:text-black">Bottom Wear</Link>
-                  <Link href="/category/shoes" onClick={closeMobileDrawer} className="block py-2 text-xs font-medium text-neutral-700 hover:text-black">Footwear</Link>
+                  <Link href="/category/topwear" onClick={closeMobileDrawer} className="block py-2 text-xs font-medium text-neutral-700 hover:text-black">Topwear</Link>
+                  <Link href="/category/winterwear" onClick={closeMobileDrawer} className="block py-2 text-xs font-medium text-neutral-700 hover:text-black">Winterwear</Link>
+                  <Link href="/category/bottomwear" onClick={closeMobileDrawer} className="block py-2 text-xs font-medium text-neutral-700 hover:text-black">Bottomwear</Link>
+                  <Link href="/category/footwear-accessories" onClick={closeMobileDrawer} className="block py-2 text-xs font-medium text-neutral-700 hover:text-black">Footwear & Accessories</Link>
                 </>
               )}
             </div>
