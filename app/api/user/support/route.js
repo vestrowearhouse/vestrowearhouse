@@ -4,6 +4,7 @@ import { getSupabaseAdmin } from '@/lib/supabase';
 import { verifyUserToken } from '@/lib/secureJwt';
 import connectMongo from '@/lib/mongodb';
 import { SupportTicket } from '@/lib/models';
+import { serializeSupportTicket } from '@/lib/supportHelpers';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,7 +17,7 @@ function generateTicketNumber() {
   return `TKT-${datePart}-${randPart}`;
 }
 
-// GET /api/user/support — List support tickets owned by authenticated customer
+// GET /api/user/support — List support tickets owned by authenticated customer (from MongoDB)
 export async function GET(request) {
   try {
     const tokenData = await verifyUserToken(request);
@@ -29,18 +30,7 @@ export async function GET(request) {
       .sort({ createdAt: -1 })
       .lean();
 
-    const tickets = docs.map((t) => ({
-      id: String(t._id),
-      ticketNumber: t.ticketNumber,
-      orderNumber: t.orderNumber || '',
-      category: t.category || 'order',
-      subject: t.subject,
-      message: t.message,
-      status: t.status || 'open',
-      adminReply: t.adminReply || '',
-      repliedAt: t.repliedAt ? new Date(t.repliedAt).toISOString() : null,
-      createdAt: t.createdAt ? new Date(t.createdAt).toISOString() : null,
-    }));
+    const tickets = docs.map(serializeSupportTicket);
 
     return NextResponse.json(
       { success: true, tickets },
@@ -52,7 +42,7 @@ export async function GET(request) {
   }
 }
 
-// POST /api/user/support — Submit a new customer support ticket
+// POST /api/user/support — Submit a new customer support ticket (stored in MongoDB)
 export async function POST(request) {
   try {
     const tokenData = await verifyUserToken(request);
@@ -118,26 +108,88 @@ export async function POST(request) {
       subject,
       message,
       status: 'open',
+      replies: [],
     });
 
     return NextResponse.json(
       {
         success: true,
-        ticket: {
-          id: String(doc._id),
-          ticketNumber: doc.ticketNumber,
-          orderNumber: doc.orderNumber,
-          category: doc.category,
-          subject: doc.subject,
-          message: doc.message,
-          status: doc.status,
-          createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : null,
-        },
+        ticket: serializeSupportTicket(doc),
       },
       { status: 201 }
     );
   } catch (error) {
     console.error('[UserSupport] POST error:', error);
     return NextResponse.json({ success: false, error: 'Failed to submit support ticket.' }, { status: 500 });
+  }
+}
+
+// PATCH /api/user/support — Customer follow-up reply or close ticket (MongoDB)
+export async function PATCH(request) {
+  try {
+    const tokenData = await verifyUserToken(request);
+    if (!tokenData || !tokenData.id) {
+      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const body = await request.json().catch(() => null);
+    const ticketId = body?.ticketId || body?.id;
+    const action = body?.action || 'reply';
+    const cleanMsg = typeof body?.message === 'string' ? body.message.trim() : '';
+
+    if (!ticketId) {
+      return NextResponse.json({ success: false, error: 'Ticket ID is required.' }, { status: 400 });
+    }
+
+    await connectMongo();
+    const ticket = await SupportTicket.findById(ticketId);
+    if (!ticket) {
+      return NextResponse.json({ success: false, error: 'Support ticket not found.' }, { status: 404 });
+    }
+    if (String(ticket.userId) !== String(tokenData.id)) {
+      return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
+    }
+
+    if (action === 'close') {
+      ticket.status = 'closed';
+    } else {
+      if (cleanMsg.length < 2 || cleanMsg.length > 2000) {
+        return NextResponse.json(
+          { success: false, error: 'Reply must be between 2 and 2000 characters.' },
+          { status: 400 }
+        );
+      }
+
+      // Preserve any legacy adminReply inside replies[] before appending
+      if (ticket.replies.length === 0 && ticket.adminReply) {
+        ticket.replies.push({
+          senderRole: 'admin',
+          senderName: 'Vestro Support',
+          message: ticket.adminReply,
+          createdAt: ticket.repliedAt || ticket.updatedAt || new Date(),
+        });
+      }
+
+      ticket.replies.push({
+        senderRole: 'user',
+        senderName: tokenData.name || ticket.userName || 'Customer',
+        message: cleanMsg,
+        createdAt: new Date(),
+      });
+
+      if (ticket.status === 'resolved' || ticket.status === 'closed') {
+        ticket.status = 'open';
+      }
+    }
+
+    await ticket.save();
+
+    return NextResponse.json(
+      { success: true, ticket: serializeSupportTicket(ticket) },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
+  } catch (error) {
+    console.error('[UserSupport] PATCH error:', error);
+    return NextResponse.json({ success: false, error: 'Failed to update support ticket.' }, { status: 500 });
   }
 }

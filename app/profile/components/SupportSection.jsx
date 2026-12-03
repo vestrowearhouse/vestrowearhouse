@@ -13,7 +13,27 @@ import {
   RotateCcw,
   LifeBuoy,
   CheckCircle2,
+  X,
+  RefreshCw,
+  ChevronRight,
+  MessageSquare,
 } from "lucide-react";
+
+const STATUS_BADGE = {
+  open: "bg-neutral-900 text-white border-neutral-900",
+  in_progress: "bg-amber-50 text-amber-800 border-amber-200",
+  resolved: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  closed: "bg-neutral-100 text-neutral-600 border-neutral-200",
+};
+
+const CATEGORY_LABELS = {
+  order: "Order Issue",
+  sizing: "Sizing & Fit",
+  return: "Return / Exchange",
+  payment: "Payment / bKash",
+  delivery: "Delivery Status",
+  other: "Other",
+};
 
 const FAQS = [
   {
@@ -51,6 +71,9 @@ export default function SupportSection({
   const [tickets, setTickets] = useState([]);
   const [loadingTickets, setLoadingTickets] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [selectedTicket, setSelectedTicket] = useState(null);
+  const [replyText, setReplyText] = useState("");
+  const [replySending, setReplySending] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
   const [form, setForm] = useState({
     orderNumber: "",
@@ -72,7 +95,11 @@ export default function SupportSection({
       }
       if (res.ok) {
         const data = await res.json();
-        setTickets(Array.isArray(data.tickets) ? data.tickets : []);
+        const nextTickets = Array.isArray(data.tickets) ? data.tickets : [];
+        setTickets(nextTickets);
+        setSelectedTicket((prev) =>
+          prev ? nextTickets.find((item) => item.id === prev.id) || prev : null
+        );
       }
     } catch (_) {
     } finally {
@@ -109,6 +136,71 @@ export default function SupportSection({
       showToast("error", err.message || "Could not submit ticket.");
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleSendFollowUp = async (e) => {
+    e.preventDefault();
+    if (!selectedTicket || !replyText.trim() || replySending) return;
+    try {
+      setReplySending(true);
+      const res = await fetch("/api/user/support", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          ticketId: selectedTicket.id,
+          action: "reply",
+          message: replyText.trim(),
+        }),
+      });
+      if (res.status === 401) {
+        handleExpiredSession();
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to send reply.");
+      }
+      setReplyText("");
+      setSelectedTicket(data.ticket);
+      setTickets((prev) => prev.map((t) => (t.id === data.ticket.id ? data.ticket : t)));
+      showToast("success", "Reply sent.");
+    } catch (err) {
+      showToast("error", err.message || "Could not send reply.");
+    } finally {
+      setReplySending(false);
+    }
+  };
+
+  const handleCloseTicket = async () => {
+    if (!selectedTicket || replySending) return;
+    try {
+      setReplySending(true);
+      const res = await fetch("/api/user/support", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          ticketId: selectedTicket.id,
+          action: "close",
+        }),
+      });
+      if (res.status === 401) {
+        handleExpiredSession();
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Failed to close ticket.");
+      }
+      setSelectedTicket(data.ticket);
+      setTickets((prev) => prev.map((t) => (t.id === data.ticket.id ? data.ticket : t)));
+      showToast("success", "Ticket marked as closed.");
+    } catch (err) {
+      showToast("error", err.message || "Could not close ticket.");
+    } finally {
+      setReplySending(false);
     }
   };
 
@@ -257,7 +349,18 @@ export default function SupportSection({
             <h3 className="text-sm font-extrabold uppercase tracking-wider text-neutral-900">
               My Support Tickets
             </h3>
-            <span className="text-[11px] font-bold uppercase text-neutral-500">{tickets.length} Total</span>
+            <div className="flex items-center gap-2.5">
+              <span className="text-[11px] font-bold uppercase text-neutral-500">{tickets.length} Total</span>
+              <button
+                type="button"
+                onClick={loadTickets}
+                disabled={loadingTickets}
+                className="p-1.5 rounded-lg border border-neutral-200 text-neutral-600 hover:border-black hover:text-black transition-colors"
+                title="Refresh tickets"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loadingTickets ? "animate-spin" : ""}`} />
+              </button>
+            </div>
           </div>
 
           {loadingTickets ? (
@@ -267,34 +370,47 @@ export default function SupportSection({
               ))}
             </div>
           ) : tickets.length > 0 ? (
-            <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
-              {tickets.map((t) => (
-                <div key={t.id} className="p-3.5 border border-neutral-200 rounded-xl space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-extrabold text-neutral-900">{t.ticketNumber}</span>
-                    <span
-                      className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
-                        t.status === "resolved" || t.status === "closed"
-                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                          : "bg-neutral-100 text-neutral-800 border-neutral-200"
-                      }`}
-                    >
-                      {t.status.replace("_", " ")}
-                    </span>
-                  </div>
-                  <p className="text-xs font-bold text-neutral-900">{t.subject}</p>
-                  {t.orderNumber && (
-                    <p className="text-[11px] text-neutral-500">Order: #{t.orderNumber}</p>
-                  )}
-                  <p className="text-xs text-neutral-600 line-clamp-2">{t.message}</p>
-                  {t.adminReply && (
-                    <div className="mt-2 p-2.5 bg-neutral-50 border border-neutral-200 rounded-lg text-xs text-neutral-800">
-                      <span className="font-bold uppercase text-[10px] block mb-0.5">Support Reply</span>
-                      {t.adminReply}
+            <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+              {tickets.map((t) => {
+                const replyCount = Array.isArray(t.replies) ? t.replies.length : (t.adminReply ? 1 : 0);
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedTicket(t);
+                      setReplyText("");
+                    }}
+                    className="w-full text-left p-3.5 border border-neutral-200 hover:border-black rounded-xl space-y-1.5 transition-all bg-white hover:bg-neutral-50/50 cursor-pointer group"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs font-extrabold text-neutral-900">{t.ticketNumber}</span>
+                      <span
+                        className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
+                          STATUS_BADGE[t.status] || STATUS_BADGE.open
+                        }`}
+                      >
+                        {String(t.status || "open").replace("_", " ")}
+                      </span>
                     </div>
-                  )}
-                </div>
-              ))}
+                    <p className="text-xs font-bold text-neutral-900">{t.subject}</p>
+                    {t.orderNumber && (
+                      <p className="text-[11px] text-neutral-500">Order: #{t.orderNumber}</p>
+                    )}
+                    <p className="text-xs text-neutral-600 line-clamp-2">{t.message}</p>
+                    <div className="flex items-center justify-between pt-1.5 border-t border-neutral-100 text-[11px] text-neutral-500">
+                      <span className="inline-flex items-center gap-1">
+                        <MessageSquare className="w-3 h-3" />
+                        <span>{replyCount > 0 ? `${replyCount} ${replyCount === 1 ? "reply" : "replies"}` : "Awaiting reply"}</span>
+                      </span>
+                      <span className="inline-flex items-center gap-0.5 font-bold text-neutral-800 group-hover:translate-x-0.5 transition-transform">
+                        View Ticket
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           ) : (
             <div className="text-center py-10 bg-neutral-50/70 rounded-xl border border-neutral-200 text-xs text-neutral-500">
@@ -393,6 +509,161 @@ export default function SupportSection({
           })}
         </div>
       </div>
+
+      {/* Support Ticket Conversation Modal */}
+      {selectedTicket && (
+        <div
+          className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4 backdrop-blur-sm"
+          onClick={() => setSelectedTicket(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white border border-neutral-200 rounded-2xl max-w-lg w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden"
+          >
+            <div className="p-5 border-b border-neutral-100 flex items-start justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-mono text-xs font-extrabold text-neutral-900">
+                    {selectedTicket.ticketNumber}
+                  </span>
+                  <span
+                    className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
+                      STATUS_BADGE[selectedTicket.status] || STATUS_BADGE.open
+                    }`}
+                  >
+                    {String(selectedTicket.status || "open").replace("_", " ")}
+                  </span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-700 border border-neutral-200">
+                    {CATEGORY_LABELS[selectedTicket.category] || selectedTicket.category}
+                  </span>
+                </div>
+                <h4 className="text-sm font-extrabold text-neutral-900 mt-1.5">
+                  {selectedTicket.subject}
+                </h4>
+                <p className="text-[11px] text-neutral-500 mt-0.5">
+                  {selectedTicket.orderNumber ? `Order #${selectedTicket.orderNumber} · ` : ""}
+                  {selectedTicket.createdAt
+                    ? new Date(selectedTicket.createdAt).toLocaleString("en-GB", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })
+                    : ""}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedTicket(null)}
+                className="p-1.5 text-neutral-400 hover:text-black rounded-lg hover:bg-neutral-100"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-5 bg-neutral-50/70 space-y-3">
+              {/* Initial ticket message */}
+              <div className="flex justify-end">
+                <div className="max-w-[85%] bg-neutral-900 text-white rounded-2xl rounded-br-sm px-4 py-3 text-xs space-y-1 shadow-xs">
+                  <div className="flex items-center justify-between gap-4 text-[10px] opacity-70 font-bold uppercase">
+                    <span>You (Initial Ticket)</span>
+                    <span>
+                      {selectedTicket.createdAt
+                        ? new Date(selectedTicket.createdAt).toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })
+                        : ""}
+                    </span>
+                  </div>
+                  <p className="whitespace-pre-wrap leading-relaxed">{selectedTicket.message}</p>
+                </div>
+              </div>
+
+              {/* Conversation Replies */}
+              {(Array.isArray(selectedTicket.replies) ? selectedTicket.replies : []).map((rep) => {
+                const isAdmin = rep.senderRole === "admin";
+                return (
+                  <div
+                    key={rep.id}
+                    className={`flex ${isAdmin ? "justify-start" : "justify-end"}`}
+                  >
+                    <div
+                      className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs space-y-1 shadow-xs ${
+                        isAdmin
+                          ? "bg-white text-neutral-900 border border-neutral-200 rounded-bl-sm"
+                          : "bg-neutral-900 text-white rounded-br-sm"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-4 text-[10px] opacity-65 font-bold uppercase">
+                        <span>{isAdmin ? rep.senderName || "Vestro Support" : "You"}</span>
+                        <span>
+                          {rep.createdAt
+                            ? new Date(rep.createdAt).toLocaleTimeString([], {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })
+                            : ""}
+                        </span>
+                      </div>
+                      <p className="whitespace-pre-wrap leading-relaxed">{rep.message}</p>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {(!selectedTicket.replies || selectedTicket.replies.length === 0) && (
+                <p className="text-center text-[11px] text-neutral-500 pt-2">
+                  Our support team will review your ticket and reply here shortly.
+                </p>
+              )}
+            </div>
+
+            <form
+              onSubmit={handleSendFollowUp}
+              className="p-4 border-t border-neutral-200 bg-white space-y-2.5"
+            >
+              <textarea
+                rows={2}
+                value={replyText}
+                onChange={(e) => setReplyText(e.target.value)}
+                placeholder="Write a follow-up message to support..."
+                className="w-full px-3.5 py-2 border border-neutral-300 rounded-xl text-xs focus:outline-none focus:border-black resize-none"
+                disabled={replySending}
+              />
+              <div className="flex items-center justify-between gap-2">
+                {selectedTicket.status !== "closed" ? (
+                  <button
+                    type="button"
+                    onClick={handleCloseTicket}
+                    disabled={replySending}
+                    className="px-3.5 py-2 border border-neutral-300 rounded-lg text-[11px] font-bold uppercase tracking-wider text-neutral-700 hover:border-black"
+                  >
+                    Close Ticket
+                  </button>
+                ) : (
+                  <span className="text-[11px] text-neutral-500">
+                    Sending a reply will reopen this ticket.
+                  </span>
+                )}
+                <button
+                  type="submit"
+                  disabled={!replyText.trim() || replySending}
+                  className="px-5 py-2 bg-black hover:bg-neutral-800 text-white rounded-lg text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  {replySending ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Send className="w-3.5 h-3.5" />
+                  )}
+                  <span>Send Reply</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

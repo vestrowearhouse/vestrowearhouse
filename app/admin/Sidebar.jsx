@@ -50,7 +50,7 @@ export const menuSections = [
     title: 'CUSTOMERS',
     items: [
       { name: 'Users', href: '/admin/users', Icon: Users },
-      { name: 'Live Support', href: '/admin/support', Icon: MessageSquare },
+      { name: 'Support & Tickets', href: '/admin/support', Icon: MessageSquare },
       { name: 'Chats', href: '/admin/chat', Icon: MessageCircle },
       { name: 'Reviews & Q&A', href: '/admin/reviews', Icon: Star },
       { name: 'Contact Messages', href: '/admin/contact', Icon: Mail },
@@ -122,11 +122,10 @@ function MenuSection({ section, isOpen, onToggle, activeHref, onItemClick }) {
       <button
         type="button"
         onClick={() => onToggle(section.title)}
-        className={`w-full flex items-center justify-between px-3 py-2 text-[10px] font-bold uppercase tracking-[0.14em] rounded-lg transition-colors cursor-pointer ${
-          isActiveSection
+        className={`w-full flex items-center justify-between px-3 py-2 text-[10px] font-bold uppercase tracking-[0.14em] rounded-lg transition-colors cursor-pointer ${isActiveSection
             ? 'text-black bg-neutral-100 font-extrabold border border-neutral-200'
             : 'text-neutral-500 hover:text-black hover:bg-neutral-50 border border-transparent'
-        }`}
+          }`}
       >
         <span>{section.title}</span>
         {isOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
@@ -157,11 +156,10 @@ function MenuSection({ section, isOpen, onToggle, activeHref, onItemClick }) {
                 key={item.href}
                 href={item.href}
                 onClick={onItemClick}
-                className={`flex items-center justify-between gap-2 px-3.5 py-2 rounded-lg text-sm transition-all ${
-                  isItemActive
+                className={`flex items-center justify-between gap-2 px-3.5 py-2 rounded-lg text-sm transition-all ${isItemActive
                     ? 'bg-black text-white font-semibold shadow-sm'
                     : 'text-neutral-700 hover:text-black hover:bg-neutral-100 border border-transparent font-medium'
-                }`}
+                  }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <ItemIcon className={`w-4 h-4 shrink-0 ${isItemActive ? 'text-white' : 'text-neutral-500'}`} />
@@ -169,9 +167,8 @@ function MenuSection({ section, isOpen, onToggle, activeHref, onItemClick }) {
                 </div>
                 {item.badge !== undefined && item.badge !== null && item.badge !== '' && (
                   <span
-                    className={`px-1.5 py-0.5 text-[10px] font-bold rounded-full shrink-0 ${
-                      isItemActive ? 'bg-white/20 text-white' : 'bg-neutral-200 text-neutral-800'
-                    }`}
+                    className={`px-1.5 py-0.5 text-[10px] font-bold rounded-full shrink-0 ${isItemActive ? 'bg-white/20 text-white' : 'bg-neutral-200 text-neutral-800'
+                      }`}
                   >
                     {item.badge}
                   </span>
@@ -185,7 +182,7 @@ function MenuSection({ section, isOpen, onToggle, activeHref, onItemClick }) {
   );
 }
 
-export default function Sidebar({ isOpen = false, onClose = () => {}, adminRole = null }) {
+export default function Sidebar({ isOpen = false, onClose = () => { }, adminRole = null }) {
   const pathname = usePathname();
   const currentPath = pathname ? pathname.replace(/\/+$/, '') || '/' : '';
 
@@ -206,7 +203,7 @@ export default function Sidebar({ isOpen = false, onClose = () => {}, adminRole 
           setRole(data.user.role);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       mounted = false;
     };
@@ -281,9 +278,8 @@ export default function Sidebar({ isOpen = false, onClose = () => {}, adminRole 
 
       <aside
         aria-label="Admin navigation sidebar"
-        className={`w-[280px] bg-white fixed inset-y-0 left-0 h-full overflow-y-auto z-50 lg:z-40 border-r border-neutral-200 flex flex-col shadow-sm transition-transform duration-200 ease-out ${
-          isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-        }`}
+        className={`w-[280px] bg-white fixed inset-y-0 left-0 h-full overflow-y-auto z-50 lg:z-40 border-r border-neutral-200 flex flex-col shadow-sm transition-transform duration-200 ease-out ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+          }`}
       >
         {/* Sticky Brand Header */}
         <div className="sticky top-0 p-5 border-b border-neutral-200 bg-white/95 backdrop-blur-sm z-10">
