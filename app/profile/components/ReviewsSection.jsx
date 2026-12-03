@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { Star, MessageSquare, CheckCircle2, RotateCcw, AlertCircle, Loader2, X } from "lucide-react";
+import { Star, MessageSquare, CheckCircle2, RotateCcw, AlertCircle, Loader2, X, Film } from "lucide-react";
+import ReviewMediaUploader from "@/app/components/ReviewMediaUploader";
 
 export default function ReviewsSection({ showToast, handleExpiredSession }) {
   const [loading, setLoading] = useState(true);
@@ -10,7 +11,7 @@ export default function ReviewsSection({ showToast, handleExpiredSession }) {
   const [pendingItems, setPendingItems] = useState([]);
   const [submittedReviews, setSubmittedReviews] = useState([]);
   const [reviewTarget, setReviewTarget] = useState(null);
-  const [formState, setFormState] = useState({ rating: 5, title: "", body: "" });
+  const [formState, setFormState] = useState({ rating: 5, title: "", body: "", media: [] });
   const [submitting, setSubmitting] = useState(false);
 
   const loadReviews = useCallback(async () => {
@@ -62,6 +63,7 @@ export default function ReviewsSection({ showToast, handleExpiredSession }) {
           rating: formState.rating,
           title: formState.title.trim(),
           body: formState.body.trim(),
+          media: Array.isArray(formState.media) ? formState.media : [],
         }),
       });
       if (res.status === 401) {
@@ -73,7 +75,7 @@ export default function ReviewsSection({ showToast, handleExpiredSession }) {
         throw new Error(data.error || "Failed to submit review.");
       }
       setReviewTarget(null);
-      setFormState({ rating: 5, title: "", body: "" });
+      setFormState({ rating: 5, title: "", body: "", media: [] });
       showToast("success", "Review submitted for verification.");
       await loadReviews();
     } catch (err) {
@@ -158,7 +160,7 @@ export default function ReviewsSection({ showToast, handleExpiredSession }) {
                       type="button"
                       onClick={() => {
                         setReviewTarget(item);
-                        setFormState({ rating: 5, title: "", body: "" });
+                        setFormState({ rating: 5, title: "", body: "", media: [] });
                       }}
                       className="px-4 py-2 bg-black text-white text-[11px] font-bold uppercase tracking-wider rounded-lg hover:bg-neutral-800 transition-colors w-fit"
                     >
@@ -232,6 +234,30 @@ export default function ReviewsSection({ showToast, handleExpiredSession }) {
 
                     {rev.title && <p className="text-xs font-bold text-neutral-900">{rev.title}</p>}
                     {rev.body && <p className="text-xs text-neutral-600 leading-relaxed">{rev.body}</p>}
+                    {Array.isArray(rev.media) && rev.media.length > 0 && (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        {rev.media.map((m, idx) => (
+                          <a
+                            key={idx}
+                            href={m.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="relative w-14 h-14 rounded-lg overflow-hidden border border-neutral-200 bg-neutral-100 block"
+                          >
+                            {m.type === "video" ? (
+                              <>
+                                <video src={m.url} muted playsInline preload="metadata" className="w-full h-full object-cover" />
+                                <span className="absolute bottom-0.5 left-0.5 px-1 py-0.5 bg-black/75 text-white rounded text-[8px] font-bold inline-flex items-center gap-0.5">
+                                  <Film className="w-2.5 h-2.5" /> Video
+                                </span>
+                              </>
+                            ) : (
+                              <img src={m.url} alt="Review upload" className="w-full h-full object-cover" />
+                            )}
+                          </a>
+                        ))}
+                      </div>
+                    )}
                     {rev.verifiedPurchase && (
                       <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
                         <CheckCircle2 className="w-3.5 h-3.5" />
@@ -321,6 +347,12 @@ export default function ReviewsSection({ showToast, handleExpiredSession }) {
                 className="w-full px-3.5 py-2.5 bg-white border border-neutral-300 rounded-lg text-sm focus:outline-none focus:border-black resize-none"
               />
             </div>
+
+            <ReviewMediaUploader
+              media={formState.media}
+              onChange={(nextMedia) => setFormState((prev) => ({ ...prev, media: nextMedia }))}
+              disabled={submitting}
+            />
 
             <div className="flex gap-2.5 pt-1">
               <button

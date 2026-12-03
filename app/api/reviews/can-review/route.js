@@ -1,88 +1,86 @@
 /**
- * GET /api/reviews/can-review?productId=xxx
- * 
- * Frontend এ review form দেখানোর আগে এটা call করবে।
- * Response:
- *  { canReview: true }   → review form দেখাও
- *  { canReview: false, reason: 'NOT_LOGGED_IN' | 'NOT_PURCHASED' | 'ALREADY_REVIEWED' }
+ * GET /api/reviews/can-review?productId=xxx&productSlug=yyy
+ *
+ * Strictly verifies:
+ * 1. User is authenticated
+ * 2. User has not already reviewed this product in MongoDB
+ * 3. User has at least one DELIVERED order in Supabase containing this product
  */
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { getSupabaseAdmin } from '@/lib/supabase';
 import { verifyUserToken } from '@/lib/secureJwt';
 import connectMongo from '@/lib/mongodb';
-import { Review } from '@/lib/models';
+import {
+  findDeliveredOrderForProduct,
+  findExistingUserReview,
+} from '@/lib/reviewHelpers';
 
 export const dynamic = 'force-dynamic';
-
-const getSupabase = () =>
-  createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
-    process.env.SUPABASE_SERVICE_ROLE_KEY
-  );
 
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
     const productId = searchParams.get('productId');
+    const productSlug = searchParams.get('productSlug') || '';
 
     if (!productId) {
-      return NextResponse.json({ canReview: false, reason: 'MISSING_PRODUCT_ID' });
+      return NextResponse.json(
+        { canReview: false, reason: 'MISSING_PRODUCT_ID' },
+        { headers: { 'Cache-Control': 'no-store' } }
+      );
     }
 
-    // Check login
     const tokenData = await verifyUserToken(request);
     if (!tokenData?.id) {
-      return NextResponse.json({ canReview: false, reason: 'NOT_LOGGED_IN' });
+      return NextResponse.json(
+        { canReview: false, reason: 'NOT_LOGGED_IN' },
+        { headers: { 'Cache-Control': 'no-store' } }
+      );
     }
 
-    const userId = tokenData.id;
-
-    // Check already reviewed
+    const userId = String(tokenData.id);
     await connectMongo();
-    const existing = await Review.findOne({ productId, userId }).lean();
+
+    const existing = await findExistingUserReview(userId, productId);
     if (existing) {
-      return NextResponse.json({
-        canReview: false,
-        reason: 'ALREADY_REVIEWED',
-        existingReview: {
-          id: existing._id,
-          rating: existing.rating,
-          status: existing.status,
+      return NextResponse.json(
+        {
+          canReview: false,
+          reason: 'ALREADY_REVIEWED',
+          existingReview: {
+            id: String(existing._id),
+            rating: existing.rating,
+            status: existing.status,
+          },
         },
-      });
+        { headers: { 'Cache-Control': 'no-store' } }
+      );
     }
 
-    // Check delivered purchases in Supabase orders
-    const supabase = getSupabase();
-    const { data: orders } = await supabase
-      .from('orders')
-      .select('id, items, status')
-      .eq('user_id', userId)
-      .eq('status', 'delivered');
-
-    let purchased = false;
-    let orderId = null;
-
-    for (const order of (orders || [])) {
-      const items = Array.isArray(order.items) ? order.items : [];
-      const found = items.some(item => {
-        const id = item.productId || item.product_id || item.id || item._id;
-        return String(id) === String(productId);
-      });
-      if (found) {
-        purchased = true;
-        orderId = order.id;
-        break;
-      }
-    }
+    const supabase = getSupabaseAdmin();
+    const { purchased, orderId } = await findDeliveredOrderForProduct(
+      supabase,
+      userId,
+      productId,
+      productSlug
+    );
 
     if (!purchased) {
-      return NextResponse.json({ canReview: false, reason: 'NOT_PURCHASED' });
+      return NextResponse.json(
+        { canReview: false, reason: 'NOT_PURCHASED' },
+        { headers: { 'Cache-Control': 'no-store' } }
+      );
     }
 
-    return NextResponse.json({ canReview: true, orderId });
+    return NextResponse.json(
+      { canReview: true, orderId },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
   } catch (error) {
     console.error('can-review check error:', error);
-    return NextResponse.json({ canReview: false, reason: 'ERROR' });
+    return NextResponse.json(
+      { canReview: false, reason: 'ERROR' },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
   }
 }

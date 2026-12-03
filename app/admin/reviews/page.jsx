@@ -161,6 +161,26 @@ function ReviewsTab() {
                     <StarRow rating={rev.rating} />
                   </div>
                   <p className="text-sm text-gray-700 mb-1 line-clamp-2">{rev.comment}</p>
+                  {Array.isArray(rev.media) && rev.media.length > 0 && (
+                    <div className="flex flex-wrap gap-2 my-2">
+                      {rev.media.map((m, idx) => (
+                        <a
+                          key={idx}
+                          href={m.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-14 h-14 rounded-lg overflow-hidden border border-gray-200 bg-gray-100 block"
+                          title={m.type === 'video' ? 'Play uploaded review video' : 'View uploaded review photo'}
+                        >
+                          {m.type === 'video' ? (
+                            <video src={m.url} muted playsInline preload="metadata" className="w-full h-full object-cover" />
+                          ) : (
+                            <img src={m.url} alt="Review attachment" className="w-full h-full object-cover" />
+                          )}
+                        </a>
+                      ))}
+                    </div>
+                  )}
                   <p className="text-xs text-gray-400">
                     {new Date(rev.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                     {' · Product ID: '}{rev.product_id?.slice(0,8)}...
@@ -323,7 +343,7 @@ function QuestionsTab() {
     if (!answerText.trim()) return;
     await updateQuestion(answerModal.id, {
       answer: answerText.trim(),
-      answerer: 'StellarMart Official',
+      answerer: 'Vestro Wear House',
       answered_by: 'admin',
     });
     setAnswerModal(null);

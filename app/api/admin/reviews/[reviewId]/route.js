@@ -1,15 +1,16 @@
 /**
  * PATCH  /api/admin/reviews/[reviewId] — approve/reject/reply
- * DELETE /api/admin/reviews/[reviewId] — permanently delete
+ * DELETE /api/admin/reviews/[reviewId] — permanently delete from MongoDB & clean Cloudinary media
  */
 import { NextResponse } from 'next/server';
 import { verifyAdminToken } from '@/lib/secureJwt';
 import connectMongo from '@/lib/mongodb';
 import { Review } from '@/lib/models';
 import { syncProductRating } from '@/lib/productRating';
+import { deleteFromCloudinary } from '@/lib/cloudinary';
+import { serializeReview } from '@/lib/reviewHelpers';
 
 export const dynamic = 'force-dynamic';
-
 
 // ── PATCH ────────────────────────────────────────────────────────────────────
 export async function PATCH(request, { params }) {
@@ -20,36 +21,40 @@ export async function PATCH(request, { params }) {
 
     await connectMongo();
     const { reviewId } = params;
-    const body = await request.json();
-    const { status, reply } = body;
+    const body = await request.json().catch(() => ({}));
+    const { status, reply, admin_reply } = body;
 
     const review = await Review.findById(reviewId);
     if (!review) return NextResponse.json({ error: 'Review not found' }, { status: 404 });
 
-    if (status) review.status = status;
+    if (status && ['pending', 'approved', 'rejected'].includes(status)) {
+      review.status = status;
+    }
 
-    if (reply?.body) {
-      // Replace existing admin reply or add new one
-      const existingIdx = review.replies.findIndex(r => r.role === 'admin');
+    const replyBody = typeof reply === 'string'
+      ? reply.trim()
+      : (reply?.body ? String(reply.body).trim() : (typeof admin_reply === 'string' ? admin_reply.trim() : ''));
+
+    if (replyBody) {
+      const existingIdx = review.replies.findIndex((r) => r.role === 'admin');
       if (existingIdx >= 0) {
-        review.replies[existingIdx].body = reply.body;
+        review.replies[existingIdx].body = replyBody.slice(0, 2000);
         review.replies[existingIdx].createdAt = new Date();
       } else {
         review.replies.push({
-          body: reply.body,
-          author: reply.author || 'StellarMart Admin',
+          body: replyBody.slice(0, 2000),
+          author: reply?.author || 'Vestro Wear House',
           role: 'admin',
-          authorId: reply.authorId || 'admin',
+          authorId: reply?.authorId || 'admin',
         });
       }
     }
 
     await review.save();
 
-    // Sync rating to Supabase products table
     if (status) await syncProductRating(review.productId);
 
-    return NextResponse.json({ success: true, review });
+    return NextResponse.json({ success: true, review: serializeReview(review) });
   } catch (error) {
     console.error('PATCH admin review error:', error);
     return NextResponse.json({ error: 'Failed to update review' }, { status: 500 });
@@ -69,7 +74,17 @@ export async function DELETE(request, { params }) {
     const review = await Review.findByIdAndDelete(reviewId);
     if (!review) return NextResponse.json({ error: 'Review not found' }, { status: 404 });
 
-    // Sync rating after deletion
+    // Clean up attached Cloudinary photos/videos best-effort
+    if (Array.isArray(review.media)) {
+      await Promise.all(
+        review.media
+          .filter((m) => m?.publicId)
+          .map((m) =>
+            deleteFromCloudinary(m.publicId, m.type === 'video' ? 'video' : 'image').catch(() => {})
+          )
+      );
+    }
+
     await syncProductRating(review.productId);
 
     return NextResponse.json({ success: true });

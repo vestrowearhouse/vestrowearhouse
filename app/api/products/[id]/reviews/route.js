@@ -1,85 +1,27 @@
 /**
- * Reviews for a product page.
- *
- * Reviews are stored in MongoDB (`reviews`) — the same collection the profile
- * page, the admin moderation screen and /api/reviews use. Postgres only keeps
- * the derived `products.rating` / `products.review_count` numbers.
+ * Product-scoped reviews stored in MongoDB (`reviews`) with Cloudinary media (`media[]`).
  *
  * GET  /api/products/[id]/reviews            → approved reviews
- * GET  /api/products/[id]/reviews?status=all → every status (admin)
- * POST /api/products/[id]/reviews            → submit a review
+ * GET  /api/products/[id]/reviews?status=all → every status (admin only)
+ * POST /api/products/[id]/reviews            → submit a review (delivered buyers only)
  */
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { getSupabaseAdmin } from '@/lib/supabase';
 import { verifyUserToken, verifyAdminToken } from '@/lib/secureJwt';
 import connectMongo from '@/lib/mongodb';
 import { Review } from '@/lib/models';
 import { syncProductRating } from '@/lib/productRating';
+import {
+  findDeliveredOrderForProduct,
+  findExistingUserReview,
+  normalizeReviewMedia,
+  serializeReview,
+} from '@/lib/reviewHelpers';
 
 export const dynamic = 'force-dynamic';
 
 const VALID_STATUSES = ['pending', 'approved', 'rejected'];
 
-const getSupabase = () => {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new Error('Missing Supabase env vars');
-  return createClient(url, key);
-};
-
-/** Shape the product page expects (snake_case + `id`). */
-function serializeReview(doc) {
-  const replies = Array.isArray(doc.replies) ? doc.replies : [];
-  const lastReply = replies.length ? replies[replies.length - 1] : null;
-
-  const media = Array.isArray(doc.media) ? doc.media : [];
-  const images = media
-    .map((item) => (typeof item === 'string' ? item : item?.url))
-    .filter(Boolean);
-
-  return {
-    id: String(doc._id),
-    product_id: doc.productId,
-    product_slug: doc.productSlug || '',
-    user_id: doc.userId || null,
-    customer_name: doc.userName || 'Customer',
-    rating: Number(doc.rating || 0),
-    title: doc.title || '',
-    comment: doc.body || '',
-    images,
-    verified_purchase: Boolean(doc.verifiedPurchase),
-    admin_reply: lastReply ? lastReply.body || lastReply.message || lastReply.text || null : null,
-    status: doc.status || 'pending',
-    helpful_count: Number(doc.helpfulCount || 0),
-    created_at: doc.createdAt ? new Date(doc.createdAt).toISOString() : null,
-  };
-}
-
-async function hasPurchasedProduct(userId, productId) {
-  if (!userId || !productId) return false;
-  try {
-    const supabase = getSupabase();
-    const { data: orders, error } = await supabase
-      .from('orders')
-      .select('id, items')
-      .eq('user_id', String(userId))
-      .eq('status', 'delivered');
-
-    if (error || !orders?.length) return false;
-
-    return orders.some((order) => {
-      const items = Array.isArray(order.items) ? order.items : [];
-      return items.some((item) => {
-        const itemId = item.productId || item.product_id || item.id || item._id;
-        return String(itemId) === String(productId);
-      });
-    });
-  } catch {
-    return false;
-  }
-}
-
-// ── GET /api/products/[id]/reviews ──────────────────────────────────────────
 export async function GET(request, { params }) {
   try {
     const { id } = params;
@@ -114,51 +56,61 @@ export async function GET(request, { params }) {
   }
 }
 
-// ── POST /api/products/[id]/reviews (Delivered buyers only) ─────────────────
 export async function POST(request, { params }) {
   try {
     const tokenData = await verifyUserToken(request).catch(() => null);
-    if (!tokenData || !tokenData.id) {
+    if (!tokenData?.id) {
       return NextResponse.json(
-        { error: 'Please sign in to submit a product review.' },
+        { error: 'রিভিউ দিতে অনুগ্রহ করে লগইন করুন।', code: 'UNAUTHENTICATED' },
         { status: 401 }
       );
     }
 
     const { id } = params;
     const body = await request.json().catch(() => ({}));
-    const { customer_name, rating, comment, images, product_slug, title } = body;
+    const { customer_name, rating, comment, body: rawBody, media = [], images = [], product_slug, title } = body;
 
     const cleanName = String(tokenData.name || customer_name || 'Customer').trim().slice(0, 80);
-    const cleanComment = String(comment || '').trim().slice(0, 5000);
+    const cleanComment = String(comment ?? rawBody ?? '').trim().slice(0, 5000);
     const numericRating = Number(rating);
 
     if (!cleanComment || cleanComment.length < 5) {
-      return NextResponse.json({ error: 'Please share at least a brief review comment.' }, { status: 400 });
+      return NextResponse.json({ error: 'কমপক্ষে ৫ অক্ষরের একটি রিভিউ লিখুন।' }, { status: 400 });
     }
     if (!Number.isFinite(numericRating) || numericRating < 1 || numericRating > 5) {
       return NextResponse.json({ error: 'Rating must be between 1 and 5' }, { status: 400 });
     }
 
     const userId = String(tokenData.id);
-    const verifiedPurchase = await hasPurchasedProduct(userId, id);
-    if (!verifiedPurchase) {
+    const supabase = getSupabaseAdmin();
+    const { purchased, orderId } = await findDeliveredOrderForProduct(
+      supabase,
+      userId,
+      id,
+      product_slug
+    );
+
+    if (!purchased) {
       return NextResponse.json(
-        { error: 'Only customers who received a delivered order containing this item can write a review.' },
+        {
+          error: 'শুধুমাত্র যারা এই পণ্যটি কিনেছেন এবং পণ্য ডেলিভারি হয়েছে, তারাই রিভিউ দিতে পারবেন।',
+          code: 'NOT_PURCHASED',
+        },
         { status: 403 }
       );
     }
 
     await connectMongo();
 
-    // Strictly one review per customer per product
-    const existing = await Review.findOne({ productId: String(id), userId }).lean();
+    const existing = await findExistingUserReview(userId, id);
     if (existing) {
       return NextResponse.json(
-        { error: 'You have already reviewed this product.' },
+        { error: 'আপনি এই পণ্যে আগেই রিভিউ দিয়েছেন।', code: 'ALREADY_REVIEWED' },
         { status: 409 }
       );
     }
+
+    const normalizedMedia = await normalizeReviewMedia(media, images);
 
     const created = await Review.create({
       productId: String(id),
@@ -166,13 +118,13 @@ export async function POST(request, { params }) {
       userId,
       userName: cleanName,
       userEmail: tokenData.email || undefined,
+      userAvatar: tokenData.avatar || tokenData.photoURL || undefined,
       rating: numericRating,
       title: String(title || '').trim().slice(0, 200) || undefined,
       body: cleanComment,
-      media: Array.isArray(images)
-        ? images.map((url) => ({ url: String(url), type: 'image' })).filter((m) => m.url)
-        : [],
+      media: normalizedMedia,
       verifiedPurchase: true,
+      orderId,
       status: 'pending',
     });
 

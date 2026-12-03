@@ -4,6 +4,7 @@ import { verifyUserToken } from '@/lib/secureJwt';
 import connectMongo from '@/lib/mongodb';
 import { Review } from '@/lib/models';
 import { resolveOrderItemMeta } from '@/lib/bangladeshLocations';
+import { isOrderDelivered, serializeReview } from '@/lib/reviewHelpers';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,6 +38,7 @@ export async function GET(request) {
 
     // Collect eligible product IDs from delivered orders that are not reviewed yet
     for (const order of orders || []) {
+      if (!isOrderDelivered(order)) continue;
       const items = Array.isArray(order.items) ? order.items : [];
       for (const item of items) {
         const prodId = String(item.productId || item.product_id || item.id || item._id || '').trim();
@@ -88,20 +90,25 @@ export async function GET(request) {
     });
 
     const submittedReviews = existingReviews.map((r) => {
+      const serialized = serializeReview(r);
       const p = productMap.get(String(r.productId));
       const pImg = p?.featuredImage || (Array.isArray(p?.images) ? p.images[0] : null);
       return {
-        id: String(r._id),
+        id: serialized.id,
         productId: String(r.productId),
-        productSlug: r.productSlug || p?.slug || '',
+        productSlug: serialized.product_slug || p?.slug || '',
         productName: p?.name || 'Product',
         productImage: pImg || '/placeholder.png',
-        rating: r.rating,
-        title: r.title || '',
-        body: r.body || '',
-        status: r.status || 'pending',
-        verifiedPurchase: Boolean(r.verifiedPurchase),
-        createdAt: r.createdAt ? new Date(r.createdAt).toISOString() : null,
+        rating: serialized.rating,
+        title: serialized.title,
+        body: serialized.body,
+        media: serialized.media,
+        images: serialized.images,
+        videos: serialized.videos,
+        adminReply: serialized.admin_reply,
+        status: serialized.status,
+        verifiedPurchase: serialized.verified_purchase,
+        createdAt: serialized.created_at,
       };
     });
 

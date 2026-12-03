@@ -1,27 +1,58 @@
 /**
- * POST /api/upload/review-media
- * Upload review images/videos to Cloudinary
- * Used by frontend when submitting a review
+ * GET  /api/upload/review-media — issue short-lived Cloudinary signed params for direct client upload (photos & videos)
+ * POST /api/upload/review-media — fallback server upload to Cloudinary (ideal for <= 4MB files)
  * 🔒 Requires authenticated user session
  */
 import { NextResponse } from 'next/server';
-import { uploadToCloudinary, CLOUDINARY_FOLDERS, normalizeCloudinaryFolder } from '@/lib/cloudinary';
+import {
+  uploadToCloudinary,
+  getSignedUploadParams,
+  CLOUDINARY_FOLDERS,
+  normalizeCloudinaryFolder,
+} from '@/lib/cloudinary';
 import { verifyUserToken, verifyAdminToken } from '@/lib/secureJwt';
 
 export const dynamic = 'force-dynamic';
 
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB
-const MAX_VIDEO_SIZE = 100 * 1024 * 1024; // 100MB
+const MAX_VIDEO_SIZE = 50 * 1024 * 1024; // 50MB
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-const ALLOWED_VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/mov', 'video/quicktime'];
+const ALLOWED_VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-msvideo'];
+
+export async function GET(request) {
+  try {
+    const [userPayload, adminPayload] = await Promise.all([
+      verifyUserToken(request).catch(() => null),
+      verifyAdminToken(request).catch(() => null),
+    ]);
+
+    if (!userPayload?.id && !adminPayload) {
+      return NextResponse.json(
+        { error: 'Please log in to upload review photos or videos.' },
+        { status: 401 }
+      );
+    }
+
+    const signed = getSignedUploadParams(CLOUDINARY_FOLDERS.REVIEWS);
+    if (!signed.cloudName || !signed.apiKey || !signed.signature) {
+      return NextResponse.json({ error: 'Cloudinary upload is not configured.' }, { status: 500 });
+    }
+
+    return NextResponse.json({ success: true, ...signed }, { headers: { 'Cache-Control': 'no-store' } });
+  } catch (error) {
+    console.error('Review media signature error:', error);
+    return NextResponse.json({ error: 'Failed to prepare upload' }, { status: 500 });
+  }
+}
 
 export async function POST(request) {
   try {
-    // 🔒 SECURITY: Only authenticated users/admins can upload media
-    const userPayload = await verifyUserToken(request);
-    const adminPayload = await verifyAdminToken(request);
+    const [userPayload, adminPayload] = await Promise.all([
+      verifyUserToken(request).catch(() => null),
+      verifyAdminToken(request).catch(() => null),
+    ]);
 
-    if (!userPayload && !adminPayload) {
+    if (!userPayload?.id && !adminPayload) {
       return NextResponse.json(
         { error: 'Unauthorized. Please log in to upload media.' },
         { status: 401 }
@@ -40,13 +71,16 @@ export async function POST(request) {
     const isVideo = ALLOWED_VIDEO_TYPES.includes(file.type);
 
     if (!isImage && !isVideo) {
-      return NextResponse.json({ error: 'Unsupported file type' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Unsupported file type. Upload JPG, PNG, WebP images or MP4/WebM/MOV videos.' },
+        { status: 400 }
+      );
     }
 
     const maxSize = isVideo ? MAX_VIDEO_SIZE : MAX_IMAGE_SIZE;
     if (file.size > maxSize) {
       return NextResponse.json(
-        { error: `File too large (max ${isVideo ? '100MB' : '10MB'})` },
+        { error: `File too large (max ${isVideo ? '50MB' : '10MB'})` },
         { status: 400 }
       );
     }

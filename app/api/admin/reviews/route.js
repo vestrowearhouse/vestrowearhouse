@@ -1,10 +1,11 @@
 /**
- * GET  /api/admin/reviews — all reviews with filters (MongoDB)
+ * GET /api/admin/reviews — all reviews from MongoDB with consistent serialized shape
  */
 import { NextResponse } from 'next/server';
 import { verifyAdminToken } from '@/lib/secureJwt';
 import connectMongo from '@/lib/mongodb';
 import { Review } from '@/lib/models';
+import { serializeReview } from '@/lib/reviewHelpers';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,8 +20,8 @@ export async function GET(request) {
     const status = searchParams.get('status');
     const productId = searchParams.get('product_id');
     const shopId = searchParams.get('shop_id');
-    const page = Math.max(1, parseInt(searchParams.get('page') || '1'));
-    const limit = Math.min(100, parseInt(searchParams.get('limit') || '20'));
+    const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
+    const limit = Math.min(100, parseInt(searchParams.get('limit') || '20', 10));
     const skip = (page - 1) * limit;
 
     const filter = {};
@@ -28,7 +29,7 @@ export async function GET(request) {
     if (productId) filter.productId = productId;
     if (shopId) filter.shopId = shopId;
 
-    const [reviews, total] = await Promise.all([
+    const [docs, total] = await Promise.all([
       Review.find(filter)
         .sort({ createdAt: -1 })
         .skip(skip)
@@ -37,7 +38,12 @@ export async function GET(request) {
       Review.countDocuments(filter),
     ]);
 
-    return NextResponse.json({ reviews, total, page, limit });
+    return NextResponse.json({
+      reviews: docs.map(serializeReview),
+      total,
+      page,
+      limit,
+    });
   } catch (error) {
     console.error('GET admin reviews error:', error);
     return NextResponse.json({ reviews: [], total: 0 }, { status: 500 });

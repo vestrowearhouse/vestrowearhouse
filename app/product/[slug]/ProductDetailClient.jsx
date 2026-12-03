@@ -30,13 +30,16 @@ import {
   CheckCheck,
   HelpCircle,
   Clock,
-  Bell
+  Bell,
+  Film,
+  Lock
 } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useAuth } from '../../context/AuthContext';
 import ProductCard from '../../components/ProductCard';
 import BuyNowModal from '../../components/BuyNowModal';
+import ReviewMediaUploader from '../../components/ReviewMediaUploader';
 import { findActiveVariant } from '@/lib/variantUtils';
 import { normalizeId } from '@/lib/normalizeId';
 
@@ -146,7 +149,7 @@ export default function ProductPage({ params }) {
   const [specsDrawerOpen, setSpecsDrawerOpen] = useState(false);
   const [deliveryModalOpen, setDeliveryModalOpen] = useState(false);
   const [serviceDrawerOpen, setServiceDrawerOpen] = useState(false);
-  const [lightboxIndex, setLightboxIndex] = useState(null);
+  const [lightboxMedia, setLightboxMedia] = useState(null);
   const [allReviewsModalOpen, setAllReviewsModalOpen] = useState(false);
   const [writeReviewModalOpen, setWriteReviewModalOpen] = useState(false);
   const [allQuestionsModalOpen, setAllQuestionsModalOpen] = useState(false);
@@ -171,10 +174,19 @@ export default function ProductPage({ params }) {
 
   // Interactive Reviews state
   const [reviewsList, setReviewsList] = useState([]);
+  const [reviewEligibility, setReviewEligibility] = useState({
+    loading: false,
+    canReview: false,
+    reason: null,
+    existingReview: null,
+  });
+  const [reviewSubmitNotice, setReviewSubmitNotice] = useState('');
   const [newReviewForm, setNewReviewForm] = useState({
     name: '',
+    title: '',
     rating: 5,
-    comment: ''
+    comment: '',
+    media: [],
   });
 
   // Interactive Questions state
@@ -272,20 +284,27 @@ export default function ProductPage({ params }) {
       } catch (_) {}
 
 
-      // Load REAL reviews from database - no demo data
+      // Load REAL reviews from MongoDB - no demo data
       const realReviews = await fetchProductReviews(productData._id || productData.id);
-      setReviewsList(realReviews.map(r => ({
-        id: r.id,
-        customer: r.customer_name,
-        customer_name: r.customer_name,
-        rating: r.rating,
-        date: new Date(r.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
-        created_at: r.created_at,
-        comment: r.comment,
-        images: Array.isArray(r.images) ? r.images : [],
-        verified_purchase: r.verified_purchase || false,
-        admin_reply: r.admin_reply || null,
-      })));
+      setReviewsList(realReviews.map(r => {
+        const mediaItems = Array.isArray(r.media) && r.media.length > 0
+          ? r.media
+          : (Array.isArray(r.images) ? r.images.map((url) => ({ url, type: 'image' })) : []);
+        return {
+          id: r.id,
+          customer: r.customer_name,
+          customer_name: r.customer_name,
+          rating: r.rating,
+          title: r.title || '',
+          date: new Date(r.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+          created_at: r.created_at,
+          comment: r.comment,
+          images: Array.isArray(r.images) ? r.images : mediaItems.filter(m => m.type !== 'video').map(m => m.url),
+          media: mediaItems,
+          verified_purchase: r.verified_purchase || false,
+          admin_reply: r.admin_reply || null,
+        };
+      }));
 
 
       // Load REAL questions from database — no demo data
@@ -355,6 +374,42 @@ export default function ProductPage({ params }) {
       })
       .catch(() => {});
   }, [user, product?.id, product?._id]);
+
+  // Verify whether current user has a DELIVERED order for this product
+  useEffect(() => {
+    const pid = normalizeId(product?.id || product?._id);
+    if (!pid) return;
+    let active = true;
+    setReviewEligibility((prev) => ({ ...prev, loading: true }));
+    const qs = new URLSearchParams({ productId: pid });
+    if (product?.slug) qs.set('productSlug', product.slug);
+    fetch(`/api/reviews/can-review?${qs.toString()}`, {
+      credentials: 'include',
+      cache: 'no-store',
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active) return;
+        setReviewEligibility({
+          loading: false,
+          canReview: Boolean(data?.canReview),
+          reason: data?.reason || null,
+          existingReview: data?.existingReview || null,
+        });
+      })
+      .catch(() => {
+        if (!active) return;
+        setReviewEligibility({
+          loading: false,
+          canReview: false,
+          reason: user ? 'ERROR' : 'NOT_LOGGED_IN',
+          existingReview: null,
+        });
+      });
+    return () => {
+      active = false;
+    };
+  }, [user, product?.id, product?._id, product?.slug]);
 
   const handleToggleProductAlert = async (alertType) => {
     if (!user) {
@@ -647,13 +702,39 @@ export default function ProductPage({ params }) {
 
 
 
-  // Save new review → POST to real database
+  // Save new review → POST to MongoDB (delivered buyers only, media saved on Cloudinary)
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
   const [reviewError, setReviewError] = useState('');
 
+  const openWriteReviewModal = () => {
+    setReviewError('');
+    if (!user) {
+      router.push(`/login?redirect=${encodeURIComponent(`/product/${slug}`)}`);
+      return;
+    }
+    if (!reviewEligibility.canReview) {
+      return;
+    }
+    setNewReviewForm({
+      name: user.name || user.fullName || user.email?.split('@')[0] || '',
+      title: '',
+      rating: 5,
+      comment: '',
+      media: [],
+    });
+    setWriteReviewModalOpen(true);
+  };
+
   const handleAddReview = async (e) => {
     e.preventDefault();
-    if (!newReviewForm.comment.trim() || !newReviewForm.name.trim()) return;
+    if (!reviewEligibility.canReview) {
+      setReviewError('শুধুমাত্র ডেলিভারড অর্ডারের ক্রেতারাই রিভিউ দিতে পারবেন।');
+      return;
+    }
+    if (!newReviewForm.comment.trim() || newReviewForm.comment.trim().length < 5) {
+      setReviewError('অনুগ্রহ করে কমপক্ষে ৫ অক্ষরের একটি রিভিউ লিখুন।');
+      return;
+    }
     const productId = product?._id || product?.id;
     if (!productId) return;
 
@@ -665,31 +746,30 @@ export default function ProductPage({ params }) {
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({
-          customer_name: newReviewForm.name.trim(),
+          customer_name: newReviewForm.name.trim() || user?.name || 'Customer',
+          product_slug: product?.slug || slug,
+          title: newReviewForm.title.trim(),
           rating: Number(newReviewForm.rating) || 5,
           comment: newReviewForm.comment.trim(),
-          images: [],
+          media: newReviewForm.media,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to submit review');
 
-      // Map DB fields to UI shape and prepend
-      const saved = data.review;
-      const newRev = {
-        id: saved.id,
-        customer: saved.customer_name,
-        customer_name: saved.customer_name,
-        rating: saved.rating,
-        date: new Date(saved.created_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
-        created_at: saved.created_at,
-        comment: saved.comment,
-        images: saved.images || [],
-        verified_purchase: Boolean(saved.verified_purchase),
-      };
-      setReviewsList((prev) => [newRev, ...prev]);
-      setNewReviewForm({ name: '', rating: 5, comment: '' });
+      setNewReviewForm({ name: '', title: '', rating: 5, comment: '', media: [] });
       setWriteReviewModalOpen(false);
+      setReviewEligibility({
+        loading: false,
+        canReview: false,
+        reason: 'ALREADY_REVIEWED',
+        existingReview: {
+          id: data.review?.id,
+          rating: data.review?.rating,
+          status: data.review?.status || 'pending',
+        },
+      });
+      setReviewSubmitNotice('আপনার রিভিউ জমা হয়েছে! অ্যাডমিন অনুমোদনের পর ওয়েবসাইটে প্রকাশিত হবে।');
     } catch (err) {
       setReviewError(err.message || 'Could not submit review. Please try again.');
     } finally {
@@ -1365,22 +1445,46 @@ export default function ProductPage({ params }) {
                 {isSummarizing ? 'Analyzing...' : aiSummary ? 'AI Summary' : 'AI Review Insights'}
               </button>
 
-              <button
-                onClick={() => {
-                  if (user) {
-                    setNewReviewForm((prev) => ({
-                      ...prev,
-                      name: user.name || user.fullName || user.email?.split('@')[0] || ''
-                    }));
-                  }
-                  setWriteReviewModalOpen(true);
-                }}
-                className="text-xs text-white bg-[#083b66] hover:bg-[#062d4d] px-3.5 py-1.5 rounded-lg font-bold transition-colors cursor-pointer shadow-xs"
-              >
-                Write a Review
-              </button>
+              {reviewEligibility.canReview ? (
+                <button
+                  onClick={openWriteReviewModal}
+                  className="text-xs text-white bg-[#083b66] hover:bg-[#062d4d] px-3.5 py-1.5 rounded-lg font-bold transition-colors cursor-pointer shadow-xs"
+                >
+                  Write a Review
+                </button>
+              ) : !user || reviewEligibility.reason === 'NOT_LOGGED_IN' ? (
+                <Link
+                  href={`/login?redirect=${encodeURIComponent(`/product/${slug}`)}`}
+                  className="text-xs text-neutral-700 bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 px-3 py-1.5 rounded-lg font-semibold inline-flex items-center gap-1.5 transition-colors"
+                >
+                  <Lock className="w-3.5 h-3.5 text-neutral-500" />
+                  Sign in to Review
+                </Link>
+              ) : reviewEligibility.reason === 'ALREADY_REVIEWED' ? (
+                <span className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg font-semibold inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  {reviewEligibility.existingReview?.status === 'approved'
+                    ? 'Reviewed'
+                    : `Review Submitted (${reviewEligibility.existingReview?.status || 'pending'})`}
+                </span>
+              ) : (
+                <span
+                  title="শুধুমাত্র ডেলিভারড অর্ডারের ক্রেতারাই রিভিউ দিতে পারবেন"
+                  className="text-[11px] text-neutral-600 bg-neutral-100 border border-neutral-200 px-3 py-1.5 rounded-lg font-medium inline-flex items-center gap-1.5"
+                >
+                  <Lock className="w-3.5 h-3.5 text-neutral-500" />
+                  Delivered Buyers Only
+                </span>
+              )}
             </div>
           </div>
+
+          {reviewSubmitNotice && (
+            <div className="mb-4 p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs sm:text-sm text-emerald-900 font-medium flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>{reviewSubmitNotice}</span>
+            </div>
+          )}
 
           {aiSummary && (
             <div className="mb-4 p-3.5 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl text-xs sm:text-sm text-blue-950 leading-relaxed font-medium">
@@ -1393,30 +1497,30 @@ export default function ProductPage({ params }) {
             <div className="text-center py-10 px-4 bg-gray-50/70 rounded-xl border border-dashed border-gray-200">
               <MessageCircle className="w-10 h-10 text-gray-300 mx-auto mb-2" />
               <p className="text-sm font-bold text-gray-700">No reviews yet</p>
-              <p className="text-xs text-gray-500 mt-1 max-w-sm mx-auto">
-                Be the first to review this product and help others make a confident choice!
+              <p className="text-xs text-gray-500 mt-1 max-w-md mx-auto">
+                {reviewEligibility.canReview
+                  ? 'আপনার অর্ডার ডেলিভারি হয়েছে! এই পণ্যের প্রথম রিভিউটি দিন।'
+                  : 'শুধুমাত্র যারা এই পণ্যটি কিনেছেন এবং পণ্য ডেলিভারি হয়েছে, তারাই রিভিউ দিতে পারবেন।'}
               </p>
-              <button
-                onClick={() => {
-                  if (user) {
-                    setNewReviewForm((prev) => ({
-                      ...prev,
-                      name: user.name || user.fullName || user.email?.split('@')[0] || ''
-                    }));
-                  }
-                  setWriteReviewModalOpen(true);
-                }}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-[#083b66] hover:bg-[#062d4d] text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
-              >
-                <Star className="w-3.5 h-3.5 fill-current text-amber-300" />
-                Write the First Review
-              </button>
+              {reviewEligibility.canReview && (
+                <button
+                  onClick={openWriteReviewModal}
+                  className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 bg-[#083b66] hover:bg-[#062d4d] text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                >
+                  <Star className="w-3.5 h-3.5 fill-current text-amber-300" />
+                  Write the First Review
+                </button>
+              )}
             </div>
           ) : (
             <>
               {/* Featured Reviews List */}
               <div className="space-y-4">
-                {reviewsList.slice(0, 3).map((rev, revIdx) => (
+                {reviewsList.slice(0, 3).map((rev, revIdx) => {
+                  const mediaList = Array.isArray(rev.media) && rev.media.length > 0
+                    ? rev.media
+                    : (Array.isArray(rev.images) ? rev.images.map((url) => ({ url, type: 'image' })) : []);
+                  return (
                   <div key={rev.id || revIdx} className="pb-4 border-b border-gray-100 last:border-b-0 space-y-2">
                     <div className="flex items-center justify-between text-xs">
                       <div className="flex items-center gap-2">
@@ -1434,29 +1538,56 @@ export default function ProductPage({ params }) {
                       </div>
                     </div>
 
+                    {rev.title && (
+                      <p className="text-xs font-bold text-gray-900">{rev.title}</p>
+                    )}
+
                     <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
                       {rev.comment}
                     </p>
 
-                    {/* Customer Photo Thumbnails */}
-                    {rev.images && rev.images.length > 0 && (
-                      <div className="flex gap-2 pt-1 max-w-md">
-                        {rev.images.slice(0, 4).map((photoUrl, idx) => (
+                    {/* Customer Photo & Video Thumbnails (Cloudinary) */}
+                    {mediaList.length > 0 && (
+                      <div className="flex flex-wrap gap-2 pt-1 max-w-md">
+                        {mediaList.slice(0, 4).map((m, idx) => (
                           <div
                             key={idx}
-                            onClick={() => setLightboxIndex(idx)}
+                            onClick={() =>
+                              setLightboxMedia({
+                                items: mediaList,
+                                index: idx,
+                                customer: rev.customer || rev.customer_name || 'Verified Buyer',
+                              })
+                            }
                             className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden bg-gray-100 border border-gray-200 cursor-pointer group shrink-0"
                           >
-                            <Image
-                              src={photoUrl}
-                              alt="Customer photo review"
-                              fill
-                              className="object-cover group-hover:scale-105 transition-transform"
-                              sizes="80px"
-                            />
-                            {idx === 3 && rev.images.length > 4 && (
+                            {m.type === 'video' ? (
+                              <>
+                                <video
+                                  src={m.url}
+                                  muted
+                                  playsInline
+                                  preload="metadata"
+                                  className="w-full h-full object-cover"
+                                />
+                                <span className="absolute inset-0 bg-black/25 flex items-center justify-center">
+                                  <span className="px-1.5 py-0.5 bg-black/75 text-white rounded text-[9px] font-bold inline-flex items-center gap-0.5">
+                                    <Film className="w-2.5 h-2.5" /> Video
+                                  </span>
+                                </span>
+                              </>
+                            ) : (
+                              <Image
+                                src={m.url}
+                                alt="Customer photo review"
+                                fill
+                                className="object-cover group-hover:scale-105 transition-transform"
+                                sizes="80px"
+                              />
+                            )}
+                            {idx === 3 && mediaList.length > 4 && (
                               <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white text-sm font-bold">
-                                +{rev.images.length - 3}
+                                +{mediaList.length - 3}
                               </div>
                             )}
                           </div>
@@ -1467,7 +1598,7 @@ export default function ProductPage({ params }) {
                     {/* Seller or Admin Response */}
                     {rev.admin_reply && (
                       <div className="mt-2.5 pl-3 py-2 bg-slate-50 border-l-2 border-[#083b66] rounded-r-lg text-xs">
-                        <span className="font-bold text-[#083b66] block">Seller Reply:</span>
+                        <span className="font-bold text-[#083b66] block">Vestro Wear House Reply:</span>
                         <p className="text-gray-700 mt-0.5">{rev.admin_reply}</p>
                       </div>
                     )}
@@ -1476,7 +1607,8 @@ export default function ProductPage({ params }) {
                       {rev.date}
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
 
               {reviewsList.length > 3 && (
@@ -1910,15 +2042,15 @@ export default function ProductPage({ params }) {
         </div>
       )}
 
-      {/* ── MODAL 4: CUSTOMER PHOTO LIGHTBOX ── */}
-      {lightboxIndex !== null && reviewsList[0]?.images && (
+      {/* ── MODAL 4: CUSTOMER PHOTO & VIDEO LIGHTBOX ── */}
+      {lightboxMedia && Array.isArray(lightboxMedia.items) && lightboxMedia.items[lightboxMedia.index] && (
         <div className="fixed inset-0 z-50 bg-black/95 flex flex-col justify-between p-4">
           <div className="flex items-center justify-between text-white">
             <span className="text-xs font-bold">
-              Photo {lightboxIndex + 1} of {reviewsList[0].images.length}
+              Media {lightboxMedia.index + 1} of {lightboxMedia.items.length}
             </span>
             <button
-              onClick={() => setLightboxIndex(null)}
+              onClick={() => setLightboxMedia(null)}
               className="p-2 text-white hover:text-gray-300"
             >
               <X className="w-6 h-6" />
@@ -1926,33 +2058,45 @@ export default function ProductPage({ params }) {
           </div>
 
           <div className="relative flex-1 flex items-center justify-center my-4">
-            <Image
-              src={reviewsList[0].images[lightboxIndex]}
-              alt="Customer photo review"
-              fill
-              className="object-contain"
-            />
+            {lightboxMedia.items[lightboxMedia.index].type === 'video' ? (
+              <video
+                src={lightboxMedia.items[lightboxMedia.index].url}
+                controls
+                autoPlay
+                playsInline
+                className="max-h-full max-w-full rounded-lg"
+              />
+            ) : (
+              <Image
+                src={lightboxMedia.items[lightboxMedia.index].url}
+                alt="Customer photo review"
+                fill
+                className="object-contain"
+              />
+            )}
           </div>
 
           <div className="flex items-center justify-between text-white max-w-xs mx-auto w-full pb-2">
             <button
               onClick={() =>
-                setLightboxIndex((prev) =>
-                  prev > 0 ? prev - 1 : reviewsList[0].images.length - 1
-                )
+                setLightboxMedia((prev) => ({
+                  ...prev,
+                  index: prev.index > 0 ? prev.index - 1 : prev.items.length - 1,
+                }))
               }
               className="p-2 bg-white/20 rounded-full hover:bg-white/30"
             >
               <ChevronLeft className="w-5 h-5" />
             </button>
             <span className="text-xs text-gray-300">
-              {reviewsList[0].customer}
+              {lightboxMedia.customer}
             </span>
             <button
               onClick={() =>
-                setLightboxIndex((prev) =>
-                  prev < reviewsList[0].images.length - 1 ? prev + 1 : 0
-                )
+                setLightboxMedia((prev) => ({
+                  ...prev,
+                  index: prev.index < prev.items.length - 1 ? prev.index + 1 : 0,
+                }))
               }
               className="p-2 bg-white/20 rounded-full hover:bg-white/30"
             >
@@ -1962,15 +2106,20 @@ export default function ProductPage({ params }) {
         </div>
       )}
 
-      {/* ── MODAL 5: WRITE A REVIEW ── */}
-      {writeReviewModalOpen && (
+      {/* ── MODAL 5: WRITE A REVIEW (DELIVERED BUYERS ONLY) ── */}
+      {writeReviewModalOpen && reviewEligibility.canReview && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs">
           <div
-            className="w-full max-w-md bg-white rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl"
+            className="w-full max-w-md bg-white rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-              <h3 className="text-sm font-bold text-gray-900">Write a Customer Review</h3>
+              <div>
+                <h3 className="text-sm font-bold text-gray-900">Write a Customer Review</h3>
+                <p className="text-[11px] text-emerald-700 font-semibold flex items-center gap-1 mt-0.5">
+                  <CheckCircle2 className="w-3 h-3" /> Verified Delivered Purchase
+                </p>
+              </div>
               <button onClick={() => setWriteReviewModalOpen(false)} className="p-1 text-gray-400">
                 <X className="w-5 h-5" />
               </button>
@@ -2005,28 +2154,35 @@ export default function ProductPage({ params }) {
               </div>
 
               <div>
-                <label className="block font-bold text-gray-700 mb-1">Your Name</label>
+                <label className="block font-bold text-gray-700 mb-1">Review Title (Optional)</label>
                 <input
                   type="text"
-                  required
-                  placeholder="e.g. Shakil Ahmed"
-                  value={newReviewForm.name}
-                  onChange={(e) => setNewReviewForm((prev) => ({ ...prev, name: e.target.value }))}
+                  maxLength={120}
+                  placeholder="e.g. Great fabric quality & exact fit"
+                  value={newReviewForm.title}
+                  onChange={(e) => setNewReviewForm((prev) => ({ ...prev, title: e.target.value }))}
                   className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:border-[#083b66]"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-gray-700 mb-1">Your Review</label>
+                <label className="block font-bold text-gray-700 mb-1">Your Review *</label>
                 <textarea
                   required
+                  minLength={5}
                   rows={3}
-                  placeholder="Share your thoughts about this product..."
+                  placeholder="Share your thoughts about quality, sizing, and delivery..."
                   value={newReviewForm.comment}
                   onChange={(e) => setNewReviewForm((prev) => ({ ...prev, comment: e.target.value }))}
                   className="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:border-[#083b66]"
                 />
               </div>
+
+              <ReviewMediaUploader
+                media={newReviewForm.media}
+                onChange={(nextMedia) => setNewReviewForm((prev) => ({ ...prev, media: nextMedia }))}
+                disabled={reviewSubmitting}
+              />
 
               <button
                 type="submit"
@@ -2110,26 +2266,63 @@ export default function ProductPage({ params }) {
             </div>
 
             <div className="divide-y divide-gray-100 py-2">
-              {reviewsList.map((rev) => (
+              {reviewsList.map((rev) => {
+                const mediaList = Array.isArray(rev.media) && rev.media.length > 0
+                  ? rev.media
+                  : (Array.isArray(rev.images) ? rev.images.map((url) => ({ url, type: 'image' })) : []);
+                return (
                 <div key={rev.id} className="py-3 text-xs space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-gray-800">{rev.customer || rev.customer_name}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-gray-800">{rev.customer || rev.customer_name}</span>
+                      {rev.verified_purchase && (
+                        <span className="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded font-semibold">
+                          Verified Purchase
+                        </span>
+                      )}
+                    </div>
                     <div className="flex text-amber-400">
                       {[...Array(Number(rev.rating) || 5)].map((_, i) => (
                         <Star key={i} className="w-3 h-3 fill-amber-400 text-amber-400" />
                       ))}
                     </div>
                   </div>
+                  {rev.title && <p className="font-bold text-gray-900">{rev.title}</p>}
                   <p className="text-gray-700">{rev.comment}</p>
+                  {mediaList.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {mediaList.map((m, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() =>
+                            setLightboxMedia({
+                              items: mediaList,
+                              index: idx,
+                              customer: rev.customer || rev.customer_name || 'Verified Buyer',
+                            })
+                          }
+                          className="relative w-14 h-14 rounded-md overflow-hidden border border-gray-200 bg-gray-100"
+                        >
+                          {m.type === 'video' ? (
+                            <video src={m.url} muted playsInline preload="metadata" className="w-full h-full object-cover" />
+                          ) : (
+                            <img src={m.url} alt="Review attachment" className="w-full h-full object-cover" />
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   {rev.admin_reply && (
                     <div className="pl-3 py-1.5 bg-slate-50 border-l-2 border-[#083b66] rounded-r text-[11px]">
-                      <span className="font-bold text-[#083b66]">Seller Reply: </span>
+                      <span className="font-bold text-[#083b66]">Vestro Wear House Reply: </span>
                       <span className="text-gray-600">{rev.admin_reply}</span>
                     </div>
                   )}
                   <p className="text-[10px] text-gray-400">{rev.date}</p>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>

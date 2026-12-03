@@ -6,6 +6,8 @@ import { NextResponse } from 'next/server';
 import { verifyUserToken, verifyAdminToken } from '@/lib/secureJwt';
 import connectMongo from '@/lib/mongodb';
 import { Review } from '@/lib/models';
+import { deleteFromCloudinary } from '@/lib/cloudinary';
+import { syncProductRating } from '@/lib/productRating';
 
 export const dynamic = 'force-dynamic';
 
@@ -89,6 +91,18 @@ export async function DELETE(request, { params }) {
     }
 
     await review.deleteOne();
+
+    if (Array.isArray(review.media)) {
+      await Promise.all(
+        review.media
+          .filter((m) => m?.publicId)
+          .map((m) =>
+            deleteFromCloudinary(m.publicId, m.type === 'video' ? 'video' : 'image').catch(() => {})
+          )
+      );
+    }
+
+    await syncProductRating(review.productId);
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('DELETE review error:', error);
