@@ -6,7 +6,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useWishlist } from "../context/WishlistContext";
 import { useCart } from "../context/CartContext";
-import { ShoppingBag, Heart, Search, User, Menu, X, LogOut, Home, ChevronRight, Layers, ChevronDown } from "lucide-react";
+import { ShoppingBag, Heart, Search, User, Menu, X, LogOut, Home, ChevronRight, Store, Headset, ChevronDown } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter, usePathname } from "next/navigation";
 import BrandLogo from "./BrandLogo";
@@ -718,73 +718,86 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* 5. Mobile Sticky Bottom Navigation (Onfire style) */}
+      {/* 5. Mobile Sticky Bottom Navigation (Store | Wishlist | Home | Support | Account) */}
       {!isProductPage && (
-        <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-neutral-200 z-40 py-2 px-4 shadow-[0_-2px_10px_rgba(0,0,0,0.04)]">
-          <div className="flex items-center justify-around">
-            <Link 
-              href="/" 
-              className={`flex flex-col items-center gap-1 ${pathname === '/' ? 'text-black font-bold' : 'text-neutral-500'}`}
+        <nav
+          aria-label="Mobile Bottom Navigation"
+          className="lg:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-neutral-200 z-40 py-2 px-2 shadow-[0_-2px_10px_rgba(0,0,0,0.04)]"
+        >
+          <div className="grid grid-cols-5 items-center">
+            {/* 1. Store (Far Left) */}
+            <Link
+              href="/shop"
+              className={`flex flex-col items-center justify-center gap-1 py-0.5 ${
+                pathname === '/shop' || pathname?.startsWith('/category/') || pathname === '/categories' || pathname === '/new'
+                  ? 'text-black font-bold'
+                  : 'text-neutral-500 hover:text-black'
+              }`}
+            >
+              <Store className="w-5 h-5" />
+              <span className="text-[10px] tracking-wider uppercase font-semibold">Store</span>
+            </Link>
+
+            {/* 2. Wishlist */}
+            <Link
+              href="/wishlist"
+              className={`flex flex-col items-center justify-center gap-1 py-0.5 ${
+                pathname === '/wishlist' ? 'text-black font-bold' : 'text-neutral-500 hover:text-black'
+              }`}
+            >
+              <div className="relative">
+                <Heart className="w-5 h-5" />
+                {wishlistCount > 0 && (
+                  <span className="absolute -top-1 -right-1.5 min-w-[14px] h-3.5 px-1 bg-black text-white text-[9px] rounded-full flex items-center justify-center font-bold">
+                    {wishlistCount}
+                  </span>
+                )}
+              </div>
+              <span className="text-[10px] tracking-wider uppercase font-semibold">Wishlist</span>
+            </Link>
+
+            {/* 3. Home (Center) */}
+            <Link
+              href="/"
+              className={`flex flex-col items-center justify-center gap-1 py-0.5 ${
+                pathname === '/' ? 'text-black font-bold' : 'text-neutral-500 hover:text-black'
+              }`}
             >
               <Home className="w-5 h-5" />
               <span className="text-[10px] tracking-wider uppercase font-semibold">Home</span>
             </Link>
 
-            <Link 
-              href="/shop" 
-              className={`flex flex-col items-center gap-1 ${pathname === '/shop' ? 'text-black font-bold' : 'text-neutral-500'}`}
+            {/* 4. Support */}
+            <Link
+              href={user ? '/profile/support' : '/contact'}
+              className={`flex flex-col items-center justify-center gap-1 py-0.5 ${
+                pathname === '/profile/support' || pathname === '/contact'
+                  ? 'text-black font-bold'
+                  : 'text-neutral-500 hover:text-black'
+              }`}
             >
-              <Layers className="w-5 h-5" />
-              <span className="text-[10px] tracking-wider uppercase font-semibold">Shop</span>
+              <Headset className="w-5 h-5" />
+              <span className="text-[10px] tracking-wider uppercase font-semibold">Support</span>
             </Link>
 
-            <Link 
-              href="/wishlist" 
-              className={`flex flex-col items-center gap-1 relative ${pathname === '/wishlist' ? 'text-black font-bold' : 'text-neutral-500'}`}
+            {/* 5. Account (Far Right) */}
+            <Link
+              href={user ? '/profile' : '/login'}
+              className={`flex flex-col items-center justify-center gap-1 py-0.5 ${
+                (pathname?.startsWith('/profile') && pathname !== '/profile/support') || pathname === '/login'
+                  ? 'text-black font-bold'
+                  : 'text-neutral-500 hover:text-black'
+              }`}
             >
-              <Heart className="w-5 h-5" />
-              {wishlistCount > 0 && (
-                <span className="absolute -top-1 right-1 w-3.5 h-3.5 bg-black text-white text-[9px] rounded-full flex items-center justify-center font-bold">
-                  {wishlistCount}
-                </span>
-              )}
-              <span className="text-[10px] tracking-wider uppercase font-semibold">Wishlist</span>
-            </Link>
-
-            <button 
-              onClick={() => setCartOpen(true)} 
-              className="flex flex-col items-center gap-1 relative text-neutral-500 hover:text-black cursor-pointer"
-            >
-              <div className="relative">
-                <ShoppingBag className="w-5 h-5" />
-                {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-black text-white text-[9px] rounded-full flex items-center justify-center font-bold">
-                    {cartCount}
-                  </span>
-                )}
-              </div>
-              <span className="text-[10px] tracking-wider uppercase font-semibold">Bag</span>
-            </button>
-
-            {user ? (
-              <Link 
-                href="/profile" 
-                className={`flex flex-col items-center gap-0.5 ${pathname === '/profile' ? 'text-black font-bold' : 'text-neutral-500'}`}
-              >
+              {user ? (
                 <UserAvatar user={user} sizeClass="w-5 h-5" textClass="text-[9px]" />
-                <span className="text-[10px] tracking-wider uppercase font-semibold">Account</span>
-              </Link>
-            ) : (
-              <Link 
-                href="/login"
-                className="flex flex-col items-center gap-1 text-neutral-500 hover:text-black cursor-pointer"
-              >
+              ) : (
                 <User className="w-5 h-5" />
-                <span className="text-[10px] tracking-wider uppercase font-semibold">Sign In</span>
-              </Link>
-            )}
+              )}
+              <span className="text-[10px] tracking-wider uppercase font-semibold">Account</span>
+            </Link>
           </div>
-        </div>
+        </nav>
       )}
 
       {/* Cart Drawer */}
