@@ -37,6 +37,8 @@ import {
   parseUploadedFile, 
   parseTSV, 
   parseCSV, 
+  parseCleanNumber,
+  splitImageUrls,
   downloadProductSampleCSV, 
   downloadExcelTemplate,
   exportToCSV
@@ -101,17 +103,66 @@ export default function BulkProductsPage() {
     }
   };
 
+  // Resolve raw category text/slug/UUID to matched category UUID for the Spreadsheet dropdown
+  const resolveCategoryId = (rawCategory) => {
+    if (!rawCategory || !categories.length) return '';
+    const str = String(rawCategory).trim();
+    const lower = str.toLowerCase();
+    const norm = lower.replace(/[^a-z0-9]/g, '');
+    const match = categories.find((c) => {
+      if (String(c.id).toLowerCase() === lower) return true;
+      if (String(c.slug || '').toLowerCase() === lower) return true;
+      const cName = String(c.name || '').trim().toLowerCase();
+      if (cName === lower) return true;
+      const cNorm = cName.replace(/[^a-z0-9]/g, '');
+      if (cNorm && (cNorm === norm || (cNorm.endsWith('s') && cNorm.slice(0, -1) === norm))) return true;
+      return false;
+    });
+    return match ? match.id : '';
+  };
+
   // Helper to validate a product row
   const validateRow = (item) => {
     const issues = [];
     if (!item.name || !String(item.name).trim()) {
       issues.push('Missing product name');
     }
-    const price = parseFloat(item.sellingPrice || item.price);
+    const price = parseCleanNumber(item.sellingPrice ?? item.price);
     if (isNaN(price) || price < 0) {
       issues.push('Invalid selling price');
     }
     return issues;
+  };
+
+  // Shared formatter for CSV / Excel / Paste imported rows
+  const formatImportedRows = (rows, prefix = 'row') => {
+    const ts = Date.now();
+    return rows.map((r, i) => {
+      const cleanSell = parseCleanNumber(r.sellingPrice ?? r.price);
+      const cleanReg = parseCleanNumber(r.regularPrice ?? r.oldPrice);
+      const cleanStock = parseCleanNumber(r.stockQuantity ?? r.stock);
+      const mergedImages = splitImageUrls(r.images || r.image || '', r.featuredImage || r.featured_image || '');
+      const matchedCatId = resolveCategoryId(r.category);
+
+      return {
+        id: `${prefix}-${ts}-${i}`,
+        name: String(r.name || '').trim(),
+        sellingPrice: Number.isFinite(cleanSell) ? String(cleanSell) : '',
+        regularPrice: Number.isFinite(cleanReg)
+          ? String(cleanReg)
+          : (Number.isFinite(cleanSell) ? String(cleanSell) : ''),
+        stockQuantity: Number.isFinite(cleanStock) ? Math.max(0, Math.floor(cleanStock)) : 10,
+        category: matchedCatId,
+        rawCategory: matchedCatId ? '' : (r.category || ''),
+        sku: '',
+        brand: String(r.brand || 'Vestro Wear House').trim(),
+        images: mergedImages.join(', '),
+        description: String(r.description || '').trim(),
+        shortDescription: String(r.shortDescription || '').trim(),
+        tags: r.tags || '',
+        isFeatured: String(r.isFeatured).toLowerCase() === 'true' || r.isFeatured === true,
+      };
+    });
   };
 
   // Handle uploaded file
@@ -124,24 +175,7 @@ export default function BulkProductsPage() {
         return;
       }
 
-      // Format rows for the grid
-      const formatted = rows.map((r, i) => ({
-        id: `row-${Date.now()}-${i}`,
-        name: r.name || '',
-        nameBn: r.nameBn || '',
-        sellingPrice: r.sellingPrice !== undefined && r.sellingPrice !== '' ? r.sellingPrice : '',
-        regularPrice: r.regularPrice !== undefined && r.regularPrice !== '' ? r.regularPrice : '',
-        stockQuantity: r.stockQuantity !== undefined && r.stockQuantity !== '' ? r.stockQuantity : 10,
-        category: r.category || '',
-        sku: r.sku || '',
-        brand: r.brand || '',
-        images: r.images || '',
-        description: r.description || '',
-        shortDescription: r.shortDescription || '',
-        tags: r.tags || '',
-        isFeatured: String(r.isFeatured).toLowerCase() === 'true' || r.isFeatured === true
-      }));
-
+      const formatted = formatImportedRows(rows, 'row');
       setProductsList(prev => [...prev, ...formatted]);
       setActiveTab('table');
     } catch (err) {
@@ -192,23 +226,7 @@ export default function BulkProductsPage() {
         return;
       }
 
-      const formatted = parsed.map((r, i) => ({
-        id: `paste-${Date.now()}-${i}`,
-        name: r.name || '',
-        nameBn: r.nameBn || '',
-        sellingPrice: r.sellingPrice !== undefined && r.sellingPrice !== '' ? r.sellingPrice : '',
-        regularPrice: r.regularPrice !== undefined && r.regularPrice !== '' ? r.regularPrice : '',
-        stockQuantity: r.stockQuantity !== undefined && r.stockQuantity !== '' ? r.stockQuantity : 10,
-        category: r.category || '',
-        sku: r.sku || '',
-        brand: r.brand || '',
-        images: r.images || '',
-        description: r.description || '',
-        shortDescription: r.shortDescription || '',
-        tags: r.tags || '',
-        isFeatured: String(r.isFeatured).toLowerCase() === 'true' || r.isFeatured === true
-      }));
-
+      const formatted = formatImportedRows(parsed, 'paste');
       setProductsList(prev => [...prev, ...formatted]);
       setPasteText('');
       setActiveTab('table');
@@ -218,21 +236,7 @@ export default function BulkProductsPage() {
   };
 
   // Parse images into normalized array
-  const parseImagesToArray = (raw) => {
-    if (!raw) return [];
-    if (Array.isArray(raw)) return raw.filter(Boolean);
-    if (typeof raw === 'string') {
-      const trimmed = raw.trim();
-      if (!trimmed) return [];
-      if (trimmed.startsWith('data:image/')) return [trimmed];
-      try {
-        const p = JSON.parse(trimmed);
-        if (Array.isArray(p)) return p.filter(Boolean);
-      } catch {}
-      return trimmed.split(',').map(s => s.trim()).filter(Boolean);
-    }
-    return [];
-  };
+  const parseImagesToArray = (raw) => splitImageUrls(raw);
 
   // Handle direct file upload from device for a specific product row (uploads to Cloudinary)
   const handleRowImageUpload = async (rowId, files) => {
@@ -637,7 +641,7 @@ export default function BulkProductsPage() {
   const validCount = productsList.filter(item => validateRow(item).length === 0).length;
   const invalidCount = totalCount - validCount;
 
-  // Submit to Backend API in Batches
+  // Submit to Backend API in Safe Chunks (25 products per batch to avoid timeouts during image mirroring)
   const handleSubmitBatch = async () => {
     if (productsList.length === 0) {
       alert('Please add or upload products first.');
@@ -657,60 +661,92 @@ export default function BulkProductsPage() {
     }
 
     setIsSubmitting(true);
-    setUploadProgress(10);
+    setUploadProgress(5);
+    setSubmitResult(null);
 
     try {
-      // Filter out invalid items for submission
       const validItems = productsList.filter(item => validateRow(item).length === 0);
 
-      // Clean and normalize payloads
-      const payloadProducts = validItems.map(item => ({
-        name: item.name.trim(),
-        nameBn: item.nameBn ? item.nameBn.trim() : null,
-        sellingPrice: parseFloat(item.sellingPrice),
-        regularPrice: item.regularPrice !== '' ? parseFloat(item.regularPrice) : parseFloat(item.sellingPrice),
-        stockQuantity: item.stockQuantity !== '' ? parseInt(item.stockQuantity) : 0,
-        category: item.category || null,
-        sku: null,
-        brand: item.brand ? item.brand.trim() : null,
-        images: parseImagesToArray(item.images),
-        description: item.description ? item.description.trim() : null,
-        shortDescription: item.shortDescription ? item.shortDescription.trim() : null,
-        tags: item.tags ? item.tags : [],
-        isFeatured: Boolean(item.isFeatured),
-        isActive: true
-      }));
-
-      setUploadProgress(40);
-
-      const res = await fetch('/api/admin/products/bulk', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ products: payloadProducts })
+      const payloadProducts = validItems.map(item => {
+        const sellNum = parseCleanNumber(item.sellingPrice ?? item.price);
+        const regNum = parseCleanNumber(item.regularPrice);
+        const stockNum = parseCleanNumber(item.stockQuantity);
+        return {
+          name: String(item.name || '').trim(),
+          sellingPrice: Number.isFinite(sellNum) ? sellNum : 0,
+          regularPrice: Number.isFinite(regNum) ? regNum : (Number.isFinite(sellNum) ? sellNum : 0),
+          stockQuantity: Number.isFinite(stockNum) ? Math.max(0, Math.floor(stockNum)) : 0,
+          category: item.category || item.rawCategory || null,
+          brand: item.brand ? String(item.brand).trim() : null,
+          images: parseImagesToArray(item.images),
+          description: item.description ? String(item.description).trim() : null,
+          shortDescription: item.shortDescription ? String(item.shortDescription).trim() : null,
+          tags: item.tags || [],
+          isFeatured: Boolean(item.isFeatured),
+          isNewArrival: true,
+          isActive: true,
+        };
       });
 
-      setUploadProgress(80);
-      const data = await res.json();
-      setUploadProgress(100);
+      const CLIENT_BATCH_SIZE = 25;
+      let totalInserted = 0;
+      let totalFailed = 0;
+      const allErrors = [];
+      let lastServerError = '';
 
-      if (res.ok && data.success) {
+      for (let start = 0; start < payloadProducts.length; start += CLIENT_BATCH_SIZE) {
+        const slice = payloadProducts.slice(start, start + CLIENT_BATCH_SIZE);
+        const res = await fetch('/api/admin/products/bulk', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ products: slice }),
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok && data.success) {
+          totalInserted += Number(data.insertedCount || 0);
+          totalFailed += Number(data.failedCount || 0);
+          if (Array.isArray(data.errors)) {
+            data.errors.forEach((err) => {
+              allErrors.push({
+                ...err,
+                row: err.row ? start + err.row : start + 1,
+              });
+            });
+          }
+        } else {
+          lastServerError = data.error || data.message || `Batch failed (${res.status})`;
+          totalFailed += slice.length;
+          allErrors.push({
+            row: start + 1,
+            name: `${slice[0]?.name || 'Batch'} (+${slice.length - 1} more)`,
+            reason: lastServerError,
+          });
+        }
+
+        const pct = Math.min(100, Math.round(((start + slice.length) / payloadProducts.length) * 100));
+        setUploadProgress(pct);
+      }
+
+      if (totalInserted > 0) {
         setSubmitResult({
           success: true,
-          total: data.total || payloadProducts.length,
-          insertedCount: data.insertedCount || 0,
-          failedCount: data.failedCount || 0,
-          errors: data.errors || []
+          total: payloadProducts.length,
+          insertedCount: totalInserted,
+          failedCount: totalFailed,
+          errors: allErrors,
         });
-
-        // Remove successfully inserted items from state
-        if (data.insertedCount > 0 && (!data.errors || data.errors.length === 0)) {
+        if (totalFailed === 0 && invalidCount === 0) {
           setProductsList([]);
         }
       } else {
         setSubmitResult({
           success: false,
-          message: data.error || 'Failed to complete bulk product import.',
-          errors: data.errors || []
+          total: payloadProducts.length,
+          insertedCount: 0,
+          failedCount: totalFailed || payloadProducts.length,
+          message: lastServerError || 'Failed to complete bulk product import.',
+          errors: allErrors,
         });
       }
     } catch (err) {
@@ -1028,6 +1064,7 @@ export default function BulkProductsPage() {
               onChange={(e) => {
                 if (e.target.files && e.target.files[0]) {
                   handleFileUpload(e.target.files[0]);
+                  e.target.value = '';
                 }
               }}
             />
@@ -1056,35 +1093,35 @@ export default function BulkProductsPage() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
               <div className="bg-white p-2.5 rounded-lg border border-slate-200">
                 <span className="font-bold text-red-600">name *</span>
-                <p className="text-gray-500 text-[11px] mt-0.5">Product title (English)</p>
+                <p className="text-gray-500 text-[11px] mt-0.5">Product name / title</p>
               </div>
               <div className="bg-white p-2.5 rounded-lg border border-slate-200">
                 <span className="font-bold text-red-600">sellingPrice *</span>
-                <p className="text-gray-500 text-[11px] mt-0.5">Sale/Offer price in BDT</p>
+                <p className="text-gray-500 text-[11px] mt-0.5">Sale / offer price (৳ BDT)</p>
               </div>
               <div className="bg-white p-2.5 rounded-lg border border-slate-200">
                 <span className="font-bold text-gray-700">regularPrice</span>
-                <p className="text-gray-500 text-[11px] mt-0.5">MRP / Original price</p>
+                <p className="text-gray-500 text-[11px] mt-0.5">Regular / MRP price (৳)</p>
+              </div>
+              <div className="bg-white p-2.5 rounded-lg border border-slate-200">
+                <span className="font-bold text-gray-700">images</span>
+                <p className="text-gray-500 text-[11px] mt-0.5">Pic URLs (comma/semicolon separated)</p>
+              </div>
+              <div className="bg-white p-2.5 rounded-lg border border-slate-200">
+                <span className="font-bold text-gray-700">description</span>
+                <p className="text-gray-500 text-[11px] mt-0.5">Full product details & fabric info</p>
+              </div>
+              <div className="bg-white p-2.5 rounded-lg border border-slate-200">
+                <span className="font-bold text-gray-700">category</span>
+                <p className="text-gray-500 text-[11px] mt-0.5">e.g. T-Shirts, Hoodies, Pants</p>
               </div>
               <div className="bg-white p-2.5 rounded-lg border border-slate-200">
                 <span className="font-bold text-gray-700">stockQuantity</span>
                 <p className="text-gray-500 text-[11px] mt-0.5">Stock count (defaults to 10)</p>
               </div>
               <div className="bg-white p-2.5 rounded-lg border border-slate-200">
-                <span className="font-bold text-gray-700">category</span>
-                <p className="text-gray-500 text-[11px] mt-0.5">Category name or UUID</p>
-              </div>
-              <div className="bg-white p-2.5 rounded-lg border border-slate-200">
-                <span className="font-bold text-gray-700">sku</span>
-                <p className="text-gray-500 text-[11px] mt-0.5">Unique product code</p>
-              </div>
-              <div className="bg-white p-2.5 rounded-lg border border-slate-200">
                 <span className="font-bold text-gray-700">brand</span>
-                <p className="text-gray-500 text-[11px] mt-0.5">Brand name</p>
-              </div>
-              <div className="bg-white p-2.5 rounded-lg border border-slate-200">
-                <span className="font-bold text-gray-700">images</span>
-                <p className="text-gray-500 text-[11px] mt-0.5">Comma-separated image URLs</p>
+                <p className="text-gray-500 text-[11px] mt-0.5">Brand (Vestro Wear House)</p>
               </div>
             </div>
           </div>
@@ -1351,7 +1388,7 @@ export default function BulkProductsPage() {
                   <th className="py-3 px-3 w-10 text-center">#</th>
                   <th className="py-3 px-3 w-12 text-center">Status</th>
                   <th className="py-3 px-3 min-w-[200px]">Product Name *</th>
-                  <th className="py-3 px-3 min-w-[150px]">Bangla Name</th>
+                  <th className="py-3 px-3 min-w-[240px]">Description</th>
                   <th className="py-3 px-3 min-w-[160px]">Category</th>
                   <th className="py-3 px-3 min-w-[110px]">Selling Price *</th>
                   <th className="py-3 px-3 min-w-[110px]">Regular Price</th>
@@ -1411,14 +1448,14 @@ export default function BulkProductsPage() {
                         />
                       </td>
 
-                      {/* Name Bangla */}
-                      <td className="py-2.5 px-3">
-                        <input
-                          type="text"
-                          value={item.nameBn || ''}
-                          onChange={(e) => handleUpdateRow(item.id, 'nameBn', e.target.value)}
-                          placeholder="বাংলা নাম"
-                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs focus:border-black focus:outline-none"
+                      {/* Product Description */}
+                      <td className="py-2 px-3">
+                        <textarea
+                          rows={2}
+                          value={item.description || ''}
+                          onChange={(e) => handleUpdateRow(item.id, 'description', e.target.value)}
+                          placeholder="Fabric GSM, fit & product details..."
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs focus:border-black focus:outline-none resize-y min-w-[220px]"
                         />
                       </td>
 
@@ -1447,7 +1484,7 @@ export default function BulkProductsPage() {
                           placeholder="0"
                           min="0"
                           className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:ring-1 focus:outline-none ${
-                            item.sellingPrice === '' || isNaN(parseFloat(item.sellingPrice)) ? 'border-rose-300 bg-rose-50/40 focus:ring-rose-500' : 'border-gray-200 focus:border-black'
+                            item.sellingPrice === '' || isNaN(parseCleanNumber(item.sellingPrice)) ? 'border-rose-300 bg-rose-50/40 focus:ring-rose-500' : 'border-gray-200 focus:border-black'
                           }`}
                         />
                       </td>

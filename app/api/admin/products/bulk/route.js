@@ -12,6 +12,7 @@ import {
 import { adminSupabase } from '@/lib/dbExplorer';
 import { assignProductAndVariantSKUs } from '@/lib/skuServer';
 import { buildSafeProductPayload, linkRegisteredSKUsToProduct } from '@/lib/productPayload';
+import { parseCleanNumber, splitImageUrls } from '@/lib/csvHelper';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,9 +49,10 @@ export async function POST(request) {
 
     const supabase = adminSupabase;
 
-    // Fetch existing categories for mapping and slug/name resolution
+    // Fetch existing categories for flexible matching (id, slug, name, normalized singular/plural)
     const categoryMap = new Map();
     const categorySlugById = new Map();
+    const normalizeCatKey = (v) => String(v || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
     try {
       const { data: allCats } = await supabase.from('categories').select('id, name, slug');
       if (allCats) {
@@ -59,8 +61,19 @@ export async function POST(request) {
             categoryMap.set(c.id.toLowerCase(), c.id);
             if (c.slug) categorySlugById.set(c.id, c.slug);
           }
-          if (c.slug) categoryMap.set(c.slug.toLowerCase(), c.id);
-          if (c.name) categoryMap.set(c.name.trim().toLowerCase(), c.id);
+          if (c.slug) {
+            categoryMap.set(c.slug.toLowerCase(), c.id);
+            categoryMap.set(normalizeCatKey(c.slug), c.id);
+          }
+          if (c.name) {
+            const nameLower = c.name.trim().toLowerCase();
+            categoryMap.set(nameLower, c.id);
+            const norm = normalizeCatKey(nameLower);
+            categoryMap.set(norm, c.id);
+            if (norm.endsWith('s') && norm.length > 3) {
+              categoryMap.set(norm.slice(0, -1), c.id);
+            }
+          }
         });
       }
     } catch (catErr) {
@@ -81,12 +94,12 @@ export async function POST(request) {
 
       const name = item.name.trim();
 
-      // Parse prices
-      const rawSelling = item.sellingPrice !== undefined ? item.sellingPrice : (item.price !== undefined ? item.price : item.regularPrice);
-      const rawRegular = item.regularPrice !== undefined ? item.regularPrice : (item.oldPrice !== undefined ? item.oldPrice : rawSelling);
+      // Parse prices (handles "1,250", "৳ 890", numbers, etc.)
+      const rawSelling = item.sellingPrice !== undefined && item.sellingPrice !== '' ? item.sellingPrice : (item.price !== undefined && item.price !== '' ? item.price : item.regularPrice);
+      const rawRegular = item.regularPrice !== undefined && item.regularPrice !== '' ? item.regularPrice : (item.oldPrice !== undefined && item.oldPrice !== '' ? item.oldPrice : rawSelling);
 
-      const sellingPrice = parseFloat(rawSelling);
-      const regularPrice = parseFloat(rawRegular);
+      const sellingPrice = parseCleanNumber(rawSelling);
+      const regularPrice = parseCleanNumber(rawRegular);
 
       if (isNaN(sellingPrice) || sellingPrice < 0) {
         validationErrors.push({ row: rowIndex, item, reason: 'Invalid or missing selling price' });
@@ -95,35 +108,27 @@ export async function POST(request) {
 
       // Stock
       const rawStock = item.stockQuantity !== undefined ? item.stockQuantity : (item.stock !== undefined ? item.stock : 0);
-      const stockQuantity = Math.max(0, parseInt(rawStock) || 0);
+      const parsedStock = parseCleanNumber(rawStock);
+      const stockQuantity = Math.max(0, Number.isFinite(parsedStock) ? Math.floor(parsedStock) : 0);
 
       // Category resolution
       let categoryId = null;
       if (item.category) {
         const catStr = String(item.category).trim();
-        const matched = categoryMap.get(catStr.toLowerCase());
-        categoryId = matched || catStr;
+        const norm = normalizeCatKey(catStr);
+        const matched =
+          categoryMap.get(catStr.toLowerCase()) ||
+          categoryMap.get(norm) ||
+          (norm.endsWith('s') && norm.length > 3 ? categoryMap.get(norm.slice(0, -1)) : null);
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(catStr);
+        categoryId = matched || (isUuid ? catStr : null);
       }
 
-      // Images formatting & automatic Cloudinary upload for base64
-      let rawImages = [];
-      if (Array.isArray(item.images)) {
-        rawImages = item.images.filter(img => typeof img === 'string' && img.trim().length > 0);
-      } else if (typeof item.images === 'string' && item.images.trim()) {
-        try {
-          const parsed = JSON.parse(item.images);
-          if (Array.isArray(parsed)) rawImages = parsed;
-          else rawImages = [item.images.trim()];
-        } catch {
-          if (item.images.startsWith('data:image/')) {
-            rawImages = [item.images.trim()];
-          } else {
-            rawImages = item.images.split(',').map(s => s.trim()).filter(Boolean);
-          }
-        }
-      } else if (item.image && typeof item.image === 'string') {
-        rawImages = [item.image.trim()];
-      }
+      // Images formatting & Cloudinary mirroring for external URLs / base64
+      const rawImages = splitImageUrls(
+        item.images || item.image || '',
+        item.featuredImage || item.featured_image || ''
+      );
 
       const images = await ensureCloudinaryImageList(rawImages, {
         folder: CLOUDINARY_FOLDERS.PRODUCTS_BULK,
@@ -136,6 +141,9 @@ export async function POST(request) {
           folder: CLOUDINARY_FOLDERS.PRODUCTS_BULK,
           mirrorExternal: true,
         });
+      }
+      if (!featuredImage && images.length > 0) {
+        featuredImage = images[0];
       }
 
       // Tags formatting
