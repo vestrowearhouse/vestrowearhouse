@@ -78,6 +78,7 @@ export default function BulkProductsPage() {
   const [totalPhotosToProcess, setTotalPhotosToProcess] = useState(0);
   const [aiCurrentStatus, setAiCurrentStatus] = useState('');
   const [aiAnalyzingRowId, setAiAnalyzingRowId] = useState(null);
+  const [isBulkAiScanning, setIsBulkAiScanning] = useState(false);
   const photoInputRef = useRef(null);
 
   // Bulk Apply in Spreadsheet
@@ -1285,7 +1286,7 @@ export default function BulkProductsPage() {
               <button
                 type="button"
                 onClick={handleScanAllRowsWithAi}
-                disabled={isBulkAiScanning || isImporting}
+                disabled={isBulkAiScanning || isSubmitting}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-black hover:bg-neutral-800 text-white rounded-xl font-bold text-xs shadow-sm transition-all disabled:opacity-50"
                 title="AI দিয়ে টেবিলের সব প্রোডাক্টের নাম ও ক্যাটাগরি অটো-ফিল করুন"
               >
