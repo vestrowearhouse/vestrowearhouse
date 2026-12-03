@@ -299,23 +299,28 @@ export default function AdminDashboard() {
         if (orderDate) {
           const date = new Date(orderDate);
           const monthKey = monthNames[date.getMonth()];
-          const amount = order.totalAmount || order.totalPrice || order.total || order.amount || 0;
+          const amount = Number(order.totalAmount || order.totalPrice || order.total || order.amount || 0);
+          const isDelivered = String(order.status || '').trim().toLowerCase() === 'delivered';
           const weekItem = weeklyOrders.find((item) => item.dateKey === date.toISOString().slice(0, 10));
 
           if (monthlyData[monthKey]) {
             monthlyData[monthKey].orders += 1;
-            monthlyData[monthKey].sales += amount;
+            if (isDelivered) {
+              monthlyData[monthKey].sales += amount;
+            }
           }
 
           if (weekItem) {
             weekItem.orders += 1;
           }
 
-          // Calculate growth
-          if (date.getMonth() === currentMonth && date.getFullYear() === today.getFullYear()) {
-            currentMonthSales += amount;
-          } else if (date.getMonth() === lastMonth && (date.getFullYear() === today.getFullYear() || (currentMonth === 0 && date.getFullYear() === today.getFullYear() - 1))) {
-            lastMonthSales += amount;
+          // Calculate monthly revenue growth strictly from delivered orders
+          if (isDelivered) {
+            if (date.getMonth() === currentMonth && date.getFullYear() === today.getFullYear()) {
+              currentMonthSales += amount;
+            } else if (date.getMonth() === lastMonth && (date.getFullYear() === today.getFullYear() || (currentMonth === 0 && date.getFullYear() === today.getFullYear() - 1))) {
+              lastMonthSales += amount;
+            }
           }
         }
       });

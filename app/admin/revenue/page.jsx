@@ -526,9 +526,10 @@ export default function PlatformRevenuePage() {
               className="px-3 py-2 text-xs font-bold bg-neutral-50 border border-neutral-200 rounded-xl text-black focus:outline-none focus:border-black"
             >
               <option value="all">All Statuses</option>
-              <option value="completed">Completed / Delivered</option>
+              <option value="delivered">Delivered</option>
               <option value="pending">Pending</option>
               <option value="processing">Processing</option>
+              <option value="shipped">Shipped</option>
               <option value="cancelled">Cancelled</option>
             </select>
 

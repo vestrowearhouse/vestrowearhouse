@@ -29,7 +29,7 @@ export async function GET(request) {
 
     // Fetch dashboard statistics from Supabase
     const [ordersRes, usersRes, productsRes, recentOrdersRes] = await Promise.all([
-      supabase.from('orders').select('total, created_at'),
+      supabase.from('orders').select('total, status, created_at'),
       supabase.from('users').select('id, created_at').eq('role', 'customer'),
       supabase.from('products').select('id').eq('status', 'active'),
       supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(5)
@@ -43,9 +43,12 @@ export async function GET(request) {
     if (ordersRes.data) {
       totalOrders = ordersRes.data.length;
       ordersRes.data.forEach(order => {
-        totalRevenue += order.total || 0;
-        const month = new Date(order.created_at).toLocaleString('en-US', { month: 'short' });
-        monthlyData[month] = (monthlyData[month] || 0) + (order.total || 0);
+        if (String(order.status || '').trim().toLowerCase() === 'delivered') {
+          const amount = Number(order.total || 0);
+          totalRevenue += amount;
+          const month = new Date(order.created_at).toLocaleString('en-US', { month: 'short' });
+          monthlyData[month] = (monthlyData[month] || 0) + amount;
+        }
       });
     }
 

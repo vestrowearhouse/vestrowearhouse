@@ -27,8 +27,11 @@ export async function GET(request) {
     if (ordersError) throw ordersError;
 
     const totalOrders = orders ? orders.length : 0;
-    const totalRevenue = (orders || []).reduce((sum, order) => sum + (Number(order.total) || 0), 0);
-    const averageOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0;
+    const deliveredOrders = (orders || []).filter(
+      (order) => String(order.status || '').trim().toLowerCase() === 'delivered'
+    );
+    const totalRevenue = deliveredOrders.reduce((sum, order) => sum + (Number(order.total) || 0), 0);
+    const averageOrderValue = deliveredOrders.length > 0 ? totalRevenue / deliveredOrders.length : 0;
 
     // 2. Fetch page views in date range for conversion rate (excluding test visitors)
     let visitorsQuery = supabase

@@ -39,33 +39,32 @@ export async function GET(request) {
 
     orders.forEach(order => {
       const orderTotal = Number(order.total || 0);
-      const status = (order.status || 'pending').toLowerCase();
+      const status = String(order.status || 'pending').trim().toLowerCase();
+      const isDelivered = status === 'delivered';
 
-      // Only exclude cancelled/refunded from gross revenue
+      // Exclude cancelled/refunded from gross placed order volume (used for in-pipeline calculation)
       if (status !== 'cancelled' && status !== 'refunded') {
         grossRevenue += orderTotal;
       }
 
-      // Net revenue for completed / delivered orders
-      if (status === 'completed' || status === 'delivered') {
+      // Realized revenue, daily revenue chart, and payment distribution ONLY count delivered orders
+      if (isDelivered) {
         netRevenue += orderTotal;
         totalCompletedOrders += 1;
-      }
 
-      // Payment method distribution from real orders
-      const method = (order.payment_method || '').toLowerCase();
-      if (method.includes('bkash') || method.includes('nagad') || method.includes('rocket')) {
-        bKash += orderTotal;
-      } else if (method.includes('cod') || method.includes('cash')) {
-        cod += orderTotal;
-      } else if (method) {
-        card += orderTotal;
-      }
+        const method = (order.payment_method || '').toLowerCase();
+        if (method.includes('bkash') || method.includes('nagad') || method.includes('rocket')) {
+          bKash += orderTotal;
+        } else if (method.includes('cod') || method.includes('cash')) {
+          cod += orderTotal;
+        } else if (method) {
+          card += orderTotal;
+        }
 
-      // Daily growth from real orders
-      if (order.created_at && status !== 'cancelled' && status !== 'refunded') {
-        const dateStr = new Date(order.created_at).toISOString().split('T')[0];
-        dailyRevenue[dateStr] = (dailyRevenue[dateStr] || 0) + orderTotal;
+        if (order.created_at) {
+          const dateStr = new Date(order.created_at).toISOString().split('T')[0];
+          dailyRevenue[dateStr] = (dailyRevenue[dateStr] || 0) + orderTotal;
+        }
       }
 
       // Keep recent 50 orders
@@ -91,9 +90,7 @@ export async function GET(request) {
       }
     });
 
-    const aov = totalCompletedOrders > 0 
-      ? Math.round(netRevenue / totalCompletedOrders) 
-      : (orders.length > 0 ? Math.round(grossRevenue / orders.length) : 0);
+    const aov = totalCompletedOrders > 0 ? Math.round(netRevenue / totalCompletedOrders) : 0;
 
     const revenueGrowth = Object.keys(dailyRevenue).sort().map(date => ({
       date,

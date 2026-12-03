@@ -28,17 +28,25 @@ export async function GET(request) {
     // 2. Fetch previous period orders for period-over-period comparison
     const { data: previousOrders } = await supabase
       .from('orders')
-      .select('total')
+      .select('total, status')
       .gte('created_at', previousStart.toISOString())
       .lt('created_at', currentStart.toISOString());
 
+    const isDelivered = (order) => String(order?.status || '').trim().toLowerCase() === 'delivered';
+    const deliveredCurrentOrders = (currentOrders || []).filter(isDelivered);
+    const deliveredPreviousOrders = (previousOrders || []).filter(isDelivered);
+
     const totalOrders = currentOrders ? currentOrders.length : 0;
-    const totalRevenue = (currentOrders || []).reduce((acc, order) => acc + (Number(order.total) || 0), 0);
-    const prevRevenue = (previousOrders || []).reduce((acc, order) => acc + (Number(order.total) || 0), 0);
+    const totalRevenue = deliveredCurrentOrders.reduce((acc, order) => acc + (Number(order.total) || 0), 0);
+    const prevRevenue = deliveredPreviousOrders.reduce((acc, order) => acc + (Number(order.total) || 0), 0);
     const prevOrdersCount = previousOrders ? previousOrders.length : 0;
 
-    const avgOrderValue = totalOrders > 0 ? Math.round(totalRevenue / totalOrders) : 0;
-    const prevAvgOrderValue = prevOrdersCount > 0 ? Math.round(prevRevenue / prevOrdersCount) : 0;
+    const avgOrderValue = deliveredCurrentOrders.length > 0
+      ? Math.round(totalRevenue / deliveredCurrentOrders.length)
+      : 0;
+    const prevAvgOrderValue = deliveredPreviousOrders.length > 0
+      ? Math.round(prevRevenue / deliveredPreviousOrders.length)
+      : 0;
 
     const revChange = prevRevenue > 0 ? Number((((totalRevenue - prevRevenue) / prevRevenue) * 100).toFixed(1)) : 0;
     const ordersChange = prevOrdersCount > 0 ? Number((((totalOrders - prevOrdersCount) / prevOrdersCount) * 100).toFixed(1)) : 0;
@@ -105,9 +113,9 @@ export async function GET(request) {
       avgOrderValue: { value: avgOrderValue, change: aovChange, trend: aovChange >= 0 ? 'up' : 'down' },
     };
 
-    // Product Stats for Top Products
+    // Product Stats for Top Products (delivered orders only for revenue)
     const productStats = {};
-    (currentOrders || []).forEach(order => {
+    deliveredCurrentOrders.forEach(order => {
       if (Array.isArray(order.items)) {
         order.items.forEach(item => {
           const pid = item.product_id || item.product || item.id;

@@ -1,4 +1,4 @@
-﻿import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { verifyAdminToken } from '@/lib/secureJwt';
 import { adminSupabase } from '@/lib/dbExplorer';
 
@@ -34,8 +34,13 @@ export async function GET(request) {
     };
 
     if (orders && orders.length > 0) {
-      const totalSales = orders.reduce((sum, order) => sum + (order.total || 0), 0);
-      intelligence.averageOrderValue = Math.round(totalSales / orders.length);
+      const deliveredOrders = orders.filter(
+        (order) => String(order.status || '').trim().toLowerCase() === 'delivered'
+      );
+      const totalSales = deliveredOrders.reduce((sum, order) => sum + (Number(order.total) || 0), 0);
+      intelligence.averageOrderValue = deliveredOrders.length > 0
+        ? Math.round(totalSales / deliveredOrders.length)
+        : 0;
     }
 
     return NextResponse.json(intelligence);

@@ -25,16 +25,18 @@ export async function GET(request) {
     
     const { data: usersData, error } = await supabase
       .from('users')
-      .select('id, name, email, role, status, phone, email_verified, created_at, last_login')
+      .select('id, name, email, role, status, phone, created_at')
       .order('created_at', { ascending: false });
-      
+
     if (error) throw error;
-    
-    const users = usersData.map(u => ({ ...u, _id: u.id, emailVerified: u.email_verified, createdAt: u.created_at, lastLogin: u.last_login }));
-    
-    return NextResponse.json({ 
+
+    const rows = usersData || [];
+    const users = rows.map(u => ({ ...u, _id: u.id, createdAt: u.created_at }));
+
+    return NextResponse.json({
       users,
-      stats: { active: users.filter(u => u.status === 'active').length } 
+      total: users.length,
+      stats: { active: users.filter(u => (u.status || 'active').toLowerCase() === 'active').length }
     });
   } catch (error) { 
     return NextResponse.json({ error: 'Failed to fetch users' }, { status: 500 }); 
