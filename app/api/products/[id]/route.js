@@ -4,6 +4,11 @@ import { cookies } from 'next/headers';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { assignProductAndVariantSKUs } from '@/lib/skuServer';
+import {
+  buildSafeProductPayload,
+  resolveCategorySlug,
+  linkRegisteredSKUsToProduct,
+} from '@/lib/productPayload';
 import { logActivity } from '@/lib/logger';
 import { reportApiError } from '@/lib/pageLogger';
 import { autoPurgeAffected } from '@/lib/cacheManager';
@@ -23,7 +28,7 @@ export async function GET(request, { params }) {
     const supabase = getSupabaseClient();
     const cookieStore = cookies();
     const adminToken = cookieStore.get('adminToken')?.value;
-    const isAdmin = adminToken ? verifyAdminToken(request) : false;
+    const isAdmin = adminToken ? Boolean(await verifyAdminToken(request)) : false;
 
     let queryBuilder = supabase
       .from('products')
@@ -101,8 +106,6 @@ export async function PUT(request, { params }) {
     // Process variant SKUs and maintain immutability
     let finalSku = existingProduct?.sku || data.sku || null;
     let finalCategoryCode = existingProduct?.category_code || data.category_code || null;
-    let finalSizeCode = existingProduct?.size_code || data.size_code || null;
-    let finalColorCode = existingProduct?.color_code || data.color_code || null;
     let finalVariants = Array.isArray(data.variants) ? data.variants : (existingProduct?.variants || []);
 
     if (existingProduct) {
@@ -116,8 +119,6 @@ export async function PUT(request, { params }) {
         });
         finalSku = skuAssignment.sku;
         finalCategoryCode = skuAssignment.category_code;
-        finalSizeCode = skuAssignment.size_code;
-        finalColorCode = skuAssignment.color_code;
         finalVariants = skuAssignment.variants;
       } catch (skuErr) {
         console.error('Update SKU assignment warning:', skuErr);
@@ -141,12 +142,19 @@ export async function PUT(request, { params }) {
       });
     }
 
-    // Construct strict payload to match DB schema
-    const updateData = {
+    const resolvedCategory = existingProduct?.sku
+      ? existingProduct.category
+      : (data.category && data.category !== '' ? data.category : null);
+    const resolvedCategorySlug = await resolveCategorySlug(
+      supabase,
+      resolvedCategory,
+      data.category_slug || existingProduct?.category_slug || null
+    );
+
+    // Construct schema-safe payload to match the live `products` table
+    const updateData = buildSafeProductPayload({
       name: data.name,
-      nameBn: data.nameBn || null,
       description: data.description || null,
-      descriptionBn: data.descriptionBn || null,
       shortDescription: data.shortDescription || null,
       regularPrice: data.oldPrice || data.regularPrice || 0,
       sellingPrice: data.price || data.sellingPrice || 0,
@@ -154,10 +162,9 @@ export async function PUT(request, { params }) {
       oldPrice: data.oldPrice || data.regularPrice || 0,
       stockQuantity: data.stock || data.stockQuantity || 0,
       stock: data.stock || data.stockQuantity || 0,
-      category: existingProduct?.sku ? existingProduct.category : (data.category && data.category !== '' ? data.category : null),
+      category: resolvedCategory,
+      category_slug: resolvedCategorySlug,
       category_code: finalCategoryCode,
-      size_code: finalSizeCode,
-      color_code: finalColorCode,
       sku: finalSku,
       brand: data.brand || null,
       tags: data.tags || [],
@@ -167,23 +174,12 @@ export async function PUT(request, { params }) {
       isNewArrival: data.isNewArrival || false,
       isBestSeller: data.isBestSeller || false,
       isActive: data.isActive !== undefined ? data.isActive : true,
-      // ── Variant engine fields ──
       attributes: Array.isArray(data.attributes) ? data.attributes : [],
       variants: finalVariants,
       ...(data.sold_count !== undefined && !isNaN(Number(data.sold_count)) ? { sold_count: Math.max(0, Number(data.sold_count)) } : {}),
       ...(data.rating !== undefined && !isNaN(Number(data.rating)) ? { rating: Math.min(5, Math.max(0, Number(data.rating))) } : {}),
       ...(data.review_count !== undefined && !isNaN(Number(data.review_count)) ? { review_count: Math.max(0, Number(data.review_count)) } : {}),
-      updated_at: new Date().toISOString(),
-    };
-
-    updateData.vendor_id = null;
-
-
-    // Calculate discount and stock status
-    if (updateData.oldPrice && updateData.price) {
-      updateData.discountPercent = Math.round(((updateData.oldPrice - updateData.price) / updateData.oldPrice) * 100);
-    }
-    updateData.stockStatus = updateData.stockQuantity > 0 ? 'in_stock' : 'out_of_stock';
+    });
 
     const { data: updatedProduct, error } = await supabase
       .from('products')
@@ -194,6 +190,8 @@ export async function PUT(request, { params }) {
 
     if (error) throw error;
     if (!updatedProduct) return NextResponse.json({ error: 'Product not found' }, { status: 404 });
+
+    await linkRegisteredSKUsToProduct(supabase, updatedProduct).catch(() => {});
 
     await logActivity({
       action: 'PRODUCT_UPDATE',

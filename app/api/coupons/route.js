@@ -26,7 +26,7 @@ export async function GET(request) {
     const supabase = getSupabaseAdmin();
     let query = supabase
       .from('coupons')
-      .select('id, code, discount_type, discount_value, min_order_amount, max_discount_amount, status, start_date, end_date, usage_limit')
+      .select('id, code, discount_type, discount_value, min_order_amount, max_discount_amount, status, start_date, end_date, usage_limit, used_count, user_usage_limit')
       .eq('code', code);
 
     if (active === 'true') {
@@ -61,7 +61,7 @@ export async function GET(request) {
           if (now > end) return false;
         }
         // Check usage limits
-        if (c.usage_limit !== null && c.usage_count >= c.usage_limit) {
+        if (c.usage_limit !== null && (c.used_count || 0) >= c.usage_limit) {
           return false;
         }
         return true;

@@ -6,6 +6,11 @@ import { reportApiError } from '@/lib/pageLogger';
 import { cacheHeaders, getCache, setCache } from '@/lib/api-cache';
 import { getRuntimeCacheTtl } from '@/lib/cacheManager';
 import { assignProductAndVariantSKUs } from '@/lib/skuServer';
+import {
+  buildSafeProductPayload,
+  resolveCategorySlug,
+  linkRegisteredSKUsToProduct,
+} from '@/lib/productPayload';
 import { autoPurgeAffected } from '@/lib/cacheManager';
 import { ensureCloudinaryImageUrl, ensureCloudinaryImageList } from '@/lib/cloudinary';
 
@@ -125,7 +130,7 @@ export async function GET(request) {
       ? 'id, name, description, shortDescription, regularPrice, sellingPrice, price, oldPrice, stockQuantity, stock, stockStatus, category, category_code, sku, legacy_sku, brand, tags, images, featuredImage, isFeatured, isNewArrival, isBestSeller, isActive, attributes, variants, created_at, slug, rating, review_count, sold_count'
       : 'id, name, sellingPrice, regularPrice, price, oldPrice, stockQuantity, stock, stockStatus, category, category_code, sku, legacy_sku, variants, featuredImage, isFeatured, isNewArrival, isBestSeller, isActive, slug, rating, review_count, sold_count';
 
-    let query = supabase.from('products').select(selectFields, { count: 'exact' });
+    let query = supabase.from('products').select(selectFields, { count: 'exact' }).neq('isActive', false);
     
     if (slug) query = query.eq('slug', slug);
     if (featured === 'true') query = query.eq('isFeatured', true);
@@ -178,14 +183,9 @@ export async function GET(request) {
       if (correctedTerm && correctedTerm.toLowerCase() !== search.toLowerCase()) {
         const safeSearch = correctedTerm.replace(/[,%]/g, '').trim();
         if (safeSearch) {
-          let fallbackQuery = supabase.from('products').select('*', { count: 'exact' });
+          let fallbackQuery = supabase.from('products').select(selectFields, { count: 'exact' }).neq('isActive', false);
           if (slug) fallbackQuery = fallbackQuery.eq('slug', slug);
-          if (featured === 'true') fallbackQuery = fallbackQuery.or('isFeatured.eq.true,featured.eq.true');
-          if (vendorParam === 'official') {
-            fallbackQuery = fallbackQuery.is('vendor_id', null);
-          } else if (vendorParam) {
-            fallbackQuery = fallbackQuery.eq('vendor_id', vendorParam);
-          }
+          if (featured === 'true') fallbackQuery = fallbackQuery.eq('isFeatured', true);
           if (categoryParam) {
             if (matchedCategoryValues && matchedCategoryValues.length > 0) {
               fallbackQuery = fallbackQuery.in('category', matchedCategoryValues);
@@ -293,17 +293,18 @@ export async function POST(request) {
 
     const body = await request.json();
 
+    if (!body.name || typeof body.name !== 'string' || !body.name.trim()) {
+      return NextResponse.json({ error: 'পণ্যটির নাম আবশ্যক (Product name is required).' }, { status: 400 });
+    }
+
     // Automatically generate a unique slug from the product name if missing
     if (!body.slug && body.name) {
       const baseSlug = body.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
-      body.slug = `${baseSlug}-${Date.now().toString(36)}`;
+      body.slug = `${baseSlug || 'product'}-${Date.now().toString(36)}`;
     }
     
     // Prevent Supabase unique constraint errors for empty SKUs
     if (body.sku === '') body.sku = null;
-
-    // Always nullify vendor_id (Direct-to-consumer store model)
-    body.vendor_id = null;
 
     // Normalize featuredImage, gallery images, and variant images to Cloudinary (data URIs, Supabase URLs, or external URLs)
     if (body.featuredImage) {
@@ -337,15 +338,21 @@ export async function POST(request) {
       });
       body.sku = skuAssignment.sku;
       body.category_code = skuAssignment.category_code;
-      body.size_code = skuAssignment.size_code;
-      body.color_code = skuAssignment.color_code;
       body.variants = skuAssignment.variants;
     } catch (skuErr) {
       console.error('Server SKU generation warning:', skuErr);
     }
 
-    const { data, error } = await supabase.from('products').insert([body]).select().single();
+    body.category_slug = await resolveCategorySlug(supabase, body.category, body.category_slug);
+
+    // Whitelist and normalize fields to match the live `products` table schema
+    const insertPayload = buildSafeProductPayload(body);
+
+    const { data, error } = await supabase.from('products').insert([insertPayload]).select().single();
     if (error) throw error;
+
+    // Link allocated SKUs in sku_registry to the newly created product UUID
+    await linkRegisteredSKUsToProduct(supabase, data).catch(() => {});
 
     // Generate vector embedding asynchronously in background without blocking HTTP response
     if (data?.id) {

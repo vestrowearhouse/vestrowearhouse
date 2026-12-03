@@ -198,8 +198,12 @@ export default function ProductsPage() {
       // Supabase UUID fields must receive null instead of empty strings ("")
       const categoryId = formData.category || null;
 
-      // Remove UI-only fields that do not belong in the Supabase products table
-      const { tagsInput, category, sellingPrice, regularPrice, stockQuantity, ...cleanFormData } = formData;
+      // Remove UI-only and unsupported fields that do not exist in the Supabase products table
+      const { tagsInput, category, sellingPrice, regularPrice, stockQuantity, vendor_id, nameBn, descriptionBn, ...cleanFormData } = formData;
+
+      const safeSellingPrice = Number.isFinite(Number(sellingPrice)) && Number(sellingPrice) >= 0 ? Number(sellingPrice) : 0;
+      const safeRegularPrice = Number.isFinite(Number(regularPrice)) && Number(regularPrice) >= 0 ? Number(regularPrice) : safeSellingPrice;
+      const safeStockQuantity = Number.isFinite(parseInt(stockQuantity, 10)) && parseInt(stockQuantity, 10) >= 0 ? parseInt(stockQuantity, 10) : 0;
 
       // Keep existing SKU if already set
       let finalSku = formData.sku?.trim() || null;
@@ -212,7 +216,7 @@ export default function ProductsPage() {
       ) {
         const combos = cartesianProduct(formData.attributes);
         if (combos.length > 0) {
-          finalVariants = buildVariants(combos, [], formData.name, sellingPrice || 0);
+          finalVariants = buildVariants(combos, [], formData.name, safeSellingPrice);
         }
       }
 
@@ -221,14 +225,13 @@ export default function ProductsPage() {
         ...cleanFormData,
         sku: finalSku,
         isActive: formData.isActive !== undefined ? formData.isActive : true,
-        sellingPrice: sellingPrice,
-        regularPrice: regularPrice,
-        stockQuantity: stockQuantity,
-        price: sellingPrice,
-        oldPrice: regularPrice,
-        stock: stockQuantity,
+        sellingPrice: safeSellingPrice,
+        regularPrice: safeRegularPrice,
+        stockQuantity: safeStockQuantity,
+        price: safeSellingPrice,
+        oldPrice: safeRegularPrice,
+        stock: safeStockQuantity,
         category: categoryId,
-        vendor_id: formData.vendor_id || null,
         attributes: formData.attributes || [],
         variants: finalVariants,
       };
@@ -1363,7 +1366,7 @@ export default function ProductsPage() {
                   <input
                     type="number"
                     value={formData.regularPrice}
-                    onChange={(e) => setFormData({ ...formData, regularPrice: parseFloat(e.target.value) })}
+                    onChange={(e) => setFormData({ ...formData, regularPrice: e.target.value === '' ? '' : parseFloat(e.target.value) })}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black/10 focus:border-black"
                     required
                   />
@@ -1373,7 +1376,7 @@ export default function ProductsPage() {
                   <input
                     type="number"
                     value={formData.sellingPrice}
-                    onChange={(e) => setFormData({ ...formData, sellingPrice: parseFloat(e.target.value) })}
+                    onChange={(e) => setFormData({ ...formData, sellingPrice: e.target.value === '' ? '' : parseFloat(e.target.value) })}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black/10 focus:border-black"
                     required
                   />
@@ -1383,7 +1386,7 @@ export default function ProductsPage() {
                   <input
                     type="number"
                     value={formData.stockQuantity}
-                    onChange={(e) => setFormData({ ...formData, stockQuantity: parseInt(e.target.value) })}
+                    onChange={(e) => setFormData({ ...formData, stockQuantity: e.target.value === '' ? '' : parseInt(e.target.value, 10) })}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black/10 focus:border-black"
                   />
                 </div>

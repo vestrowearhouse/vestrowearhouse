@@ -6,27 +6,32 @@ const getSupabaseClient = () => {
   return getSupabaseAdmin();
 };
 
-// Helper to resolve the database cart session key (always prefixed with user_ for accounts)
+// Helper to resolve the database cart session key safely (prevents IDOR on user_<id>)
 const resolveCartSessionKey = async (request, explicitUserId, explicitSessionId) => {
+  const decoded = await verifyUserToken(request).catch(() => null);
+  const authedId = decoded?.id ? String(decoded.id) : null;
+
   if (explicitUserId) {
-    return explicitUserId.startsWith('user_') ? explicitUserId : `user_${explicitUserId}`;
+    const cleanExplicit = String(explicitUserId).replace(/^user_/, '').trim();
+    if (!authedId || authedId !== cleanExplicit) {
+      return { key: null, unauthorized: true };
+    }
+    return { key: `user_${authedId}`, unauthorized: false };
   }
 
-  // Check auth cookie token
-  try {
-    const decoded = await verifyUserToken(request);
-    if (decoded && decoded.id) {
-      return `user_${decoded.id}`;
-    }
-  } catch (err) {
-    // Ignore invalid token
+  if (authedId) {
+    return { key: `user_${authedId}`, unauthorized: false };
   }
 
   if (explicitSessionId) {
-    return explicitSessionId;
+    const cleanSess = String(explicitSessionId).trim();
+    if (cleanSess.startsWith('user_')) {
+      return { key: null, unauthorized: true };
+    }
+    return { key: cleanSess, unauthorized: false };
   }
 
-  return null;
+  return { key: null, unauthorized: false };
 };
 
 export async function GET(request) {
@@ -35,7 +40,10 @@ export async function GET(request) {
     const userId = searchParams.get('userId');
     const sessionId = searchParams.get('sessionId');
 
-    const cartKey = await resolveCartSessionKey(request, userId, sessionId);
+    const { key: cartKey, unauthorized } = await resolveCartSessionKey(request, userId, sessionId);
+    if (unauthorized) {
+      return NextResponse.json({ error: 'Unauthorized cart access' }, { status: 401 });
+    }
 
     if (!cartKey) {
       return NextResponse.json({ cart: { items: [] } });
@@ -67,7 +75,10 @@ export async function POST(request) {
     const data = await request.json();
     const { product, quantity = 1, sessionId, userId, variantData } = data;
 
-    const cartKey = await resolveCartSessionKey(request, userId, sessionId);
+    const { key: cartKey, unauthorized } = await resolveCartSessionKey(request, userId, sessionId);
+    if (unauthorized) {
+      return NextResponse.json({ error: 'Unauthorized cart access' }, { status: 401 });
+    }
 
     if (!product || !cartKey) {
       return NextResponse.json({ error: `Missing fields: Product is ${!!product}, CartKey is ${!!cartKey}` }, { status: 400 });
@@ -138,7 +149,10 @@ export async function PUT(request) {
     const data = await request.json();
     const { productId, quantity, sessionId, userId, variantSku } = data;
 
-    const cartKey = await resolveCartSessionKey(request, userId, sessionId);
+    const { key: cartKey, unauthorized } = await resolveCartSessionKey(request, userId, sessionId);
+    if (unauthorized) {
+      return NextResponse.json({ error: 'Unauthorized cart access' }, { status: 401 });
+    }
 
     if (!cartKey) {
       return NextResponse.json({ error: 'Cart session not specified' }, { status: 400 });
@@ -203,7 +217,10 @@ export async function DELETE(request) {
     const userId = searchParams.get('userId');
     const isClear = searchParams.get('clear') === 'true';
 
-    const cartKey = await resolveCartSessionKey(request, userId, sessionId);
+    const { key: cartKey, unauthorized } = await resolveCartSessionKey(request, userId, sessionId);
+    if (unauthorized) {
+      return NextResponse.json({ error: 'Unauthorized cart access' }, { status: 401 });
+    }
 
     if (!cartKey) {
       return NextResponse.json({ message: 'Cart session not specified' });

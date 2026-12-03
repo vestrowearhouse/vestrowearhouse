@@ -10,8 +10,6 @@ import {
   Calendar,
   Loader2
 } from 'lucide-react';
-import jsPDF from 'jspdf';
-import 'jspdf-autotable';
 
 export default function ReportsPage() {
   const [dateRange, setDateRange] = useState('30');
@@ -52,8 +50,13 @@ export default function ReportsPage() {
     }
   };
 
-  const generatePDF = (type) => {
-    const doc = new jsPDF();
+  const generatePDF = async (type) => {
+    const jspdfMod = await import('jspdf');
+    const JsPDF = jspdfMod?.jsPDF || jspdfMod?.default?.jsPDF || jspdfMod?.default;
+    const autoTableMod = await import('jspdf-autotable');
+    const autoTable = autoTableMod?.default?.default || autoTableMod?.default || autoTableMod?.autoTable;
+
+    const doc = new JsPDF();
 
     doc.setFontSize(20);
     doc.text('Vestro Wear House Admin Report', 14, 22);
@@ -64,22 +67,27 @@ export default function ReportsPage() {
     doc.text(`Generated At: ${new Date().toLocaleString()}`, 14, 48);
 
     if (type === 'sales') {
-      doc.text(`Total Revenue: Tk ${stats.totalRevenue.toFixed(2)}`, 14, 60);
-      doc.text(`Total Orders: ${stats.totalOrders}`, 14, 68);
-      doc.text(`Average Order Value: Tk ${stats.averageOrderValue.toFixed(2)}`, 14, 76);
-      doc.text(`Conversion Rate: ${stats.conversionRate}%`, 14, 84);
+      doc.text(`Total Revenue: Tk ${Number(stats.totalRevenue || 0).toFixed(2)}`, 14, 60);
+      doc.text(`Total Orders: ${stats.totalOrders || 0}`, 14, 68);
+      doc.text(`Average Order Value: Tk ${Number(stats.averageOrderValue || 0).toFixed(2)}`, 14, 76);
+      doc.text(`Conversion Rate: ${stats.conversionRate || 0}%`, 14, 84);
 
       if (stats.orders && stats.orders.length > 0) {
-        doc.autoTable({
+        const tableOpts = {
           startY: 95,
           head: [['Order ID', 'Date', 'Status', 'Amount (Tk)']],
-          body: stats.orders.slice(0, 50).map(o => [
-            o.id.substring(0, 8),
-            new Date(o.created_at).toLocaleDateString(),
+          body: stats.orders.slice(0, 50).map((o) => [
+            String(o.order_number || o.id || '').substring(0, 14),
+            o.created_at ? new Date(o.created_at).toLocaleDateString() : 'N/A',
             o.status || 'Completed',
-            Number(o.total ?? o.total_amount ?? 0).toFixed(2)
+            Number(o.total ?? o.total_amount ?? 0).toFixed(2),
           ]),
-        });
+        };
+        if (typeof autoTable === 'function') {
+          autoTable(doc, tableOpts);
+        } else if (typeof doc.autoTable === 'function') {
+          doc.autoTable(tableOpts);
+        }
       }
     } else {
       doc.text('Detailed data for this report type is under development.', 14, 60);

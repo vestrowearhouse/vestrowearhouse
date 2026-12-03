@@ -663,12 +663,12 @@ export default function ProductPage({ params }) {
       const res = await fetch(`/api/products/${productId}/reviews`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({
           customer_name: newReviewForm.name.trim(),
           rating: Number(newReviewForm.rating) || 5,
           comment: newReviewForm.comment.trim(),
           images: [],
-          user_id: user?.id || null,
         }),
       });
       const data = await res.json();
@@ -685,7 +685,7 @@ export default function ProductPage({ params }) {
         created_at: saved.created_at,
         comment: saved.comment,
         images: saved.images || [],
-        verified_purchase: false,
+        verified_purchase: Boolean(saved.verified_purchase),
       };
       setReviewsList((prev) => [newRev, ...prev]);
       setNewReviewForm({ name: '', rating: 5, comment: '' });
@@ -713,10 +713,10 @@ export default function ProductPage({ params }) {
       const res = await fetch(`/api/products/${productId}/questions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({
           question: newQuestionText.trim(),
           asker_name: newQuestionAuthor.trim() || (user?.name || user?.email?.split('@')[0]) || 'Anonymous',
-          user_id: user?.id || null,
         }),
       });
       const data = await res.json();

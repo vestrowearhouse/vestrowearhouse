@@ -34,7 +34,7 @@ export async function GET(req, { params }) {
     const { data, error } = await query.maybeSingle();
 
     if (error || !data) {
-      reportApiError({ req, statusCode: 404, errorType: 'ApiOrderNotFound', err: new Error(`Order ${id} not found`) }).catch(() => {});
+      reportApiError({ req, statusCode: 404, errorType: 'ApiOrderNotFound', err: new Error(`Order ${cleanId} not found`) }).catch(() => {});
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
 

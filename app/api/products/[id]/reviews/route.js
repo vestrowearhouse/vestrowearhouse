@@ -11,7 +11,7 @@
  */
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { verifyUserToken } from '@/lib/secureJwt';
+import { verifyUserToken, verifyAdminToken } from '@/lib/secureJwt';
 import connectMongo from '@/lib/mongodb';
 import { Review } from '@/lib/models';
 import { syncProductRating } from '@/lib/productRating';
@@ -91,7 +91,10 @@ export async function GET(request, { params }) {
     await connectMongo();
 
     const filter = { productId: String(id) };
-    if (status !== 'all') {
+    if (status === 'all') {
+      const admin = await verifyAdminToken(request).catch(() => null);
+      filter.status = admin ? { $in: ['pending', 'approved', 'rejected'] } : 'approved';
+    } else {
       filter.status = VALID_STATUSES.includes(status) ? status : 'approved';
     }
 
@@ -111,62 +114,68 @@ export async function GET(request, { params }) {
   }
 }
 
-// ── POST /api/products/[id]/reviews ─────────────────────────────────────────
+// ── POST /api/products/[id]/reviews (Delivered buyers only) ─────────────────
 export async function POST(request, { params }) {
   try {
+    const tokenData = await verifyUserToken(request).catch(() => null);
+    if (!tokenData || !tokenData.id) {
+      return NextResponse.json(
+        { error: 'Please sign in to submit a product review.' },
+        { status: 401 }
+      );
+    }
+
     const { id } = params;
     const body = await request.json().catch(() => ({}));
-    const { customer_name, rating, comment, images, user_id, product_slug, title } = body;
+    const { customer_name, rating, comment, images, product_slug, title } = body;
 
-    const cleanName = String(customer_name || '').trim().slice(0, 80);
+    const cleanName = String(tokenData.name || customer_name || 'Customer').trim().slice(0, 80);
     const cleanComment = String(comment || '').trim().slice(0, 5000);
     const numericRating = Number(rating);
 
-    if (!cleanName || !cleanComment) {
-      return NextResponse.json({ error: 'Name and comment are required' }, { status: 400 });
+    if (!cleanComment || cleanComment.length < 5) {
+      return NextResponse.json({ error: 'Please share at least a brief review comment.' }, { status: 400 });
     }
     if (!Number.isFinite(numericRating) || numericRating < 1 || numericRating > 5) {
       return NextResponse.json({ error: 'Rating must be between 1 and 5' }, { status: 400 });
     }
 
-    await connectMongo();
-
-    // Prefer the signed-in identity; fall back to the form-supplied user id.
-    const tokenData = await verifyUserToken(request).catch(() => null);
-    const userId = tokenData?.id ? String(tokenData.id) : user_id ? String(user_id) : '';
-
-    // One review per customer per product (only enforced for known users).
-    if (userId) {
-      const existing = await Review.findOne({ productId: String(id), userId }).lean();
-      if (existing) {
-        return NextResponse.json(
-          { error: 'You have already reviewed this product.' },
-          { status: 409 }
-        );
-      }
+    const userId = String(tokenData.id);
+    const verifiedPurchase = await hasPurchasedProduct(userId, id);
+    if (!verifiedPurchase) {
+      return NextResponse.json(
+        { error: 'Only customers who received a delivered order containing this item can write a review.' },
+        { status: 403 }
+      );
     }
 
-    const verifiedPurchase = await hasPurchasedProduct(userId, id);
+    await connectMongo();
+
+    // Strictly one review per customer per product
+    const existing = await Review.findOne({ productId: String(id), userId }).lean();
+    if (existing) {
+      return NextResponse.json(
+        { error: 'You have already reviewed this product.' },
+        { status: 409 }
+      );
+    }
 
     const created = await Review.create({
       productId: String(id),
       productSlug: String(product_slug || '').trim() || undefined,
-      userId: userId || undefined,
-      userName: tokenData?.name || cleanName,
-      userEmail: tokenData?.email || undefined,
+      userId,
+      userName: cleanName,
+      userEmail: tokenData.email || undefined,
       rating: numericRating,
       title: String(title || '').trim().slice(0, 200) || undefined,
       body: cleanComment,
       media: Array.isArray(images)
         ? images.map((url) => ({ url: String(url), type: 'image' })).filter((m) => m.url)
         : [],
-      verifiedPurchase,
-      // Kept auto-approved to match the previous behaviour of this endpoint;
-      // admins can still change the status from the Reviews screen.
-      status: 'approved',
+      verifiedPurchase: true,
+      status: 'pending',
     });
 
-    // Keep the two derived columns on `products` correct.
     await syncProductRating(id);
 
     return NextResponse.json(

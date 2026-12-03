@@ -3,6 +3,7 @@
  * DELETE /api/questions/[questionId] — user delete own question
  */
 import { NextResponse } from 'next/server';
+import { verifyUserToken, verifyAdminToken } from '@/lib/secureJwt';
 import connectMongo from '@/lib/mongodb';
 import { Question } from '@/lib/models';
 
@@ -12,15 +13,19 @@ export async function PATCH(request, { params }) {
   try {
     await connectMongo();
     const { questionId } = params;
-    const body = await request.json();
-    const { action, userId, reply } = body;
+    const body = await request.json().catch(() => ({}));
+    const { action, reply } = body;
 
     const question = await Question.findById(questionId);
     if (!question) return NextResponse.json({ error: 'Question not found' }, { status: 404 });
 
-    // ── action: helpful ──────────────────────────────────────────────────────
+    // ── action: helpful (signed-in users) ────────────────────────────────────
     if (action === 'helpful') {
-      if (!userId) return NextResponse.json({ error: 'userId required' }, { status: 400 });
+      const tokenData = await verifyUserToken(request).catch(() => null);
+      if (!tokenData?.id) {
+        return NextResponse.json({ error: 'Please sign in to vote' }, { status: 401 });
+      }
+      const userId = String(tokenData.id);
       const alreadyVoted = question.helpfulVoters.includes(userId);
       if (alreadyVoted) {
         question.helpfulVoters.pull(userId);
@@ -33,18 +38,22 @@ export async function PATCH(request, { params }) {
       return NextResponse.json({ success: true, helpfulCount: question.helpfulCount, voted: !alreadyVoted });
     }
 
-    // ── action: reply ────────────────────────────────────────────────────────
+    // ── action: reply (admin only) ───────────────────────────────────────────
     if (action === 'reply') {
-      if (!reply?.body) return NextResponse.json({ error: 'reply.body required' }, { status: 400 });
-      question.replies.push({
-        body: reply.body,
-        author: reply.author || 'Shop',
-        role: reply.role || 'vendor',
-        authorId: reply.authorId,
-      });
-      if (reply.role === 'vendor' || reply.role === 'admin') {
-        question.status = 'answered';
+      const adminData = await verifyAdminToken(request).catch(() => null);
+      if (!adminData) {
+        return NextResponse.json({ error: 'Unauthorized. Admin access required.' }, { status: 401 });
       }
+      if (!reply?.body || !String(reply.body).trim()) {
+        return NextResponse.json({ error: 'reply.body required' }, { status: 400 });
+      }
+      question.replies.push({
+        body: String(reply.body).trim().slice(0, 2000),
+        author: reply.author || adminData.name || 'Vestro Wear House',
+        role: 'admin',
+        authorId: String(adminData.id || ''),
+      });
+      question.status = 'answered';
       await question.save();
       return NextResponse.json({ success: true, question });
     }
@@ -58,16 +67,22 @@ export async function PATCH(request, { params }) {
 
 export async function DELETE(request, { params }) {
   try {
+    const [tokenData, adminData] = await Promise.all([
+      verifyUserToken(request).catch(() => null),
+      verifyAdminToken(request).catch(() => null),
+    ]);
+    if (!tokenData?.id && !adminData) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     await connectMongo();
     const { questionId } = params;
-    const { searchParams } = new URL(request.url);
-    const userId = searchParams.get('userId');
 
     const question = await Question.findById(questionId);
     if (!question) return NextResponse.json({ error: 'Question not found' }, { status: 404 });
 
-    if (userId && question.userId !== userId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+    if (!adminData && String(question.userId || '') !== String(tokenData.id)) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     await question.deleteOne();

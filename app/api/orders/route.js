@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { verifyUserToken } from '@/lib/secureJwt';
 import { logActivity, maskName } from '@/lib/logger';
+import connectMongo from '@/lib/mongodb';
+import { ShippingZone, ShippingSetting } from '@/lib/models';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,6 +12,101 @@ const getSupabaseClient = () => {
 };
 
 const PROCESSING_STATUSES = new Set(['pending', 'confirmed', 'processing', 'shipped']);
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const FALLBACK_SHIPPING_ZONES = [
+  {
+    name: 'Inside Dhaka',
+    areas: ['dhaka', 'mirpur', 'gulshan', 'banani', 'dhanmondi', 'uttara', 'mohammadpur', 'motijheel', 'bashundhara', 'mohakhali', 'badda', 'tejgaon'],
+    cost: 60,
+    isActive: true,
+    isDefault: false,
+  },
+  {
+    name: 'Dhaka Suburb',
+    areas: ['savar', 'keraniganj', 'gazipur', 'narayanganj', 'manikganj', 'manikgonj', 'tongi', 'narsingdi', 'munshiganj'],
+    cost: 80,
+    isActive: true,
+    isDefault: false,
+  },
+  {
+    name: 'Outside Dhaka',
+    areas: [],
+    cost: 120,
+    isActive: true,
+    isDefault: true,
+  },
+];
+
+async function computeAuthoritativeShipping(shipping, subtotal) {
+  let zones = FALLBACK_SHIPPING_ZONES;
+  let freeThreshold = 0;
+
+  try {
+    await connectMongo();
+    const [dbZones, dbSettings] = await Promise.all([
+      ShippingZone.find({ isActive: { $ne: false } }).sort({ sortOrder: 1, createdAt: 1 }).lean(),
+      ShippingSetting.findOne({ key: 'default' }).lean(),
+    ]);
+    if (Array.isArray(dbZones) && dbZones.length > 0) {
+      zones = dbZones;
+    }
+    freeThreshold = Number(dbSettings?.freeShippingThreshold || 0);
+  } catch (err) {
+    console.warn('[Orders] Shipping zone lookup fallback:', err?.message || err);
+  }
+
+  const activeZones = zones.filter((z) => z && z.isActive !== false);
+  const dist = String(shipping?.district || '').toLowerCase().trim();
+  const div = String(shipping?.division || '').toLowerCase().trim();
+
+  const matches = activeZones
+    .filter((zone) =>
+      (zone.areas || []).some((area) => {
+        const key = String(area || '').toLowerCase().trim();
+        if (!key) return false;
+        return dist === key || div === key || (dist.length > 0 && dist.includes(key));
+      })
+    )
+    .sort((a, b) => (b.areas?.length || 0) - (a.areas?.length || 0));
+
+  const zone = matches[0] || activeZones.find((z) => z.isDefault) || activeZones[activeZones.length - 1];
+  const baseCost = Number(zone?.cost ?? 120);
+  const freeApplied = freeThreshold > 0 && subtotal > 0 && subtotal >= freeThreshold;
+  return freeApplied ? 0 : Math.max(0, Math.round(baseCost));
+}
+
+function resolveProductVariantMatch(product, orderedItem) {
+  let variants = product?.variants;
+  if (typeof variants === 'string') {
+    try { variants = JSON.parse(variants); } catch { variants = []; }
+  }
+  if (!Array.isArray(variants)) variants = [];
+
+  const targetSku = orderedItem.variantSku || orderedItem.sku || null;
+  let attrs = orderedItem.selectedAttributes || orderedItem.attributes || orderedItem.variantData?.selectedAttributes || null;
+  if (typeof attrs === 'string') {
+    try { attrs = JSON.parse(attrs); } catch { attrs = null; }
+  }
+
+  let matchedIdx = -1;
+  if (variants.length > 0) {
+    if (targetSku) {
+      matchedIdx = variants.findIndex((v) => v?.sku && String(v.sku) === String(targetSku));
+    }
+    if (matchedIdx === -1 && attrs && typeof attrs === 'object' && Object.keys(attrs).length > 0) {
+      matchedIdx = variants.findIndex((v) => {
+        const comb = v?.combination || v?.attributes || v?.selectedAttributes || {};
+        return Object.entries(attrs).every(
+          ([k, val]) => String(comb[k] || '').toLowerCase() === String(val || '').toLowerCase()
+        );
+      });
+    }
+  }
+
+  const matchedVariant = matchedIdx >= 0 ? variants[matchedIdx] : null;
+  return { variants, matchedIdx, matchedVariant };
+}
 
 export async function POST(req) {
   try {
@@ -18,18 +115,141 @@ export async function POST(req) {
     const userId = tokenData?.id || null;
 
     const supabase = getSupabaseClient();
-    const body = await req.json();
-    const { items, shipping, payment, amounts, couponCode } = body;
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Invalid order payload' }, { status: 400 });
+    }
+
+    const { items, shipping, payment, couponCode } = body;
+    if (!Array.isArray(items) || items.length === 0) {
+      return NextResponse.json({ error: 'Your order contains no items.' }, { status: 400 });
+    }
+    if (!shipping?.fullName?.trim() || !shipping?.phone?.trim() || !shipping?.address?.trim() || !shipping?.district?.trim()) {
+      return NextResponse.json({ error: 'Full name, phone, district, and delivery address are required.' }, { status: 400 });
+    }
+
+    // Resolve and verify every ordered item against live Supabase product catalog
+    const normalizedItems = [];
+    const productUpdates = [];
+    let serverSubtotal = 0;
+
+    for (const it of items) {
+      const qty = Math.min(99, Math.max(1, parseInt(it?.quantity || it?.qty || 1, 10) || 1));
+      const rawId = it?.productId || it?.product?._id || it?.product?.id || it?.id || it?._id;
+      const cleanId = rawId && typeof rawId === 'string' && UUID_RE.test(rawId.trim()) ? rawId.trim() : null;
+
+      let prod = null;
+      if (cleanId) {
+        const { data: pById } = await supabase.from('products').select('*').eq('id', cleanId).maybeSingle();
+        prod = pById;
+      }
+      if (!prod && it?.name) {
+        const { data: pByName } = await supabase
+          .from('products')
+          .select('*')
+          .ilike('name', String(it.name).trim())
+          .limit(1)
+          .maybeSingle();
+        prod = pByName;
+      }
+
+      if (!prod) {
+        return NextResponse.json(
+          { error: `Item "${it?.name || 'Product'}" is no longer available.` },
+          { status: 400 }
+        );
+      }
+
+      if (prod.isActive === false || prod.status === 'inactive') {
+        return NextResponse.json(
+          { error: `"${prod.name}" is currently unavailable.` },
+          { status: 400 }
+        );
+      }
+
+      const { variants, matchedIdx, matchedVariant } = resolveProductVariantMatch(prod, it);
+      const variantActive = !matchedVariant || matchedVariant.status !== 'inactive';
+      if (!variantActive) {
+        return NextResponse.json({ error: `Selected option for "${prod.name}" is unavailable.` }, { status: 400 });
+      }
+
+      const variantStock =
+        matchedVariant && matchedVariant.stock !== undefined && matchedVariant.stock !== null
+          ? Number(matchedVariant.stock)
+          : null;
+      const baseStock =
+        prod.stockQuantity !== null && prod.stockQuantity !== undefined
+          ? Number(prod.stockQuantity)
+          : prod.stock !== null && prod.stock !== undefined
+          ? Number(prod.stock)
+          : null;
+
+      if (prod.stockStatus === 'out_of_stock') {
+        return NextResponse.json({ error: `"${prod.name}" is currently out of stock.` }, { status: 400 });
+      }
+      if (variantStock !== null && variantStock < qty) {
+        return NextResponse.json(
+          { error: `Only ${Math.max(0, variantStock)} unit(s) left for "${prod.name}".` },
+          { status: 400 }
+        );
+      }
+      if (variantStock === null && baseStock !== null && baseStock < qty) {
+        return NextResponse.json(
+          { error: `Only ${Math.max(0, baseStock)} unit(s) left for "${prod.name}".` },
+          { status: 400 }
+        );
+      }
+
+      const rawVariantPrice =
+        matchedVariant && Number(matchedVariant.discountPrice || 0) > 0
+          ? Number(matchedVariant.discountPrice)
+          : matchedVariant && Number(matchedVariant.price || matchedVariant.sellingPrice || 0) > 0
+          ? Number(matchedVariant.price || matchedVariant.sellingPrice)
+          : null;
+
+      const unitPrice = Math.max(
+        0,
+        Number(rawVariantPrice ?? prod.sellingPrice ?? prod.price ?? prod.regularPrice ?? 0)
+      );
+
+      serverSubtotal += unitPrice * qty;
+
+      const safeImage =
+        it?.image ||
+        matchedVariant?.images?.[0] ||
+        prod.featuredImage ||
+        (Array.isArray(prod.images) ? prod.images[0] : '') ||
+        '';
+
+      normalizedItems.push({
+        id: prod.id,
+        productId: prod.id,
+        product: prod.id,
+        name: prod.name,
+        quantity: qty,
+        price: unitPrice,
+        image: safeImage,
+        variantSku: it?.variantSku || matchedVariant?.sku || prod.sku || null,
+        selectedAttributes: it?.selectedAttributes || matchedVariant?.combination || null,
+        variantTitle: it?.variantTitle || null,
+      });
+
+      productUpdates.push({ prod, variants, matchedIdx, qty });
+    }
+
+    serverSubtotal = Math.round(serverSubtotal);
+    const serverShipping = await computeAuthoritativeShipping(shipping, serverSubtotal);
+    const serverTax = 0;
 
     // Generate a unique Order Number (E.g. ORD-489123)
     const orderNumber = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
 
     let discountAmount = 0;
-    let verifiedTotal = (amounts?.subtotal || 0) + (amounts?.shipping || 0) + (amounts?.tax || 0);
+    let verifiedTotal = serverSubtotal + serverShipping + serverTax;
 
-    // Secure backend validation of coupon code
-    if (couponCode && couponCode.trim()) {
-      const cleanCode = couponCode.trim().toUpperCase();
+    // Secure backend validation of coupon code against serverSubtotal
+    if (couponCode && String(couponCode).trim()) {
+      const cleanCode = String(couponCode).trim().toUpperCase();
       const { data: coupon, error: couponError } = await supabase
         .from('coupons')
         .select('*')
@@ -50,27 +270,38 @@ export async function POST(req) {
       if (coupon.end_date && new Date(coupon.end_date) < now) {
         return NextResponse.json({ error: 'Coupon has expired' }, { status: 400 });
       }
-      if (coupon.usage_limit !== null && coupon.used_count >= coupon.usage_limit) {
+      if (coupon.usage_limit !== null && (coupon.used_count || 0) >= coupon.usage_limit) {
         return NextResponse.json({ error: 'Coupon usage limit has been reached' }, { status: 400 });
       }
-      if ((amounts?.subtotal || 0) < (coupon.min_order_amount || 0)) {
+      if (userId && coupon.user_usage_limit !== null && coupon.user_usage_limit !== undefined) {
+        const { count: usedByUser } = await supabase
+          .from('orders')
+          .select('id', { count: 'exact', head: true })
+          .eq('user_id', userId)
+          .eq('coupon_code', cleanCode)
+          .neq('status', 'cancelled');
+        if ((usedByUser || 0) >= Number(coupon.user_usage_limit)) {
+          return NextResponse.json({ error: 'You have already reached the usage limit for this coupon.' }, { status: 400 });
+        }
+      }
+      if (serverSubtotal < (coupon.min_order_amount || 0)) {
         return NextResponse.json({ error: `Minimum order amount not met (min: ৳${coupon.min_order_amount})` }, { status: 400 });
       }
 
       if (coupon.discount_type === 'percentage') {
-        discountAmount = Math.round((amounts?.subtotal || 0) * (coupon.discount_value / 100));
+        discountAmount = Math.round(serverSubtotal * (Number(coupon.discount_value || 0) / 100));
       } else {
-        discountAmount = Number(coupon.discount_value);
+        discountAmount = Math.round(Number(coupon.discount_value || 0));
       }
 
-      if (coupon.max_discount_amount && discountAmount > coupon.max_discount_amount) {
+      if (coupon.max_discount_amount && discountAmount > Number(coupon.max_discount_amount)) {
         discountAmount = Number(coupon.max_discount_amount);
       }
-      if (discountAmount > (amounts?.subtotal || 0)) {
-        discountAmount = amounts?.subtotal || 0;
+      if (discountAmount > serverSubtotal) {
+        discountAmount = serverSubtotal;
       }
 
-      verifiedTotal = verifiedTotal - discountAmount;
+      verifiedTotal = Math.max(0, verifiedTotal - discountAmount);
 
       const { error: updateCouponError } = await supabase
         .from('coupons')
@@ -88,14 +319,14 @@ export async function POST(req) {
         {
           user_id: userId,
           order_number: orderNumber,
-          items: items,
+          items: normalizedItems,
           shipping_address: { ...shipping, transactionId: payment?.transactionId },
-          payment_method: payment?.method || 'cod',
+          payment_method: payment?.method === 'bkash' ? 'bkash' : 'cod',
           payment_status: payment?.status || 'unpaid',
-          subtotal: amounts?.subtotal || 0,
-          shipping_cost: amounts?.shipping || 0,
-          tax: amounts?.tax || 0,
-          total: Math.round(verifiedTotal),
+          subtotal: serverSubtotal,
+          shipping_cost: serverShipping,
+          tax: serverTax,
+          total: Math.max(0, Math.round(verifiedTotal)),
           status: 'pending',
           coupon_code: couponCode?.trim()?.toUpperCase() || null,
           discount: discountAmount,
@@ -106,55 +337,33 @@ export async function POST(req) {
 
     if (error) throw error;
 
-    // Update real sold_count & inventory for purchased products
-    if (Array.isArray(items) && items.length > 0) {
-      for (const it of items) {
-        const prodId = it.productId || it.product || it.id || it._id;
-        const qty = Math.max(1, Number(it.quantity || it.qty || 1));
-        try {
-          if (prodId) {
-            const { data: p } = await supabase
-              .from('products')
-              .select('id, sold_count, stockQuantity, stock')
-              .eq('id', prodId)
-              .maybeSingle();
-
-            if (p) {
-              const newSold = (Number(p.sold_count) || 0) + qty;
-              const updatePayload = { sold_count: newSold };
-              if (p.stockQuantity !== null && p.stockQuantity !== undefined) {
-                updatePayload.stockQuantity = Math.max(0, Number(p.stockQuantity) - qty);
-              }
-              if (p.stock !== null && p.stock !== undefined) {
-                updatePayload.stock = Math.max(0, Number(p.stock) - qty);
-              }
-              await supabase.from('products').update(updatePayload).eq('id', p.id);
-              continue;
-            }
-          }
-          if (it.name) {
-            const { data: pByName } = await supabase
-              .from('products')
-              .select('id, sold_count, stockQuantity, stock')
-              .ilike('name', it.name.trim())
-              .limit(1)
-              .maybeSingle();
-
-            if (pByName) {
-              const newSold = (Number(pByName.sold_count) || 0) + qty;
-              const updatePayload = { sold_count: newSold };
-              if (pByName.stockQuantity !== null && pByName.stockQuantity !== undefined) {
-                updatePayload.stockQuantity = Math.max(0, Number(pByName.stockQuantity) - qty);
-              }
-              if (pByName.stock !== null && pByName.stock !== undefined) {
-                updatePayload.stock = Math.max(0, Number(pByName.stock) - qty);
-              }
-              await supabase.from('products').update(updatePayload).eq('id', pByName.id);
-            }
-          }
-        } catch (soldErr) {
-          console.error('[Orders] Failed to increment sold_count for item:', it.name, soldErr);
+    // Update real sold_count & inventory (product + matched variant) for purchased items
+    for (const entry of productUpdates) {
+      const { prod, variants, matchedIdx, qty } = entry;
+      try {
+        const updatePayload = {
+          sold_count: (Number(prod.sold_count) || 0) + qty,
+        };
+        if (prod.stockQuantity !== null && prod.stockQuantity !== undefined) {
+          updatePayload.stockQuantity = Math.max(0, Number(prod.stockQuantity) - qty);
         }
+        if (prod.stock !== null && prod.stock !== undefined) {
+          updatePayload.stock = Math.max(0, Number(prod.stock) - qty);
+        }
+        if (matchedIdx >= 0 && Array.isArray(variants) && variants[matchedIdx]) {
+          const nextVariants = [...variants];
+          const currVarStock = Number(nextVariants[matchedIdx].stock);
+          if (Number.isFinite(currVarStock)) {
+            nextVariants[matchedIdx] = {
+              ...nextVariants[matchedIdx],
+              stock: Math.max(0, currVarStock - qty),
+            };
+          }
+          updatePayload.variants = nextVariants;
+        }
+        await supabase.from('products').update(updatePayload).eq('id', prod.id);
+      } catch (soldErr) {
+        console.error('[Orders] Failed to update stock/sold_count for product:', prod.id, soldErr);
       }
     }
 

@@ -102,7 +102,9 @@ function CheckoutContent() {
 
   // Fetch store bKash number from public settings (cached)
   useEffect(() => {
-    const cached = typeof window !== 'undefined' ? sessionStorage.getItem('stellar_settings_cache') : null;
+    const cached = typeof window !== 'undefined'
+      ? (sessionStorage.getItem('vestro_settings_cache') || sessionStorage.getItem('stellar_settings_cache'))
+      : null;
     if (cached) {
       try {
         const parsed = JSON.parse(cached);
@@ -433,12 +435,16 @@ function CheckoutContent() {
 
       let calculatedDiscount = 0;
       const discountType = coupon.discount_type || coupon.discountType || 'percentage';
-      const discountValue = coupon.discount_value || coupon.discountValue || 0;
+      const discountValue = Number(coupon.discount_value || coupon.discountValue || 0);
+      const maxDiscount = Number(coupon.max_discount_amount || coupon.maxDiscountAmount || 0);
 
       if (discountType === 'percentage') {
         calculatedDiscount = Math.round(subtotal * (discountValue / 100));
+        if (maxDiscount > 0 && calculatedDiscount > maxDiscount) {
+          calculatedDiscount = maxDiscount;
+        }
       } else {
-        calculatedDiscount = discountValue;
+        calculatedDiscount = Math.round(discountValue);
       }
 
       if (calculatedDiscount > subtotal) {
@@ -538,7 +544,9 @@ function CheckoutContent() {
 
       if (res.ok) {
         setOrderId(data.order.orderNumber || data.order._id);
-        clearCart();
+        if (!searchParams.get('buyNow')) {
+          clearCart();
+        }
         try {
           sessionStorage.removeItem('vestro_buynow_variant');
           sessionStorage.removeItem('stellar_buynow_variant');
@@ -711,11 +719,11 @@ function CheckoutContent() {
           <div className="px-4 py-4 bg-slate-50/90 border-t border-slate-100 space-y-3">
             {/* Products */}
             <div className="space-y-2.5 max-h-56 overflow-y-auto pr-1">
-              {orderItems.map((item) => {
+              {orderItems.map((item, idx) => {
                 const img = item.image || item.featuredImage || (item.images && item.images[0]);
                 const itemPrice = item.price || item.sellingPrice || 0;
                 return (
-                  <div key={item._id || item.id} className="flex items-center gap-3 bg-white p-2 rounded-xl border border-slate-200/80 shadow-2xs">
+                  <div key={`${item._id || item.id}-${item.variantSku || idx}`} className="flex items-center gap-3 bg-white p-2 rounded-xl border border-slate-200/80 shadow-2xs">
                     <div className="w-12 h-12 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden relative flex-shrink-0">
                       {img ? (
                         <img src={img} alt={item.name} className="w-full h-full object-cover" />
@@ -1393,7 +1401,7 @@ function CheckoutContent() {
 
                 {/* Order ID Pill */}
                 <div className="inline-flex items-center gap-2.5 bg-slate-900 text-white px-5 py-2.5 rounded-full font-mono text-sm font-bold mb-8 shadow-xs">
-                  <span>Order ID: #{orderId?.slice(-8)?.toUpperCase() || 'CONFIRMED'}</span>
+                  <span>Order ID: #{orderId ? String(orderId).toUpperCase() : 'CONFIRMED'}</span>
                   <button 
                     type="button" 
                     onClick={() => copyToClipboard(orderId, 'order')}
@@ -1481,11 +1489,11 @@ function CheckoutContent() {
 
               {/* Items List */}
               <div className="space-y-3.5 max-h-72 overflow-y-auto pr-1 mb-5 divide-y divide-slate-100">
-                {orderItems.map((item) => {
+                {orderItems.map((item, idx) => {
                   const img = item.image || item.featuredImage || (item.images && item.images[0]);
                   const itemPrice = item.price || item.sellingPrice || 0;
                   return (
-                    <div key={item._id || item.id} className="pt-3.5 first:pt-0 flex items-center gap-3">
+                    <div key={`${item._id || item.id}-${item.variantSku || idx}`} className="pt-3.5 first:pt-0 flex items-center gap-3">
                       <div className="w-14 h-14 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden relative flex-shrink-0">
                         {img ? (
                           <img src={img} alt={item.name} className="w-full h-full object-cover" />

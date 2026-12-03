@@ -10,7 +10,7 @@
  * POST /api/products/[id]/questions            → ask a question
  */
 import { NextResponse } from 'next/server';
-import { verifyUserToken } from '@/lib/secureJwt';
+import { verifyUserToken, verifyAdminToken } from '@/lib/secureJwt';
 import connectMongo from '@/lib/mongodb';
 import { Question } from '@/lib/models';
 
@@ -56,7 +56,10 @@ export async function GET(request, { params }) {
 
     const filter = { productId: String(id) };
     if (status === 'all') {
-      // Admin view — no status filter
+      const admin = await verifyAdminToken(request).catch(() => null);
+      if (!admin) {
+        filter.status = { $in: ['pending', 'answered'] };
+      }
     } else if (VALID_STATUSES.includes(status)) {
       filter.status = status;
     } else {

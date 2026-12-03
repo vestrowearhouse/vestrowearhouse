@@ -3,18 +3,19 @@
  * DELETE /api/reviews/[reviewId] — user delete own review
  */
 import { NextResponse } from 'next/server';
+import { verifyUserToken, verifyAdminToken } from '@/lib/secureJwt';
 import connectMongo from '@/lib/mongodb';
 import { Review } from '@/lib/models';
 
 export const dynamic = 'force-dynamic';
 
-// ── PATCH — vote helpful or add a reply ─────────────────────────────────────
+// ── PATCH — vote helpful (signed-in users) or add reply (admin only) ────────
 export async function PATCH(request, { params }) {
   try {
     await connectMongo();
     const { reviewId } = params;
-    const body = await request.json();
-    const { action, userId, reply } = body;
+    const body = await request.json().catch(() => ({}));
+    const { action, reply } = body;
 
     const review = await Review.findById(reviewId);
     if (!review) {
@@ -23,7 +24,11 @@ export async function PATCH(request, { params }) {
 
     // ── action: helpful ──────────────────────────────────────────────────────
     if (action === 'helpful') {
-      if (!userId) return NextResponse.json({ error: 'userId required' }, { status: 400 });
+      const tokenData = await verifyUserToken(request).catch(() => null);
+      if (!tokenData?.id) {
+        return NextResponse.json({ error: 'Please sign in to vote' }, { status: 401 });
+      }
+      const userId = String(tokenData.id);
       const alreadyVoted = review.helpfulVoters.includes(userId);
       if (alreadyVoted) {
         review.helpfulVoters.pull(userId);
@@ -36,14 +41,20 @@ export async function PATCH(request, { params }) {
       return NextResponse.json({ success: true, helpfulCount: review.helpfulCount, voted: !alreadyVoted });
     }
 
-    // ── action: reply (vendor or admin only — validated by caller) ───────────
+    // ── action: reply (admin only) ───────────────────────────────────────────
     if (action === 'reply') {
-      if (!reply?.body) return NextResponse.json({ error: 'reply.body required' }, { status: 400 });
+      const adminData = await verifyAdminToken(request).catch(() => null);
+      if (!adminData) {
+        return NextResponse.json({ error: 'Unauthorized. Admin access required.' }, { status: 401 });
+      }
+      if (!reply?.body || !String(reply.body).trim()) {
+        return NextResponse.json({ error: 'reply.body required' }, { status: 400 });
+      }
       review.replies.push({
-        body: reply.body,
-        author: reply.author || 'Shop',
-        role: reply.role || 'vendor',
-        authorId: reply.authorId,
+        body: String(reply.body).trim().slice(0, 2000),
+        author: reply.author || adminData.name || 'Vestro Wear House',
+        role: 'admin',
+        authorId: String(adminData.id || ''),
       });
       await review.save();
       return NextResponse.json({ success: true, replies: review.replies });
@@ -56,20 +67,25 @@ export async function PATCH(request, { params }) {
   }
 }
 
-// ── DELETE — user deletes their own review ───────────────────────────────────
+// ── DELETE — owner or admin only ────────────────────────────────────────────
 export async function DELETE(request, { params }) {
   try {
+    const [tokenData, adminData] = await Promise.all([
+      verifyUserToken(request).catch(() => null),
+      verifyAdminToken(request).catch(() => null),
+    ]);
+    if (!tokenData?.id && !adminData) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     await connectMongo();
     const { reviewId } = params;
-    const { searchParams } = new URL(request.url);
-    const userId = searchParams.get('userId');
 
     const review = await Review.findById(reviewId);
     if (!review) return NextResponse.json({ error: 'Review not found' }, { status: 404 });
 
-    // Only owner can delete via this route (admin uses admin route)
-    if (userId && review.userId !== userId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+    if (!adminData && String(review.userId || '') !== String(tokenData.id)) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     await review.deleteOne();

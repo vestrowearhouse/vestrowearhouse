@@ -11,6 +11,7 @@ import {
 } from '@/lib/cloudinary';
 import { adminSupabase } from '@/lib/dbExplorer';
 import { assignProductAndVariantSKUs } from '@/lib/skuServer';
+import { buildSafeProductPayload, linkRegisteredSKUsToProduct } from '@/lib/productPayload';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,12 +49,16 @@ export async function POST(request) {
     const supabase = adminSupabase;
 
     // Fetch existing categories for mapping and slug/name resolution
-    let categoryMap = new Map();
+    const categoryMap = new Map();
+    const categorySlugById = new Map();
     try {
       const { data: allCats } = await supabase.from('categories').select('id, name, slug');
       if (allCats) {
         allCats.forEach(c => {
-          if (c.id) categoryMap.set(c.id.toLowerCase(), c.id);
+          if (c.id) {
+            categoryMap.set(c.id.toLowerCase(), c.id);
+            if (c.slug) categorySlugById.set(c.id, c.slug);
+          }
           if (c.slug) categoryMap.set(c.slug.toLowerCase(), c.id);
           if (c.name) categoryMap.set(c.name.trim().toLowerCase(), c.id);
         });
@@ -75,8 +80,7 @@ export async function POST(request) {
       }
 
       const name = item.name.trim();
-      const nameBn = (item.nameBn || item.name_bn || '').trim() || null;
-      
+
       // Parse prices
       const rawSelling = item.sellingPrice !== undefined ? item.sellingPrice : (item.price !== undefined ? item.price : item.regularPrice);
       const rawRegular = item.regularPrice !== undefined ? item.regularPrice : (item.oldPrice !== undefined ? item.oldPrice : rawSelling);
@@ -144,7 +148,6 @@ export async function POST(request) {
 
       // Description formatting
       const description = item.description ? String(item.description).trim() : null;
-      const descriptionBn = (item.descriptionBn || item.description_bn) ? String(item.descriptionBn || item.description_bn).trim() : null;
       const shortDescription = (item.shortDescription || item.short_description) ? String(item.shortDescription || item.short_description).trim() : null;
 
       // Generate custom or sanitized slug
@@ -156,10 +159,8 @@ export async function POST(request) {
       validProducts.push({
         _originalIndex: rowIndex,
         name,
-        nameBn,
         slug,
         description,
-        descriptionBn,
         shortDescription,
         regularPrice: !isNaN(regularPrice) ? regularPrice : sellingPrice,
         sellingPrice: sellingPrice,
@@ -169,6 +170,7 @@ export async function POST(request) {
         stock: stockQuantity,
         stockStatus: stockQuantity > 0 ? 'in_stock' : 'out_of_stock',
         category: categoryId,
+        category_slug: categoryId ? (categorySlugById.get(categoryId) || null) : null,
         sku: null,
         category_code: null,
         legacy_sku: null,
@@ -214,8 +216,21 @@ export async function POST(request) {
       for (const item of chunk) {
         const { _originalIndex, sku: _ignoredSku, category_code: _ignoredCatCode, legacy_sku: _ignoredLegacySku, ...clean } = item;
         try {
-          const processed = await assignProductAndVariantSKUs(clean, true);
-          readyToInsert.push({ ...processed, _originalIndex });
+          const skuAssignment = await assignProductAndVariantSKUs(supabase, {
+            categoryId: clean.category,
+            variants: clean.variants,
+            attributes: clean.attributes,
+          });
+          const safeRow = buildSafeProductPayload({
+            ...clean,
+            sku: skuAssignment.sku,
+            category_code: skuAssignment.category_code,
+            variants: skuAssignment.variants,
+          });
+          readyToInsert.push({
+            ...safeRow,
+            _originalIndex,
+          });
         } catch (skuErr) {
           console.error(`SKU assignment failed for row ${_originalIndex} (${item.name}):`, skuErr);
           insertionErrors.push({
@@ -231,11 +246,14 @@ export async function POST(request) {
         const { data, error } = await supabase
           .from('products')
           .insert(cleanInsertChunk)
-          .select('id, name, slug, sku');
+          .select('id, name, slug, sku, variants');
 
         if (!error && data) {
           successfullyInserted.push(...data);
-          data.forEach(p => insertedIds.push(p.id));
+          data.forEach(p => {
+            insertedIds.push(p.id);
+            linkRegisteredSKUsToProduct(supabase, p).catch(() => {});
+          });
         } else {
           // Fallback: If chunk insert failed, insert individually to rescue valid items
           for (const singleItem of readyToInsert) {
@@ -243,12 +261,13 @@ export async function POST(request) {
             const { data: singleData, error: singleError } = await supabase
               .from('products')
               .insert([cleanSingle])
-              .select('id, name, slug, sku')
+              .select('id, name, slug, sku, variants')
               .single();
 
             if (!singleError && singleData) {
               successfullyInserted.push(singleData);
               insertedIds.push(singleData.id);
+              linkRegisteredSKUsToProduct(supabase, singleData).catch(() => {});
             } else {
               insertionErrors.push({
                 row: _originalIndex,
