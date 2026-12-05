@@ -39,7 +39,7 @@ export default async function robots() {
       await connectMongo();
       const cfg = await SiteConfig.findOne({ key: 'default' }).lean();
       savedText = cfg?.robots_txt || '';
-    } catch {}
+    } catch { }
   }
 
   const { allow, disallow } = parseRobotsRules(savedText);
