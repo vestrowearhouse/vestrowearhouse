@@ -145,15 +145,22 @@ export default function Navbar() {
   const [isSearching, setIsSearching] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
 
+  // Automatically release drawers & search on route navigation so body scroll never stays locked
+  useEffect(() => {
+    setMobileDrawerOpen(false);
+    setCartOpen(false);
+    setSearchOpen(false);
+  }, [pathname]);
+
   // Prevent body scroll when mobile drawer or cart is open
   useEffect(() => {
     if (mobileDrawerOpen || cartOpen) {
       document.body.style.overflow = "hidden";
     } else {
-      document.body.style.overflow = "unset";
+      document.body.style.overflow = "";
     }
     return () => {
-      document.body.style.overflow = "unset";
+      document.body.style.overflow = "";
     };
   }, [mobileDrawerOpen, cartOpen]);
 
@@ -561,7 +568,7 @@ export default function Navbar() {
 
         {/* Drawer Content */}
         <div
-          className={`relative w-[300px] max-w-[85vw] bg-white h-full shadow-2xl flex flex-col z-[80] transform transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] will-change-transform ${mobileDrawerOpen ? 'translate-x-0' : '-translate-x-full'
+          className={`relative w-[300px] max-w-[85vw] bg-white h-[100dvh] shadow-2xl flex flex-col z-[80] transform transition-transform duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] will-change-transform ${mobileDrawerOpen ? 'translate-x-0' : '-translate-x-full'
             }`}
         >
           {/* Drawer Header */}
@@ -577,7 +584,7 @@ export default function Navbar() {
           </div>
 
           {/* Drawer Navigation Links */}
-          <div className="flex-1 overflow-y-auto py-4 px-4 space-y-1">
+          <div className="flex-1 overflow-y-auto overscroll-contain py-4 px-4 space-y-1">
             <Link
               href="/new"
               onClick={closeMobileDrawer}

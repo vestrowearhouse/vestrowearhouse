@@ -284,9 +284,9 @@ export default function AdminSupportDashboard() {
   const selectedSession = sessions.find((s) => s.id === selectedSessionId) || null;
 
   return (
-    <div className="flex flex-col md:flex-row h-[calc(100vh-140px)] bg-neutral-50 border border-neutral-200 rounded-2xl overflow-hidden shadow-sm">
+    <div className="flex flex-col md:flex-row min-h-[calc(100vh-140px)] md:h-[calc(100vh-140px)] bg-neutral-50 border border-neutral-200 rounded-2xl md:overflow-hidden shadow-sm">
       {/* Left panel: Tickets / Live Chat List */}
-      <div className="w-full md:w-88 lg:w-96 border-b md:border-b-0 md:border-r border-neutral-200 bg-white flex flex-col max-h-[42vh] md:max-h-full">
+      <div className="w-full md:w-88 lg:w-96 border-b md:border-b-0 md:border-r border-neutral-200 bg-white flex flex-col max-h-[45vh] md:max-h-full">
         {/* Search & Header */}
         <div className="p-4 border-b border-neutral-100 space-y-3">
           <div className="flex items-center justify-between">

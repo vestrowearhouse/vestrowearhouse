@@ -186,7 +186,7 @@ export default function BuyNowModal({
           </button>
         </div>
 
-        <div className="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <div className="p-4 sm:p-5 overflow-y-auto overscroll-contain space-y-4">
           {/* Mini Product Summary Card */}
           <div className="flex items-center gap-3 p-3 bg-gray-50/80 rounded-xl border border-gray-200/70">
             <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-lg bg-white border border-gray-200 overflow-hidden shrink-0 flex items-center justify-center">

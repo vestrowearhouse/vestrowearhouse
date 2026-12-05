@@ -90,7 +90,7 @@ export default function CartDrawer({ isOpen, onClose }) {
         </div>
 
         {/* Cart Items Area */}
-        <div className="flex-1 overflow-y-auto p-5 divide-y divide-neutral-100">
+        <div className="flex-1 overflow-y-auto overscroll-contain p-5 divide-y divide-neutral-100">
           {items.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-neutral-400 py-12">
               <ShoppingBag className="w-16 h-16 stroke-1 mb-4 text-neutral-300" />

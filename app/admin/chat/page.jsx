@@ -130,9 +130,9 @@ export default function AdminChat() {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm h-[calc(100vh-140px)] flex overflow-hidden">
+    <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm min-h-[560px] md:h-[calc(100vh-140px)] flex flex-col md:flex-row md:overflow-hidden">
       {/* Left Sidebar: Customer Live Chat Sessions */}
-      <div className="w-80 border-r border-neutral-200 flex flex-col bg-neutral-50/40 shrink-0">
+      <div className="w-full md:w-80 border-b md:border-b-0 md:border-r border-neutral-200 flex flex-col bg-neutral-50/40 shrink-0 max-h-[42vh] md:max-h-full">
         <div className="p-4 border-b border-neutral-200 bg-white space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-black uppercase tracking-wider text-black flex items-center gap-2">
@@ -180,7 +180,7 @@ export default function AdminChat() {
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto divide-y divide-neutral-100">
+        <div className="flex-1 overflow-y-auto overscroll-contain divide-y divide-neutral-100">
           {loadingSessions ? (
             <div className="flex justify-center p-8">
               <Loader2 className="w-6 h-6 animate-spin text-black" />
@@ -252,7 +252,7 @@ export default function AdminChat() {
               </span>
             </div>
 
-            <div className="flex-1 p-5 overflow-y-auto space-y-3 bg-neutral-50/40">
+            <div className="flex-1 p-5 overflow-y-auto overscroll-contain space-y-3 bg-neutral-50/40">
               {loadingMessages ? (
                 <div className="flex justify-center py-10">
                   <Loader2 className="w-6 h-6 animate-spin text-black" />

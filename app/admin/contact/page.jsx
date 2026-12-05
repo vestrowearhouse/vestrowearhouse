@@ -627,8 +627,8 @@ export default function ContactPage() {
 
       {/* Message Inspection Dossier Modal */}
       {selectedMessage && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden border border-neutral-200">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl border border-neutral-200 max-h-[90vh] overflow-y-auto overscroll-contain my-auto">
             {/* Modal Header */}
             <div className="px-6 py-5 border-b border-neutral-200 flex justify-between items-center bg-neutral-50">
               <div className="flex items-center gap-3">

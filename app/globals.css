@@ -42,6 +42,7 @@ html {
   max-width: 100%;
   width: 100%;
   scroll-padding-top: 60px;
+  scroll-behavior: smooth;
 }
 
 @media (min-width: 768px) {
@@ -61,7 +62,6 @@ body {
   max-width: 100%;
   width: 100%;
   min-height: 100%;
-  touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
 }
 
