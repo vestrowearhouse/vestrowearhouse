@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { verifyAdminToken } from '@/lib/secureJwt';
 import { logActivity } from '@/lib/logger';
 import { clearCache, clearCacheByPrefix } from '@/lib/api-cache';
@@ -161,6 +161,7 @@ export async function POST(request) {
       clearCache('home:v1');
       clearCache('site:public-settings');
       clearCacheByPrefix('settings');
+      revalidateTag('site-settings');
       revalidatePath('/', 'layout');
       revalidatePath('/contact');
       revalidatePath('/delivery-policy');

@@ -10,7 +10,7 @@ const SYSTEM_SLUGS = [
   'system-zoho-mail',
 ];
 
-export const revalidate = 86400;
+export const dynamic = 'force-dynamic';
 
 export default async function sitemap() {
   const staticRoutes = [

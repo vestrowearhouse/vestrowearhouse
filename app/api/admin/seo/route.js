@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { verifyAdminToken } from '@/lib/secureJwt';
 import { getAdminSupabase } from '@/lib/dbExplorer';
 import { autoPurgeAffected } from '@/lib/cacheManager';
@@ -147,6 +147,7 @@ export async function POST(request) {
         { upsert: true, new: true }
       );
       try {
+        revalidateTag('site-settings');
         revalidatePath('/', 'layout');
       } catch {}
       return NextResponse.json({ success: true, message: 'SEO metadata updated successfully!' });

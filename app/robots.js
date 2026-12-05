@@ -2,7 +2,7 @@ import connectMongo from '@/lib/mongodb';
 import { SiteConfig } from '@/lib/models';
 import { SITE_URL } from '@/lib/siteSettings';
 
-export const revalidate = 300;
+export const revalidate = 60;
 
 function parseRobotsRules(rawText) {
   const lines = String(rawText || '').split(/\r?\n/);
@@ -34,11 +34,13 @@ function parseRobotsRules(rawText) {
  */
 export default async function robots() {
   let savedText = '';
-  try {
-    await connectMongo();
-    const cfg = await SiteConfig.findOne({ key: 'default' }).lean();
-    savedText = cfg?.robots_txt || '';
-  } catch {}
+  if (process.env.NEXT_PHASE !== 'phase-production-build') {
+    try {
+      await connectMongo();
+      const cfg = await SiteConfig.findOne({ key: 'default' }).lean();
+      savedText = cfg?.robots_txt || '';
+    } catch {}
+  }
 
   const { allow, disallow } = parseRobotsRules(savedText);
 

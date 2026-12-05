@@ -5,7 +5,7 @@ import { AuthProvider } from './context/AuthContext';
 import UserLayoutWrapper from './components/UserLayoutWrapper';
 import dynamic from 'next/dynamic';
 import CustomAnalytics from './components/CustomAnalytics';
-import { SITE_URL, getMergedSiteSettings } from '@/lib/siteSettings';
+import { SITE_URL, getCachedSiteSettings } from '@/lib/siteSettings';
 
 // Load Inter font with display:swap to prevent render blocking
 // adjustFontFallback: true reduces CLS caused by font-swap by auto-adjusting
@@ -28,7 +28,7 @@ const ChunkErrorHandler = dynamic(() => import('./components/ChunkErrorHandler')
 export const revalidate = 60;
 
 export async function generateMetadata() {
-  const settings = await getMergedSiteSettings().catch(() => null);
+  const settings = await getCachedSiteSettings().catch(() => null);
   const siteName = settings?.site_name || 'Vestro Wear House';
   const defaultTitle = settings?.seo_title || `${siteName} - Premium Fashion & Lifestyle Destination`;
   const description =
@@ -110,7 +110,7 @@ export const viewport = {
 };
 
 export default async function RootLayout({ children }) {
-  const rawSettings = await getMergedSiteSettings().catch(() => null);
+  const rawSettings = await getCachedSiteSettings().catch(() => null);
   const footerSettings = rawSettings
     ? {
       site_name: rawSettings.site_name,
