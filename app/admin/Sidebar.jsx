@@ -285,7 +285,7 @@ export default function Sidebar({ isOpen = false, onClose = () => { }, adminRole
 
       <aside
         aria-label="Admin navigation sidebar"
-        className={`w-[280px] bg-white fixed inset-y-0 left-0 h-full overflow-y-auto z-50 lg:z-40 border-r border-neutral-200 flex flex-col shadow-sm transition-transform duration-200 ease-out ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        className={`w-[280px] bg-white fixed inset-y-0 left-0 h-full overflow-y-auto overscroll-contain z-50 lg:z-40 border-r border-neutral-200 flex flex-col shadow-sm transition-transform duration-200 ease-out ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
           }`}
       >
         {/* Sticky Brand Header */}

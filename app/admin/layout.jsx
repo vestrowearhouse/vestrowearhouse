@@ -68,6 +68,16 @@ export default function AdminLayout({ children }) {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [isAuthenticated]);
 
+  // Ensure any storefront modal/drawer body scroll lock is cleared on admin routes
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.body.style.overflow = '';
+      document.body.style.overflowY = '';
+      document.documentElement.style.overflow = '';
+      document.documentElement.style.overflowY = '';
+    }
+  }, []);
+
   // Show loading while checking auth
   if (authLoading) {
     return (
@@ -86,16 +96,16 @@ export default function AdminLayout({ children }) {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-50 flex">
+    <div className="min-h-screen bg-neutral-50 flex overflow-x-clip">
       <SessionExpiredModal />
       <Sidebar
         isOpen={mobileSidebarOpen}
         onClose={handleCloseSidebar}
         adminRole={adminRole}
       />
-      <div className="flex-1 min-w-0 lg:ml-[280px]">
+      <div className="flex-1 min-w-0 lg:ml-[280px] flex flex-col">
         <AdminNavbar onMenuClick={() => setMobileSidebarOpen(true)} />
-        <main className="p-4 sm:p-6 lg:p-8">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">
           {children}
         </main>
       </div>
