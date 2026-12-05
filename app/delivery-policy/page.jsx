@@ -30,7 +30,7 @@ export default async function DeliveryPolicyPage() {
       freeThreshold = Number(dbSettings.freeShippingThreshold || 0);
       codEnabled = dbSettings.codEnabled !== false;
     }
-  } catch {}
+  } catch { }
 
   const siteSettings = await getMergedSiteSettings();
   const whatsappUrl = `${siteSettings.whatsapp_url}?text=${encodeURIComponent(
@@ -38,9 +38,9 @@ export default async function DeliveryPolicyPage() {
   )}`;
 
   return (
-    <div className="min-h-screen bg-white py-10 md:py-16">
+    <div className="min-h-screen bg-[#f2f2ef] py-10 md:py-16">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        
+
         {/* Navigation Breadcrumb */}
         <div className="flex items-center gap-2 mb-6 text-xs uppercase tracking-wider text-neutral-400">
           <Link href="/" className="hover:text-black flex items-center gap-1 transition-colors">
@@ -68,7 +68,7 @@ export default async function DeliveryPolicyPage() {
         {/* Live Zone Charge Cards */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
           {zones.map((zone) => (
-            <div key={String(zone._id || zone.id || zone.name)} className="p-6 border border-neutral-200 bg-neutral-50/50 flex items-start gap-4">
+            <div key={String(zone._id || zone.id || zone.name)} className="p-6 border border-neutral-200 bg-white shadow-xs flex items-start gap-4">
               <div className="p-3 bg-black text-white shrink-0">
                 <MapPin className="w-5 h-5" />
               </div>
@@ -85,8 +85,8 @@ export default async function DeliveryPolicyPage() {
         </div>
 
         {/* Detailed Sections */}
-        <div className="border border-neutral-100 p-6 sm:p-10 space-y-8 text-neutral-700 leading-relaxed text-sm">
-          
+        <div className="bg-white border border-neutral-200 shadow-xs p-6 sm:p-10 space-y-8 text-neutral-700 leading-relaxed text-sm">
+
           <section>
             <h2 className="text-base sm:text-lg font-black uppercase tracking-wider text-neutral-900 mb-3 flex items-center gap-2">
               <Banknote className="w-5 h-5 text-neutral-900" />

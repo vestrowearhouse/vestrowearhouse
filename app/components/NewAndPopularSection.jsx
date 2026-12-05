@@ -59,7 +59,7 @@ export default function NewAndPopularSection({ products = [], categories = [] })
                   className={`rounded-full px-4 py-1.5 transition-all cursor-pointer ${
                     isActive 
                       ? 'bg-neutral-900 text-white shadow-xs' 
-                      : 'text-neutral-500 hover:text-black hover:bg-neutral-100'
+                      : 'bg-white border border-neutral-200 text-neutral-700 hover:text-black hover:border-black'
                   }`}
                 >
                   {tab}
@@ -83,7 +83,7 @@ export default function NewAndPopularSection({ products = [], categories = [] })
         <div className="mt-10 sm:mt-14 text-center">
           <Link
             href="/shop"
-            className="inline-block border border-neutral-900 px-8 py-3 text-xs font-bold uppercase tracking-[0.2em] text-neutral-900 hover:bg-neutral-900 hover:text-white transition-all shadow-xs"
+            className="inline-block bg-white border border-neutral-900 px-8 py-3 text-xs font-bold uppercase tracking-[0.2em] text-neutral-900 hover:bg-neutral-900 hover:text-white transition-all shadow-xs"
           >
             View All Apparel →
           </Link>

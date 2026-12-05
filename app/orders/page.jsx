@@ -3,15 +3,15 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import Link from 'next/link';
-import { 
-  Package, 
-  Loader2, 
-  ShoppingBag, 
-  ChevronRight, 
-  Calendar, 
-  Clock, 
-  Truck, 
-  CheckCircle2, 
+import {
+  Package,
+  Loader2,
+  ShoppingBag,
+  ChevronRight,
+  Calendar,
+  Clock,
+  Truck,
+  CheckCircle2,
   AlertCircle,
   ArrowRight
 } from 'lucide-react';
@@ -36,7 +36,7 @@ export default function OrdersPage() {
       const res = await fetch('/api/orders', {
         credentials: 'include'
       });
-      
+
       if (!res.ok) {
         if (res.status === 401) {
           router.push('/login');
@@ -44,7 +44,7 @@ export default function OrdersPage() {
         }
         throw new Error('Failed to fetch orders');
       }
-      
+
       const data = await res.json();
       setOrders(data.orders || []);
     } catch (error) {
@@ -64,7 +64,7 @@ export default function OrdersPage() {
   }
 
   const getStatusBadge = (status) => {
-    switch(status) {
+    switch (status) {
       case 'pending':
         return 'bg-amber-50 text-amber-800 border-amber-200';
       case 'confirmed':
@@ -126,9 +126,9 @@ export default function OrdersPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white py-8 sm:py-12 pb-32 sm:pb-16 text-neutral-900">
+    <div className="min-h-screen bg-[#f2f2ef] py-8 sm:py-12 pb-32 sm:pb-16 text-neutral-900">
       <div className="max-w-5xl mx-auto px-4">
-        
+
         {/* Page Title */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-8 pb-6 border-b border-neutral-200">
           <div>
@@ -160,8 +160,8 @@ export default function OrdersPage() {
             </div>
             <h2 className="text-base sm:text-lg font-bold uppercase tracking-wider text-neutral-900 mb-2">No Orders Found</h2>
             <p className="text-neutral-500 text-xs sm:text-sm mb-6">Looks like you haven't placed any orders yet.</p>
-            <Link 
-              href="/shop" 
+            <Link
+              href="/shop"
               className="inline-flex items-center gap-2 px-6 py-3 bg-black hover:bg-neutral-800 text-white rounded-lg font-bold text-xs uppercase tracking-widest transition"
             >
               <span>Explore Collection</span>
@@ -178,8 +178,8 @@ export default function OrdersPage() {
               const itemsList = order.items || [];
 
               return (
-                <div 
-                  key={order.id || order.orderNumber} 
+                <div
+                  key={order.id || order.orderNumber}
                   className="bg-white rounded-xl border border-neutral-200 overflow-hidden hover:border-black transition-colors"
                 >
                   {/* Card Header Bar */}
@@ -212,8 +212,8 @@ export default function OrdersPage() {
                         {order.status}
                       </span>
 
-                      <Link 
-                        href={`/orders/${orderId}`} 
+                      <Link
+                        href={`/orders/${orderId}`}
                         className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-black hover:bg-neutral-800 text-white rounded-lg text-xs font-bold uppercase tracking-wider transition"
                       >
                         <Truck className="w-3.5 h-3.5" />

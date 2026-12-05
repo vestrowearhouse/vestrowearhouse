@@ -37,7 +37,7 @@ export default function WishlistPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#f2f2ef]">
       {/* Top Banner */}
       <div className="bg-black text-white py-12 sm:py-16 border-b border-neutral-800">
         <div className="max-w-7xl mx-auto px-4 text-center">
@@ -166,13 +166,12 @@ export default function WishlistPage() {
                       type="button"
                       onClick={() => handleAddToCart(product)}
                       disabled={product.inStock === false}
-                      className={`w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg text-xs font-bold uppercase tracking-wider transition active:scale-95 ${
-                        product.inStock === false
+                      className={`w-full flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg text-xs font-bold uppercase tracking-wider transition active:scale-95 ${product.inStock === false
                           ? 'bg-neutral-200 text-neutral-400 cursor-not-allowed'
                           : isAdded
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-black hover:bg-neutral-800 text-white'
-                      }`}
+                            ? 'bg-emerald-600 text-white'
+                            : 'bg-black hover:bg-neutral-800 text-white'
+                        }`}
                     >
                       {isAdded ? (
                         <>

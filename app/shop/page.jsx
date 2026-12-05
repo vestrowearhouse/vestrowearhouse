@@ -92,9 +92,9 @@ function ShopContent() {
   const currentSortLabel = sortOptions.find(o => o.value === sortBy)?.label || 'Sort';
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#f2f2ef]">
       {/* Page Header */}
-      <div className="border-b border-neutral-100 bg-neutral-50/50 py-8 sm:py-12">
+      <div className="border-b border-neutral-200 bg-white py-8 sm:py-12 shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center">
           <p className="text-[11px] font-bold tracking-[0.26em] uppercase text-neutral-400 mb-2">
             CATALOGUE
@@ -111,16 +111,15 @@ function ShopContent() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
         {/* Controls Bar: Category Filter Pills + Sort Dropdown */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pb-8 border-b border-neutral-100">
-          
+
           {/* Category Pills */}
           <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto pb-2 sm:pb-0 scrollbar-none">
             <button
               onClick={() => handleCategoryChange('all')}
-              className={`rounded-full px-4 py-1.5 text-xs font-bold tracking-wider uppercase transition-all whitespace-nowrap cursor-pointer ${
-                selectedCategory === 'all'
+              className={`rounded-full px-4 py-1.5 text-xs font-bold tracking-wider uppercase transition-all whitespace-nowrap cursor-pointer ${selectedCategory === 'all'
                   ? 'bg-neutral-900 text-white'
                   : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
-              }`}
+                }`}
             >
               All
             </button>
@@ -130,11 +129,10 @@ function ShopContent() {
                 <button
                   key={c.id || c.slug}
                   onClick={() => handleCategoryChange(c.name)}
-                  className={`rounded-full px-4 py-1.5 text-xs font-bold tracking-wider uppercase transition-all whitespace-nowrap cursor-pointer ${
-                    isSelected
+                  className={`rounded-full px-4 py-1.5 text-xs font-bold tracking-wider uppercase transition-all whitespace-nowrap cursor-pointer ${isSelected
                       ? 'bg-neutral-900 text-white'
                       : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
-                  }`}
+                    }`}
                 >
                   {c.name}
                 </button>
@@ -159,9 +157,8 @@ function ShopContent() {
                   <button
                     key={opt.value}
                     onClick={() => { setSortBy(opt.value); setSortOpen(false); }}
-                    className={`w-full text-left px-4 py-2 text-xs font-medium uppercase tracking-wider hover:bg-neutral-50 ${
-                      sortBy === opt.value ? 'font-bold text-black bg-neutral-50' : 'text-neutral-600'
-                    }`}
+                    className={`w-full text-left px-4 py-2 text-xs font-medium uppercase tracking-wider hover:bg-neutral-50 ${sortBy === opt.value ? 'font-bold text-black bg-neutral-50' : 'text-neutral-600'
+                      }`}
                   >
                     {opt.label}
                   </button>
@@ -224,7 +221,7 @@ function ShopContent() {
 export default function ShopPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="min-h-screen bg-[#f2f2ef] flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-neutral-400" />
       </div>
     }>

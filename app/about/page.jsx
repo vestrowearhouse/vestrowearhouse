@@ -3,9 +3,9 @@ import { Truck, ShieldCheck, RefreshCw, Sparkles, Layers, ArrowRight } from 'luc
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#f2f2ef]">
       {/* Hero */}
-      <div className="border-b border-neutral-100 bg-neutral-50/50 py-14 sm:py-20 text-center">
+      <div className="border-b border-neutral-200 bg-white py-14 sm:py-20 text-center shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <p className="text-[11px] font-bold tracking-[0.26em] uppercase text-neutral-400 mb-2">
             PHILOSOPHY & CULTURE
@@ -35,19 +35,19 @@ export default function AboutPage() {
 
         {/* Brand Pillars */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          <div className="p-6 border border-neutral-200 bg-neutral-50/50">
+          <div className="p-6 border border-neutral-200 bg-white shadow-xs">
             <Layers className="w-6 h-6 text-neutral-900 mb-3" />
             <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-900 mb-1">Heavyweight Fabrics</h3>
             <p className="text-xs text-neutral-500">Combed cotton with premium GSM for structured drop-shoulder drape.</p>
           </div>
 
-          <div className="p-6 border border-neutral-200 bg-neutral-50/50">
+          <div className="p-6 border border-neutral-200 bg-white shadow-xs">
             <Truck className="w-6 h-6 text-neutral-900 mb-3" />
             <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-900 mb-1">64 Districts COD</h3>
             <p className="text-xs text-neutral-500">Doorstep parcel delivery with cash on delivery across Bangladesh.</p>
           </div>
 
-          <div className="p-6 border border-neutral-200 bg-neutral-50/50">
+          <div className="p-6 border border-neutral-200 bg-white shadow-xs">
             <RefreshCw className="w-6 h-6 text-neutral-900 mb-3" />
             <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-900 mb-1">7-Day Exchange</h3>
             <p className="text-xs text-neutral-500">Hassle-free size and product replacement guarantee.</p>

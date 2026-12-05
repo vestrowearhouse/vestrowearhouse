@@ -194,17 +194,17 @@ function HeroBanner({ banners: incomingBanners = [], autoPlayInterval = 6000 }) 
                 )}
 
                 {/* Action Buttons */}
-                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 mt-5 sm:mt-6">
+                <div className="grid grid-cols-1 sm:inline-grid sm:grid-cols-2 gap-2.5 sm:gap-3 mt-5 sm:mt-6 w-full sm:w-auto">
                   <Link
                     href={staticBanner.link || '/shop'}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-lg bg-white text-black text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] hover:bg-neutral-200 active:scale-[0.98] transition-all shadow-sm"
+                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-white bg-white text-black text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] whitespace-nowrap hover:bg-neutral-200 hover:border-neutral-200 active:scale-[0.98] transition-all shadow-sm"
                   >
                     <span>{staticBanner.primaryCta || 'Explore Collection'}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                   </Link>
                   <Link
                     href={staticBanner.secondaryLink || '/new'}
-                    className="inline-flex items-center justify-center px-5 py-2.5 sm:px-6 sm:py-3 rounded-lg border border-white/25 hover:border-white text-white text-[11px] sm:text-xs font-bold uppercase tracking-[0.14em] hover:bg-white/10 active:scale-[0.98] transition-all"
+                    className="w-full inline-flex items-center justify-center px-5 py-3 rounded-lg border border-white/30 hover:border-white text-white text-[11px] sm:text-xs font-bold uppercase tracking-[0.14em] whitespace-nowrap hover:bg-white/10 active:scale-[0.98] transition-all"
                   >
                     {staticBanner.secondaryCta || 'New Arrival'}
                   </Link>

@@ -34,14 +34,14 @@ export const revalidate = 0;
 
 async function fetchLiveSupabaseData() {
   const supabase = getSupabaseAdmin();
-  
+
   if (!supabase) {
-    return { 
-      categoriesRes: null, 
-      featuredRes: null, 
-      arrivalsRes: null, 
+    return {
+      categoriesRes: null,
+      featuredRes: null,
+      arrivalsRes: null,
       allProductsRes: null,
-      bannersRes: null, 
+      bannersRes: null,
     };
   }
 
@@ -90,14 +90,14 @@ async function fetchLiveSupabaseData() {
 
 async function getHomePageData() {
   try {
-    const { 
-      categoriesRes, 
-      featuredRes, 
-      arrivalsRes, 
+    const {
+      categoriesRes,
+      featuredRes,
+      arrivalsRes,
       allProductsRes,
-      bannersRes, 
+      bannersRes,
     } = await fetchLiveSupabaseData();
-    
+
     return {
       categories: categoriesRes?.data || [],
       featured: featuredRes?.data || [],
@@ -107,11 +107,11 @@ async function getHomePageData() {
     };
   } catch (error) {
     console.error('Error fetching homepage data:', error);
-    return { 
-      categories: [], 
-      featured: [], 
-      arrivals: [], 
-      allProducts: [], 
+    return {
+      categories: [],
+      featured: [],
+      arrivals: [],
+      allProducts: [],
       banners: [],
     };
   }
@@ -156,12 +156,12 @@ export default async function HomePage() {
   const banners = data.banners || [];
 
   // Combined product list for tabs
-  const combinedCatalog = allProducts.length > 0 
-    ? allProducts 
+  const combinedCatalog = allProducts.length > 0
+    ? allProducts
     : [...featuredProducts, ...newArrivals];
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#f2f2ef]">
       {/* Hidden H1 for SEO */}
       <h1 className="sr-only">Vestro Wear House - Premium Fashion & Streetwear in Bangladesh</h1>
 
@@ -180,7 +180,7 @@ export default async function HomePage() {
       {/* 3. Featured Categories (Onfire 4:5 Portrait Grid) */}
       <section className="py-8 sm:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          
+
           {/* Section Divider */}
           <div className="mb-6 sm:mb-10 flex items-center gap-4 sm:gap-6">
             <div className="h-px flex-1 bg-neutral-200"></div>
@@ -225,9 +225,9 @@ export default async function HomePage() {
       </section>
 
       {/* 4. New And Popular Interactive Catalog (Onfire Tabbed Grid) */}
-      <NewAndPopularSection 
-        products={combinedCatalog} 
-        categories={displayCategories} 
+      <NewAndPopularSection
+        products={combinedCatalog}
+        categories={displayCategories}
       />
 
       {/* 5. High-Fashion Editorial Brand Statement Strip */}
@@ -242,7 +242,7 @@ export default async function HomePage() {
                 STREET-READY SILHOUETTES · MODERN CRAFTSMANSHIP
               </h2>
               <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed mb-6 max-w-lg">
-                Vestro Wear House redefines everyday apparel with precision cutting, heavy GSM cotton, 
+                Vestro Wear House redefines everyday apparel with precision cutting, heavy GSM cotton,
                 and drops designed for the modern lifestyle. Effortless style, supreme durability.
               </p>
               <Link
@@ -252,7 +252,7 @@ export default async function HomePage() {
                 Read Our Story →
               </Link>
             </div>
-            
+
             <div className="relative aspect-[16/10] sm:aspect-[16/9] overflow-hidden bg-neutral-800">
               <Image
                 src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=1200&auto=format&fit=crop"
@@ -269,7 +269,7 @@ export default async function HomePage() {
       {newArrivals.length > 0 && (
         <section className="py-8 sm:py-14">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            
+
             <div className="mb-6 sm:mb-10 flex items-center gap-4 sm:gap-6">
               <div className="h-px flex-1 bg-neutral-200"></div>
               <h2 className="text-center text-[12px] sm:text-[13px] font-bold tracking-[0.24em] text-neutral-900 uppercase">
@@ -280,9 +280,9 @@ export default async function HomePage() {
 
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-3.5 gap-y-7 sm:gap-x-5 sm:gap-y-10">
               {newArrivals.slice(0, 8).map((product, idx) => (
-                <ProductCard 
-                  key={product._id || product.id || idx} 
-                  product={product} 
+                <ProductCard
+                  key={product._id || product.id || idx}
+                  product={product}
                 />
               ))}
             </div>

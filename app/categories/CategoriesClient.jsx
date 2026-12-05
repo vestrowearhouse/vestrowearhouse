@@ -17,7 +17,7 @@ export default function CategoriesClient({ initialCategories = [] }) {
     return initialCategories.filter((cat) => {
       if (cat.slug?.startsWith('system-')) return false;
 
-      const matchesSearch = !searchQuery.trim() || 
+      const matchesSearch = !searchQuery.trim() ||
         cat.name?.toLowerCase().includes(searchQuery.toLowerCase().trim()) ||
         cat.slug?.toLowerCase().includes(searchQuery.toLowerCase().trim());
 
@@ -29,9 +29,9 @@ export default function CategoriesClient({ initialCategories = [] }) {
   }, [initialCategories, searchQuery, selectedParentId]);
 
   return (
-    <div className="min-h-screen bg-white pb-20">
+    <div className="min-h-screen bg-[#f2f2ef] pb-20">
       {/* 1. Sleek Minimal Header */}
-      <div className="border-b border-neutral-100 bg-neutral-50/50 py-10 sm:py-14">
+      <div className="border-b border-neutral-200 bg-white py-10 sm:py-14 shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 text-center">
           <p className="text-[11px] font-bold tracking-[0.26em] uppercase text-neutral-400 mb-2">
             CATALOGUE
@@ -71,11 +71,10 @@ export default function CategoriesClient({ initialCategories = [] }) {
           <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 overflow-x-auto scrollbar-none">
             <button
               onClick={() => setSelectedParentId('all')}
-              className={`px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap cursor-pointer ${
-                selectedParentId === 'all'
+              className={`px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap cursor-pointer ${selectedParentId === 'all'
                   ? 'bg-black text-white'
                   : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
-              }`}
+                }`}
             >
               All
             </button>
@@ -83,11 +82,10 @@ export default function CategoriesClient({ initialCategories = [] }) {
               <button
                 key={p.id}
                 onClick={() => setSelectedParentId(p.id)}
-                className={`px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap cursor-pointer ${
-                  selectedParentId === p.id
+                className={`px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap cursor-pointer ${selectedParentId === p.id
                     ? 'bg-black text-white'
                     : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
-                }`}
+                  }`}
               >
                 {p.name}
               </button>

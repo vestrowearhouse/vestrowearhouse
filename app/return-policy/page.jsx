@@ -19,15 +19,15 @@ export default async function ReturnPolicyPage() {
     if (s && s.returnWindowDays !== undefined) {
       returnWindowDays = Number(s.returnWindowDays);
     }
-  } catch {}
+  } catch { }
   const siteSettings = await getMergedSiteSettings();
   const whatsappUrl = `${siteSettings.whatsapp_url}?text=${encodeURIComponent(
     `Hello ${siteSettings.site_name}, I want to request an exchange.`
   )}`;
   return (
-    <div className="min-h-screen bg-white py-10 md:py-16">
+    <div className="min-h-screen bg-[#f2f2ef] py-10 md:py-16">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        
+
         {/* Navigation Breadcrumb */}
         <div className="flex items-center gap-2 mb-6 text-xs uppercase tracking-wider text-neutral-400">
           <Link href="/" className="hover:text-black flex items-center gap-1 transition-colors">
@@ -53,7 +53,7 @@ export default async function ReturnPolicyPage() {
 
         {/* Core Pillars */}
         <div className="grid sm:grid-cols-3 gap-4 mb-10">
-          <div className="p-6 border border-neutral-200 bg-neutral-50/50 flex flex-col items-center text-center">
+          <div className="p-6 border border-neutral-200 bg-white shadow-xs flex flex-col items-center text-center">
             <div className="w-10 h-10 bg-black text-white rounded-full flex items-center justify-center mb-3">
               <Clock className="w-5 h-5" />
             </div>
@@ -61,7 +61,7 @@ export default async function ReturnPolicyPage() {
             <p className="text-xs text-neutral-500 mt-1">Request within {returnWindowDays} days of package delivery</p>
           </div>
 
-          <div className="p-6 border border-neutral-200 bg-neutral-50/50 flex flex-col items-center text-center">
+          <div className="p-6 border border-neutral-200 bg-white shadow-xs flex flex-col items-center text-center">
             <div className="w-10 h-10 bg-black text-white rounded-full flex items-center justify-center mb-3">
               <ShieldCheck className="w-5 h-5" />
             </div>
@@ -69,7 +69,7 @@ export default async function ReturnPolicyPage() {
             <p className="text-xs text-neutral-500 mt-1">100% genuine combed cotton & high GSM fabrics</p>
           </div>
 
-          <div className="p-6 border border-neutral-200 bg-neutral-50/50 flex flex-col items-center text-center">
+          <div className="p-6 border border-neutral-200 bg-white shadow-xs flex flex-col items-center text-center">
             <div className="w-10 h-10 bg-black text-white rounded-full flex items-center justify-center mb-3">
               <RefreshCw className="w-5 h-5" />
             </div>
@@ -79,8 +79,8 @@ export default async function ReturnPolicyPage() {
         </div>
 
         {/* Detailed Sections */}
-        <div className="border border-neutral-100 p-6 sm:p-10 space-y-8 text-neutral-700 leading-relaxed text-sm">
-          
+        <div className="bg-white border border-neutral-200 shadow-xs p-6 sm:p-10 space-y-8 text-neutral-700 leading-relaxed text-sm">
+
           <section>
             <h2 className="text-base sm:text-lg font-black uppercase tracking-wider text-neutral-900 mb-3 flex items-center gap-2">
               <span className="w-6 h-6 bg-black text-white text-xs font-bold flex items-center justify-center">1</span>

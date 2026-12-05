@@ -281,7 +281,7 @@ export default function ProductPage({ params }) {
           const updatedRecent = [nextEntry, ...cleanList.filter((i) => i.id !== pid)].slice(0, 12);
           localStorage.setItem('vestro_recently_viewed', JSON.stringify(updatedRecent));
         }
-      } catch (_) {}
+      } catch (_) { }
 
 
       // Load REAL reviews from MongoDB - no demo data
@@ -372,7 +372,7 @@ export default function ProductPage({ params }) {
           back_in_stock: forThis.some((a) => a.alertType === 'back_in_stock'),
         });
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [user, product?.id, product?._id]);
 
   // Verify whether current user has a DELIVERED order for this product
@@ -482,23 +482,23 @@ export default function ProductPage({ params }) {
 
   const sellingPrice = Number(
     activeVariant?.discountPrice ||
-      activeVariant?.price ||
-      product?.sellingPrice ||
-      product?.selling_price ||
-      product?.price ||
-      0
+    activeVariant?.price ||
+    product?.sellingPrice ||
+    product?.selling_price ||
+    product?.price ||
+    0
   );
 
   const regularPrice = Number(
     (activeVariant?.discountPrice && activeVariant?.price)
       ? activeVariant.price
       : (activeVariant?.price ||
-          product?.regularPrice ||
-          product?.regular_price ||
-          product?.originalPrice ||
-          product?.oldPrice ||
-          product?.original_price ||
-          0)
+        product?.regularPrice ||
+        product?.regular_price ||
+        product?.originalPrice ||
+        product?.oldPrice ||
+        product?.original_price ||
+        0)
   );
 
   const discount =
@@ -520,25 +520,25 @@ export default function ProductPage({ params }) {
       ? activeVariant.stock !== undefined && activeVariant.stock !== null
         ? activeVariant.stock
         : hasStockField
+          ? productBaseStock
+          : 1
+      : hasStockField
         ? productBaseStock
         : 1
-      : hasStockField
-      ? productBaseStock
-      : 1
   );
 
   const isInStock =
     product?.stockStatus === 'out_of_stock'
       ? false
       : activeVariant
-      ? activeVariant.status !== 'inactive' && stockQty > 0
-      : hasStockField && productBaseStock <= 0
-      ? false
-      : product?.stockStatus === 'in_stock'
-      ? true
-      : hasStockField
-      ? stockQty > 0
-      : true;
+        ? activeVariant.status !== 'inactive' && stockQty > 0
+        : hasStockField && productBaseStock <= 0
+          ? false
+          : product?.stockStatus === 'in_stock'
+            ? true
+            : hasStockField
+              ? stockQty > 0
+              : true;
 
   const displaySku = useMemo(() => {
     if (activeVariant?.sku) return activeVariant.sku.toUpperCase();
@@ -626,11 +626,11 @@ export default function ProductPage({ params }) {
     setIsAdding(true);
     const variantData = (activeVariant || Object.keys(selectedAttrs).length > 0)
       ? {
-          variantSku: activeVariant?.sku || displaySku,
-          selectedAttributes: selectedAttrs,
-          variantPrice: sellingPrice,
-          variantImage: activeVariant?.images?.[0] || null,
-        }
+        variantSku: activeVariant?.sku || displaySku,
+        selectedAttributes: selectedAttrs,
+        variantPrice: sellingPrice,
+        variantImage: activeVariant?.images?.[0] || null,
+      }
       : null;
     const res = await addToCart(product, quantity, variantData);
     setIsAdding(false);
@@ -664,7 +664,7 @@ export default function ProductPage({ params }) {
     };
     try {
       sessionStorage.setItem('vestro_buynow_variant', JSON.stringify(selectedVariantPayload));
-    } catch (e) {}
+    } catch (e) { }
 
     const attrParam = encodeURIComponent(JSON.stringify(selectedAttrs));
     const skuParam = encodeURIComponent(activeVariant?.sku || displaySku);
@@ -897,8 +897,8 @@ export default function ProductPage({ params }) {
   const filteredRecs = relatedProducts.length > 0 ? relatedProducts : [];
 
   return (
-    <div className="min-h-screen bg-white pb-24 md:pb-16 text-neutral-900 selection:bg-neutral-200 w-full max-w-full">
-      
+    <div className="min-h-screen bg-[#f2f2ef] pb-24 md:pb-16 text-neutral-900 selection:bg-neutral-200 w-full max-w-full">
+
       {/* Toast notifications */}
       {copiedLink && (
         <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-black text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg flex items-center gap-1.5 animate-in fade-in slide-in-from-top-2 duration-200">
@@ -944,7 +944,7 @@ export default function ProductPage({ params }) {
 
             {/* ── LEFT COLUMN: PRODUCT IMAGES (lg:col-span-5) ── */}
             <div className="lg:col-span-5 w-full p-0 sm:p-5 lg:sticky lg:top-[120px] self-start">
-              
+
               {/* Main Image Frame (Fashion Portrait aspect-[3/4]) */}
               <div className="relative aspect-[3/4] w-full bg-neutral-100 sm:rounded-xl overflow-hidden border-b sm:border border-neutral-200 flex items-center justify-center">
                 <Image
@@ -1006,11 +1006,10 @@ export default function ProductPage({ params }) {
                     <button
                       key={idx}
                       onClick={() => setSelectedImage(idx)}
-                      className={`flex-shrink-0 w-16 h-20 rounded-lg border-2 transition-all p-0.5 bg-neutral-100 cursor-pointer overflow-hidden ${
-                        selectedImage === idx
+                      className={`flex-shrink-0 w-16 h-20 rounded-lg border-2 transition-all p-0.5 bg-neutral-100 cursor-pointer overflow-hidden ${selectedImage === idx
                           ? 'border-neutral-900 ring-2 ring-neutral-900/20 shadow-xs'
                           : 'border-neutral-200 hover:border-neutral-400 opacity-70 hover:opacity-100'
-                      }`}
+                        }`}
                     >
                       <div className="relative w-full h-full aspect-[3/4]">
                         <Image
@@ -1029,7 +1028,7 @@ export default function ProductPage({ params }) {
 
             {/* ── RIGHT COLUMN: PRODUCT INFO & DESKTOP ACTIONS (lg:col-span-7) ── */}
             <div className="lg:col-span-7 p-4 sm:p-6 lg:p-7 flex flex-col justify-start">
-              
+
               {/* Brand & SKU Header */}
               <div className="flex items-center gap-2 flex-wrap mb-2">
                 <span className="text-[11px] font-bold tracking-[0.2em] text-neutral-500 uppercase">
@@ -1063,11 +1062,10 @@ export default function ProductPage({ params }) {
                       return (
                         <Star
                           key={i}
-                          className={`w-3.5 h-3.5 ${
-                            i < Math.floor(curRating)
+                          className={`w-3.5 h-3.5 ${i < Math.floor(curRating)
                               ? 'fill-amber-400 text-amber-400'
                               : 'text-neutral-200 fill-neutral-200'
-                          }`}
+                            }`}
                         />
                       );
                     })}
@@ -1094,11 +1092,10 @@ export default function ProductPage({ params }) {
                 <div className="hidden md:flex items-center gap-2">
                   <button
                     onClick={handleToggleWishlist}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all ${
-                      isWishlisted
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all ${isWishlisted
                         ? 'bg-neutral-900 border-neutral-900 text-white'
                         : 'border-neutral-200 text-neutral-600 hover:border-neutral-900'
-                    }`}
+                      }`}
                   >
                     <Heart className={`w-3.5 h-3.5 ${isWishlisted ? 'fill-white text-white' : ''}`} />
                     <span>{isWishlisted ? 'Wishlisted' : 'Add to Wishlist'}</span>
@@ -1152,11 +1149,10 @@ export default function ProductPage({ params }) {
                               key={val}
                               type="button"
                               onClick={() => handleAttrSelect(attr.name, val)}
-                              className={`px-4 py-2 rounded-lg text-xs font-bold transition-all border cursor-pointer active:scale-95 ${
-                                isSelected
+                              className={`px-4 py-2 rounded-lg text-xs font-bold transition-all border cursor-pointer active:scale-95 ${isSelected
                                   ? 'bg-neutral-900 text-white border-neutral-900 shadow-sm ring-2 ring-neutral-900/20'
                                   : 'bg-white text-neutral-800 border-neutral-200 hover:border-neutral-900'
-                              }`}
+                                }`}
                             >
                               {val}
                             </button>
@@ -1189,7 +1185,7 @@ export default function ProductPage({ params }) {
 
               {/* ── DESKTOP BUTTONS & QUANTITY STEPPER (High Fashion Minimalist Aesthetic) ── */}
               <div className="hidden md:flex items-center gap-3 pt-2 mb-5">
-                
+
                 {/* Quantity */}
                 <div className="flex items-center border border-neutral-300 rounded-lg overflow-hidden bg-white h-12 shadow-2xs">
                   <button
@@ -1215,13 +1211,12 @@ export default function ProductPage({ params }) {
                 <button
                   onClick={handleAddToCart}
                   disabled={!isInStock || isAdding}
-                  className={`flex-1 h-12 px-6 rounded-lg font-bold text-xs uppercase tracking-[0.16em] flex items-center justify-center gap-2 transition-all shadow-sm active:scale-98 cursor-pointer ${
-                    added
+                  className={`flex-1 h-12 px-6 rounded-lg font-bold text-xs uppercase tracking-[0.16em] flex items-center justify-center gap-2 transition-all shadow-sm active:scale-98 cursor-pointer ${added
                       ? 'bg-neutral-900 text-white'
                       : isInStock
-                      ? 'bg-white hover:bg-neutral-100 text-neutral-900 border-2 border-neutral-900'
-                      : 'bg-neutral-100 text-neutral-400 border border-neutral-200 cursor-not-allowed'
-                  }`}
+                        ? 'bg-white hover:bg-neutral-100 text-neutral-900 border-2 border-neutral-900'
+                        : 'bg-neutral-100 text-neutral-400 border border-neutral-200 cursor-not-allowed'
+                    }`}
                 >
                   {added ? (
                     <>
@@ -1256,11 +1251,10 @@ export default function ProductPage({ params }) {
                   type="button"
                   disabled={alertBusy}
                   onClick={() => handleToggleProductAlert(isInStock ? 'price_drop' : 'back_in_stock')}
-                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
-                    (isInStock ? alertSubscribed.price_drop : alertSubscribed.back_in_stock)
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${(isInStock ? alertSubscribed.price_drop : alertSubscribed.back_in_stock)
                       ? 'bg-black text-white border-black'
                       : 'bg-white text-neutral-800 border-neutral-300 hover:border-black'
-                  }`}
+                    }`}
                 >
                   <Bell className="w-3.5 h-3.5" />
                   <span>
@@ -1269,8 +1263,8 @@ export default function ProductPage({ params }) {
                         ? 'Price Drop Alert On'
                         : 'Notify Price Drop'
                       : alertSubscribed.back_in_stock
-                      ? 'Stock Alert On'
-                      : 'Notify Back in Stock'}
+                        ? 'Stock Alert On'
+                        : 'Notify Back in Stock'}
                   </span>
                 </button>
                 {alertNotice && (
@@ -1280,7 +1274,7 @@ export default function ProductPage({ params }) {
 
               {/* ── DELIVERY & SERVICE INFO CARDS (Desktop & Mobile) ── */}
               <div className="space-y-2.5 pt-2 border-t border-neutral-100">
-                
+
                 {/* Delivery Box */}
                 <div
                   onClick={() => setDeliveryModalOpen(true)}
@@ -1316,7 +1310,7 @@ export default function ProductPage({ params }) {
                   <p className="text-[11px] text-neutral-500 pl-5">
                     সাইজ অমিল বা ত্রুটি থাকলে ডেলিভারির ৭ দিনের মধ্যে সহজ এক্সচেঞ্জ সুবিধা পাবেন।
                   </p>
-                  
+
                   <div className="flex items-center justify-between pt-1 border-t border-neutral-100">
                     <div className="flex items-center gap-1.5">
                       <ShieldCheck className="w-4 h-4 text-neutral-900 shrink-0" />
@@ -1369,7 +1363,7 @@ export default function ProductPage({ params }) {
           </h2>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            
+
             {/* Description */}
             <div className="lg:col-span-8 prose prose-sm max-w-none text-gray-700 leading-relaxed text-xs sm:text-sm break-words overflow-x-auto">
               {product.description ? (
@@ -1521,92 +1515,92 @@ export default function ProductPage({ params }) {
                     ? rev.media
                     : (Array.isArray(rev.images) ? rev.images.map((url) => ({ url, type: 'image' })) : []);
                   return (
-                  <div key={rev.id || revIdx} className="pb-4 border-b border-gray-100 last:border-b-0 space-y-2">
-                    <div className="flex items-center justify-between text-xs">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-gray-900">{rev.customer || rev.customer_name}</span>
-                        {rev.verified_purchase && (
-                          <span className="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded font-semibold">
-                            Verified Purchase
-                          </span>
-                        )}
+                    <div key={rev.id || revIdx} className="pb-4 border-b border-gray-100 last:border-b-0 space-y-2">
+                      <div className="flex items-center justify-between text-xs">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-gray-900">{rev.customer || rev.customer_name}</span>
+                          {rev.verified_purchase && (
+                            <span className="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded font-semibold">
+                              Verified Purchase
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex text-amber-400">
+                          {[...Array(Number(rev.rating) || 5)].map((_, i) => (
+                            <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                          ))}
+                        </div>
                       </div>
-                      <div className="flex text-amber-400">
-                        {[...Array(Number(rev.rating) || 5)].map((_, i) => (
-                          <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                        ))}
-                      </div>
-                    </div>
 
-                    {rev.title && (
-                      <p className="text-xs font-bold text-gray-900">{rev.title}</p>
-                    )}
+                      {rev.title && (
+                        <p className="text-xs font-bold text-gray-900">{rev.title}</p>
+                      )}
 
-                    <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
-                      {rev.comment}
-                    </p>
+                      <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                        {rev.comment}
+                      </p>
 
-                    {/* Customer Photo & Video Thumbnails (Cloudinary) */}
-                    {mediaList.length > 0 && (
-                      <div className="flex flex-wrap gap-2 pt-1 max-w-md">
-                        {mediaList.slice(0, 4).map((m, idx) => (
-                          <div
-                            key={idx}
-                            onClick={() =>
-                              setLightboxMedia({
-                                items: mediaList,
-                                index: idx,
-                                customer: rev.customer || rev.customer_name || 'Verified Buyer',
-                              })
-                            }
-                            className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden bg-gray-100 border border-gray-200 cursor-pointer group shrink-0"
-                          >
-                            {m.type === 'video' ? (
-                              <>
-                                <video
-                                  src={m.url}
-                                  muted
-                                  playsInline
-                                  preload="metadata"
-                                  className="w-full h-full object-cover"
-                                />
-                                <span className="absolute inset-0 bg-black/25 flex items-center justify-center">
-                                  <span className="px-1.5 py-0.5 bg-black/75 text-white rounded text-[9px] font-bold inline-flex items-center gap-0.5">
-                                    <Film className="w-2.5 h-2.5" /> Video
+                      {/* Customer Photo & Video Thumbnails (Cloudinary) */}
+                      {mediaList.length > 0 && (
+                        <div className="flex flex-wrap gap-2 pt-1 max-w-md">
+                          {mediaList.slice(0, 4).map((m, idx) => (
+                            <div
+                              key={idx}
+                              onClick={() =>
+                                setLightboxMedia({
+                                  items: mediaList,
+                                  index: idx,
+                                  customer: rev.customer || rev.customer_name || 'Verified Buyer',
+                                })
+                              }
+                              className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden bg-gray-100 border border-gray-200 cursor-pointer group shrink-0"
+                            >
+                              {m.type === 'video' ? (
+                                <>
+                                  <video
+                                    src={m.url}
+                                    muted
+                                    playsInline
+                                    preload="metadata"
+                                    className="w-full h-full object-cover"
+                                  />
+                                  <span className="absolute inset-0 bg-black/25 flex items-center justify-center">
+                                    <span className="px-1.5 py-0.5 bg-black/75 text-white rounded text-[9px] font-bold inline-flex items-center gap-0.5">
+                                      <Film className="w-2.5 h-2.5" /> Video
+                                    </span>
                                   </span>
-                                </span>
-                              </>
-                            ) : (
-                              <Image
-                                src={m.url}
-                                alt="Customer photo review"
-                                fill
-                                className="object-cover group-hover:scale-105 transition-transform"
-                                sizes="80px"
-                              />
-                            )}
-                            {idx === 3 && mediaList.length > 4 && (
-                              <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white text-sm font-bold">
-                                +{mediaList.length - 3}
-                              </div>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    )}
+                                </>
+                              ) : (
+                                <Image
+                                  src={m.url}
+                                  alt="Customer photo review"
+                                  fill
+                                  className="object-cover group-hover:scale-105 transition-transform"
+                                  sizes="80px"
+                                />
+                              )}
+                              {idx === 3 && mediaList.length > 4 && (
+                                <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white text-sm font-bold">
+                                  +{mediaList.length - 3}
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
 
-                    {/* Seller or Admin Response */}
-                    {rev.admin_reply && (
-                      <div className="mt-2.5 pl-3 py-2 bg-slate-50 border-l-2 border-[#083b66] rounded-r-lg text-xs">
-                        <span className="font-bold text-[#083b66] block">Vestro Wear House Reply:</span>
-                        <p className="text-gray-700 mt-0.5">{rev.admin_reply}</p>
-                      </div>
-                    )}
+                      {/* Seller or Admin Response */}
+                      {rev.admin_reply && (
+                        <div className="mt-2.5 pl-3 py-2 bg-slate-50 border-l-2 border-[#083b66] rounded-r-lg text-xs">
+                          <span className="font-bold text-[#083b66] block">Vestro Wear House Reply:</span>
+                          <p className="text-gray-700 mt-0.5">{rev.admin_reply}</p>
+                        </div>
+                      )}
 
-                    <div className="text-[11px] text-gray-400">
-                      {rev.date}
+                      <div className="text-[11px] text-gray-400">
+                        {rev.date}
+                      </div>
                     </div>
-                  </div>
                   );
                 })}
               </div>
@@ -1733,22 +1727,20 @@ export default function ProductPage({ params }) {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setRecFilter('all')}
-                className={`px-3 py-1 text-xs font-bold rounded-full transition-all cursor-pointer ${
-                  recFilter === 'all'
+                className={`px-3 py-1 text-xs font-bold rounded-full transition-all cursor-pointer ${recFilter === 'all'
                     ? 'bg-[#083b66] text-white shadow-xs'
                     : 'bg-white text-gray-700 border border-gray-200 hover:border-gray-300'
-                }`}
+                  }`}
               >
                 All
               </button>
 
               <button
                 onClick={() => setRecFilter('deals')}
-                className={`px-3 py-1 text-xs font-bold rounded-full transition-all cursor-pointer ${
-                  recFilter === 'deals'
+                className={`px-3 py-1 text-xs font-bold rounded-full transition-all cursor-pointer ${recFilter === 'deals'
                     ? 'bg-[#083b66] text-white shadow-xs'
                     : 'bg-white text-gray-700 border border-gray-200 hover:border-gray-300'
-                }`}
+                  }`}
               >
                 🔥 Mega Deals
               </button>
@@ -1768,7 +1760,7 @@ export default function ProductPage({ params }) {
       {/* ── MOBILE-ONLY STICKY BOTTOM ACTION BAR (md:hidden) ── */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 shadow-[0_-4px_20px_rgba(0,0,0,0.1)]">
         <div className="flex items-center h-14 px-3 gap-2">
-          
+
           {/* Shop Catalog Link */}
           <Link
             href="/shop"
@@ -1798,13 +1790,12 @@ export default function ProductPage({ params }) {
             <button
               onClick={handleAddToCart}
               disabled={!isInStock || isAdding}
-              className={`flex-1 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1 transition-all active:scale-95 shadow-xs ${
-                added
+              className={`flex-1 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1 transition-all active:scale-95 shadow-xs ${added
                   ? 'bg-neutral-900 text-white'
                   : isInStock
-                  ? 'bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-300'
-                  : 'bg-neutral-200 text-neutral-400 cursor-not-allowed'
-              }`}
+                    ? 'bg-neutral-100 hover:bg-neutral-200 text-neutral-900 border border-neutral-300'
+                    : 'bg-neutral-200 text-neutral-400 cursor-not-allowed'
+                }`}
             >
               {added ? (
                 <>
@@ -1887,11 +1878,10 @@ export default function ProductPage({ params }) {
                             key={val}
                             type="button"
                             onClick={() => handleAttrSelect(attr.name, val)}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${
-                              isSelected
+                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all border ${isSelected
                                 ? 'bg-[#083b66] text-white border-[#083b66]'
                                 : 'bg-gray-50 text-gray-800 border-gray-200 hover:border-gray-300'
-                            }`}
+                              }`}
                           >
                             {val}
                           </button>
@@ -2142,11 +2132,10 @@ export default function ProductPage({ params }) {
                       className="p-1 text-amber-400"
                     >
                       <Star
-                        className={`w-6 h-6 ${
-                          star <= newReviewForm.rating
+                        className={`w-6 h-6 ${star <= newReviewForm.rating
                             ? 'fill-amber-400 text-amber-400'
                             : 'text-gray-200 fill-gray-200'
-                        }`}
+                          }`}
                       />
                     </button>
                   ))}
@@ -2271,56 +2260,56 @@ export default function ProductPage({ params }) {
                   ? rev.media
                   : (Array.isArray(rev.images) ? rev.images.map((url) => ({ url, type: 'image' })) : []);
                 return (
-                <div key={rev.id} className="py-3 text-xs space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-gray-800">{rev.customer || rev.customer_name}</span>
-                      {rev.verified_purchase && (
-                        <span className="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded font-semibold">
-                          Verified Purchase
-                        </span>
-                      )}
+                  <div key={rev.id} className="py-3 text-xs space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-gray-800">{rev.customer || rev.customer_name}</span>
+                        {rev.verified_purchase && (
+                          <span className="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded font-semibold">
+                            Verified Purchase
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex text-amber-400">
+                        {[...Array(Number(rev.rating) || 5)].map((_, i) => (
+                          <Star key={i} className="w-3 h-3 fill-amber-400 text-amber-400" />
+                        ))}
+                      </div>
                     </div>
-                    <div className="flex text-amber-400">
-                      {[...Array(Number(rev.rating) || 5)].map((_, i) => (
-                        <Star key={i} className="w-3 h-3 fill-amber-400 text-amber-400" />
-                      ))}
-                    </div>
+                    {rev.title && <p className="font-bold text-gray-900">{rev.title}</p>}
+                    <p className="text-gray-700">{rev.comment}</p>
+                    {mediaList.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {mediaList.map((m, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() =>
+                              setLightboxMedia({
+                                items: mediaList,
+                                index: idx,
+                                customer: rev.customer || rev.customer_name || 'Verified Buyer',
+                              })
+                            }
+                            className="relative w-14 h-14 rounded-md overflow-hidden border border-gray-200 bg-gray-100"
+                          >
+                            {m.type === 'video' ? (
+                              <video src={m.url} muted playsInline preload="metadata" className="w-full h-full object-cover" />
+                            ) : (
+                              <img src={m.url} alt="Review attachment" className="w-full h-full object-cover" />
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {rev.admin_reply && (
+                      <div className="pl-3 py-1.5 bg-slate-50 border-l-2 border-[#083b66] rounded-r text-[11px]">
+                        <span className="font-bold text-[#083b66]">Vestro Wear House Reply: </span>
+                        <span className="text-gray-600">{rev.admin_reply}</span>
+                      </div>
+                    )}
+                    <p className="text-[10px] text-gray-400">{rev.date}</p>
                   </div>
-                  {rev.title && <p className="font-bold text-gray-900">{rev.title}</p>}
-                  <p className="text-gray-700">{rev.comment}</p>
-                  {mediaList.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 pt-1">
-                      {mediaList.map((m, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() =>
-                            setLightboxMedia({
-                              items: mediaList,
-                              index: idx,
-                              customer: rev.customer || rev.customer_name || 'Verified Buyer',
-                            })
-                          }
-                          className="relative w-14 h-14 rounded-md overflow-hidden border border-gray-200 bg-gray-100"
-                        >
-                          {m.type === 'video' ? (
-                            <video src={m.url} muted playsInline preload="metadata" className="w-full h-full object-cover" />
-                          ) : (
-                            <img src={m.url} alt="Review attachment" className="w-full h-full object-cover" />
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  {rev.admin_reply && (
-                    <div className="pl-3 py-1.5 bg-slate-50 border-l-2 border-[#083b66] rounded-r text-[11px]">
-                      <span className="font-bold text-[#083b66]">Vestro Wear House Reply: </span>
-                      <span className="text-gray-600">{rev.admin_reply}</span>
-                    </div>
-                  )}
-                  <p className="text-[10px] text-gray-400">{rev.date}</p>
-                </div>
                 );
               })}
             </div>
@@ -2337,12 +2326,12 @@ export default function ProductPage({ params }) {
         variant={
           activeVariant || Object.keys(selectedAttrs).length > 0
             ? {
-                sku: activeVariant?.sku || displaySku,
-                title: activeVariant?.title || activeVariant?.name,
-                selectedAttributes: selectedAttrs,
-                price: sellingPrice,
-                image: activeVariant?.images?.[0] || null,
-              }
+              sku: activeVariant?.sku || displaySku,
+              title: activeVariant?.title || activeVariant?.name,
+              selectedAttributes: selectedAttrs,
+              price: sellingPrice,
+              image: activeVariant?.images?.[0] || null,
+            }
             : null
         }
         onDirectOrder={handleDirectOrder}

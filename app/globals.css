@@ -32,9 +32,9 @@
 }
 
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 255, 255, 255;
-  --background-end-rgb: 255, 255, 255;
+  --foreground-rgb: 17, 17, 17;
+  --background-start-rgb: 242, 242, 239;
+  --background-end-rgb: 242, 242, 239;
 }
 
 html {
@@ -90,9 +90,9 @@ html, body {
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --foreground-rgb: 0, 0, 0;
-    --background-start-rgb: 255, 255, 255;
-    --background-end-rgb: 255, 255, 255;
+    --foreground-rgb: 17, 17, 17;
+    --background-start-rgb: 242, 242, 239;
+    --background-end-rgb: 242, 242, 239;
   }
 }
 

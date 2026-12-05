@@ -272,7 +272,7 @@ export default function ProfileClient({ initialSection = "profile" }) {
     setSessionExpired(true);
     try {
       localStorage.removeItem("currentUser");
-    } catch (_) {}
+    } catch (_) { }
     const redirectTarget = encodeURIComponent(pathname || "/profile");
     router.push(`/login?redirect=${redirectTarget}`);
   }, [pathname, router]);
@@ -380,8 +380,8 @@ export default function ProfileClient({ initialSection = "profile" }) {
       const addrList = Array.isArray(data.addresses)
         ? data.addresses
         : Array.isArray(data.customerProfile?.addresses)
-        ? data.customerProfile.addresses
-        : [];
+          ? data.customerProfile.addresses
+          : [];
       setAddresses(addrList);
 
       if (data.ordersError) {
@@ -464,7 +464,7 @@ export default function ProfileClient({ initialSection = "profile" }) {
           whatsapp: parsed.whatsappNumber || parsed.whatsapp_url || parsed.contactPhone || parsed.phone || "+880 1345-447500",
         });
         return;
-      } catch (_) {}
+      } catch (_) { }
     }
 
     fetch("/api/settings")
@@ -473,7 +473,7 @@ export default function ProfileClient({ initialSection = "profile" }) {
         if (data?.settings) {
           try {
             sessionStorage.setItem("vestro_settings_cache", JSON.stringify(data.settings));
-          } catch (_) {}
+          } catch (_) { }
           setSupportSettings({
             email: data.settings.contactEmail || data.settings.email || "support@vestrowearhouse.com",
             whatsapp: data.settings.whatsappNumber || data.settings.whatsapp_url || data.settings.contactPhone || data.settings.phone || "+880 1345-447500",
@@ -738,7 +738,7 @@ export default function ProfileClient({ initialSection = "profile" }) {
   const displayInitial = (activeUser?.name || activeUser?.email || "V").trim().charAt(0).toUpperCase();
 
   return (
-    <div className="min-h-screen bg-white text-neutral-900 pt-8 pb-32 md:pb-24">
+    <div className="min-h-screen bg-[#f2f2ef] text-neutral-900 pt-8 pb-32 md:pb-24">
       {/* Toast Notifications */}
       <div
         role="status"
@@ -752,13 +752,12 @@ export default function ProfileClient({ initialSection = "profile" }) {
               initial={{ opacity: 0, y: -8, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.98 }}
-              className={`pointer-events-auto flex items-start gap-2.5 p-3.5 rounded-lg border shadow-sm bg-white ${
-                toast.type === "error"
+              className={`pointer-events-auto flex items-start gap-2.5 p-3.5 rounded-lg border shadow-sm bg-white ${toast.type === "error"
                   ? "border-red-300 text-red-700"
                   : toast.type === "success"
-                  ? "border-emerald-300 text-emerald-800"
-                  : "border-neutral-300 text-neutral-900"
-              }`}
+                    ? "border-emerald-300 text-emerald-800"
+                    : "border-neutral-300 text-neutral-900"
+                }`}
             >
               {toast.type === "error" ? (
                 <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
@@ -980,37 +979,33 @@ export default function ProfileClient({ initialSection = "profile" }) {
                   aria-selected={isActive}
                   onClick={() => navigateToSection(tab.key)}
                   onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                  className={`snap-start flex-shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border text-xs font-bold uppercase tracking-wider transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1 ${
-                    isActive
+                  className={`snap-start flex-shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border text-xs font-bold uppercase tracking-wider transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1 ${isActive
                       ? "bg-black text-white border-black shadow-sm"
                       : "bg-white text-neutral-700 border-neutral-200 hover:border-neutral-400"
-                  }`}
+                    }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
                   <span>{tab.shortLabel}</span>
                   {tab.key === "notifications" && unreadNotificationCount > 0 && (
                     <span
-                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                        isActive ? "bg-white text-black" : "bg-red-600 text-white"
-                      }`}
+                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${isActive ? "bg-white text-black" : "bg-red-600 text-white"
+                        }`}
                     >
                       {unreadNotificationCount}
                     </span>
                   )}
                   {tab.key === "wishlist" && (wishlist?.length || 0) > 0 && (
                     <span
-                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                        isActive ? "bg-white text-black" : "bg-neutral-900 text-white"
-                      }`}
+                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${isActive ? "bg-white text-black" : "bg-neutral-900 text-white"
+                        }`}
                     >
                       {wishlist.length}
                     </span>
                   )}
                   {tab.key === "cart" && (cart?.items?.length || 0) > 0 && (
                     <span
-                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                        isActive ? "bg-white text-black" : "bg-neutral-900 text-white"
-                      }`}
+                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${isActive ? "bg-white text-black" : "bg-neutral-900 text-white"
+                        }`}
                     >
                       {cart.items.length}
                     </span>
@@ -1109,11 +1104,10 @@ export default function ProfileClient({ initialSection = "profile" }) {
                       aria-selected={isActive}
                       onClick={() => navigateToSection(tab.key)}
                       onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                      className={`w-full text-left px-3.5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1 ${
-                        isActive
+                      className={`w-full text-left px-3.5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors flex items-center justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1 ${isActive
                           ? "bg-black text-white"
                           : "text-neutral-700 hover:bg-neutral-50 hover:text-black"
-                      }`}
+                        }`}
                     >
                       <span className="flex items-center gap-2.5">
                         <Icon className="w-4 h-4" />
@@ -1121,27 +1115,24 @@ export default function ProfileClient({ initialSection = "profile" }) {
                       </span>
                       {tab.key === "notifications" && unreadNotificationCount > 0 && (
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                            isActive ? "bg-white text-black" : "bg-red-600 text-white"
-                          }`}
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${isActive ? "bg-white text-black" : "bg-red-600 text-white"
+                            }`}
                         >
                           {unreadNotificationCount}
                         </span>
                       )}
                       {tab.key === "wishlist" && (wishlist?.length || 0) > 0 && (
-                    <span
-                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                        isActive ? "bg-white text-black" : "bg-neutral-900 text-white"
-                      }`}
-                    >
-                      {wishlist.length}
-                    </span>
-                  )}
-                  {tab.key === "cart" && (cart?.items?.length || 0) > 0 && (
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                            isActive ? "bg-white text-black" : "bg-neutral-200 text-neutral-900"
-                          }`}
+                          className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${isActive ? "bg-white text-black" : "bg-neutral-900 text-white"
+                            }`}
+                        >
+                          {wishlist.length}
+                        </span>
+                      )}
+                      {tab.key === "cart" && (cart?.items?.length || 0) > 0 && (
+                        <span
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${isActive ? "bg-white text-black" : "bg-neutral-200 text-neutral-900"
+                            }`}
                         >
                           {cart.items.length}
                         </span>
@@ -1608,7 +1599,7 @@ function EmptyState({ icon: Icon, title, description, actionLabel, onAction }) {
 
 function ProfilePageSkeleton() {
   return (
-    <div className="min-h-screen bg-white pt-8 pb-24">
+    <div className="min-h-screen bg-[#f2f2ef] pt-8 pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="bg-neutral-50/80 border border-neutral-200 rounded-2xl px-5 py-5 sm:px-7 sm:py-6 mb-6 md:mb-8 space-y-3 animate-pulse">
           <div className="h-3 w-44 bg-neutral-200 rounded" />

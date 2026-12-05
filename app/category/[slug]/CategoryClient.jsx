@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
@@ -145,7 +145,7 @@ export default function CategoryPage({ params }) {
 
   if (loading && initialLoad) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="min-h-screen bg-[#f2f2ef] flex items-center justify-center">
         <div className="text-center">
           <div className="w-8 h-8 border-2 border-black border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
           <p className="text-xs uppercase tracking-widest text-neutral-400">Loading collection...</p>
@@ -155,9 +155,9 @@ export default function CategoryPage({ params }) {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-[#f2f2ef]">
       {/* Category Hero Header (Onfire Minimal Aesthetic) */}
-      <div className="border-b border-neutral-100 bg-neutral-50/50 py-10 sm:py-14 text-center">
+      <div className="border-b border-neutral-200 bg-white py-10 sm:py-14 text-center shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <p className="text-[11px] font-bold tracking-[0.26em] uppercase text-neutral-400 mb-2">
             COLLECTION

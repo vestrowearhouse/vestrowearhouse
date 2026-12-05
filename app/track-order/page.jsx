@@ -66,7 +66,7 @@ function TrackOrderContent() {
   const isCancelled = trackedOrder?.status === 'cancelled';
 
   return (
-    <div className="min-h-screen bg-white py-10 md:py-16">
+    <div className="min-h-screen bg-[#f2f2ef] py-10 md:py-16">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-8">
         <div>
           <Link
@@ -88,7 +88,7 @@ function TrackOrderContent() {
 
         <form
           onSubmit={handleSubmit}
-          className="border border-neutral-200 bg-neutral-50/60 p-6 sm:p-8 space-y-4"
+          className="border border-neutral-200 bg-white shadow-xs p-6 sm:p-8 space-y-4"
         >
           {error && (
             <div className="p-3.5 bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2">

@@ -28,7 +28,7 @@ function ProductCard({ product }) {
   };
 
   // 1. Current selling price
-  const price = 
+  const price =
     getNum(product?.sellingPrice) ||
     getNum(product?.selling_price) ||
     getNum(product?.price) ||
@@ -36,12 +36,12 @@ function ProductCard({ product }) {
     getNum(product?.regular_price) ||
     getNum(product?.oldPrice) ||
     getNum(product?.originalPrice) ||
-    (Array.isArray(product?.variants) && product.variants.length > 0 
+    (Array.isArray(product?.variants) && product.variants.length > 0
       ? (getNum(product.variants[0]?.sellingPrice) || getNum(product.variants[0]?.price) || 0)
       : 0);
 
   // 2. Original regular price
-  const candidateOriginal = 
+  const candidateOriginal =
     getNum(product?.oldPrice) ||
     getNum(product?.originalPrice) ||
     getNum(product?.original_price) ||
@@ -50,7 +50,7 @@ function ProductCard({ product }) {
     0;
 
   const originalPrice = candidateOriginal > price ? candidateOriginal : (candidateOriginal || price);
-  
+
   let calculatedDiscount = Number(product?.discountPercent || product?.discount || 0);
   if (!calculatedDiscount && originalPrice > price && price > 0) {
     calculatedDiscount = Math.round(((originalPrice - price) / originalPrice) * 100);
@@ -120,11 +120,11 @@ function ProductCard({ product }) {
       router.push(`/product/${item.slug || item._id}`);
       return;
     }
-    
+
     setIsAdding(true);
     const res = await addToCart(item, 1);
     setIsAdding(false);
-    
+
     if (res?.success) {
       setIsAdded(true);
       setTimeout(() => setIsAdded(false), 2000);
@@ -157,7 +157,7 @@ function ProductCard({ product }) {
   const toggleWishlist = async (e) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     if (isWishlisted) {
       await removeFromWishlist(item._id);
     } else {
@@ -175,8 +175,8 @@ function ProductCard({ product }) {
   };
 
   return (
-    <div className="group relative flex flex-col h-full select-none">
-      
+    <div className="group relative flex flex-col h-full select-none bg-white border border-neutral-200/90 p-2 sm:p-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:border-neutral-400 hover:shadow-md transition-all duration-200">
+
       {/* 1. Media Container (Onfire 3:4 portrait ratio) */}
       <div className="relative mb-2.5 sm:mb-3 aspect-[3/4] w-full overflow-hidden bg-neutral-100">
         <Link href={`/product/${item.slug}`} className="block w-full h-full relative">
