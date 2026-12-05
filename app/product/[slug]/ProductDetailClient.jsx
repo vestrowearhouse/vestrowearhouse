@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import {
   Star,
@@ -38,10 +39,38 @@ import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useAuth } from '../../context/AuthContext';
 import ProductCard from '../../components/ProductCard';
-import BuyNowModal from '../../components/BuyNowModal';
-import ReviewMediaUploader from '../../components/ReviewMediaUploader';
 import { findActiveVariant } from '@/lib/variantUtils';
 import { normalizeId } from '@/lib/normalizeId';
+
+const BuyNowModal = dynamic(() => import('../../components/BuyNowModal'), { ssr: false });
+const ReviewMediaUploader = dynamic(() => import('../../components/ReviewMediaUploader'), { ssr: false });
+
+function normalizeProductData(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  let rawAttrs = raw.attributes;
+  if (typeof rawAttrs === 'string') {
+    try { rawAttrs = JSON.parse(rawAttrs); } catch { rawAttrs = []; }
+  }
+  let rawVars = raw.variants;
+  if (typeof rawVars === 'string') {
+    try { rawVars = JSON.parse(rawVars); } catch { rawVars = []; }
+  }
+  return {
+    ...raw,
+    attributes: Array.isArray(rawAttrs) ? rawAttrs : [],
+    variants: Array.isArray(rawVars) ? rawVars : [],
+  };
+}
+
+function getInitialSelectedAttrs(normalizedProduct) {
+  const initial = {};
+  if (normalizedProduct?.attributes?.length > 0) {
+    normalizedProduct.attributes.forEach((attr) => {
+      if (attr.values?.length > 0) initial[attr.name] = attr.values[0];
+    });
+  }
+  return initial;
+}
 
 async function getProduct(slug) {
   try {
@@ -123,17 +152,31 @@ function getGuaranteedDeliveryDates() {
   return `${startDay}-${endDay} ${monthName}`;
 }
 
-export default function ProductPage({ params }) {
+export default function ProductPage({
+  params,
+  initialProduct = null,
+  initialCategory = null,
+  initialRelated = null,
+}) {
   const { slug } = params;
   const router = useRouter();
   const { addToCart, cartCount } = useCart();
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
   const { user } = useAuth();
 
-  const [product, setProduct] = useState(null);
-  const [categoryData, setCategoryData] = useState({ name: '', slug: '' });
-  const [relatedProducts, setRelatedProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialNormalized = useMemo(() => normalizeProductData(initialProduct), [initialProduct]);
+
+  const [product, setProduct] = useState(initialNormalized);
+  const [categoryData, setCategoryData] = useState(() => {
+    if (initialCategory?.name) return initialCategory;
+    const rawCat = initialNormalized?.category;
+    if (rawCat && typeof rawCat === 'object' && rawCat.name) {
+      return { name: rawCat.name, slug: rawCat.slug || '' };
+    }
+    return { name: '', slug: '' };
+  });
+  const [relatedProducts, setRelatedProducts] = useState(Array.isArray(initialRelated) ? initialRelated : []);
+  const [loading, setLoading] = useState(!initialNormalized);
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [isAdding, setIsAdding] = useState(false);
@@ -156,7 +199,7 @@ export default function ProductPage({ params }) {
   const [askQuestionModalOpen, setAskQuestionModalOpen] = useState(false);
 
   // Dynamic variant state
-  const [selectedAttrs, setSelectedAttrs] = useState({});
+  const [selectedAttrs, setSelectedAttrs] = useState(() => getInitialSelectedAttrs(initialNormalized));
 
   // Delivery Location State
   const [deliveryLocation, setDeliveryLocation] = useState({
@@ -222,9 +265,17 @@ export default function ProductPage({ params }) {
   }, [slug]);
 
   useEffect(() => {
+    let active = true;
+
     async function fetchData() {
-      setLoading(true);
-      const productData = await getProduct(slug);
+      let productData = initialNormalized;
+      if (!productData || (productData.slug && decodeURIComponent(slug || '') !== productData.slug)) {
+        setLoading(true);
+        const fetched = await getProduct(slug);
+        productData = normalizeProductData(fetched);
+      }
+
+      if (!active) return;
 
       if (!productData) {
         setProduct(null);
@@ -232,27 +283,9 @@ export default function ProductPage({ params }) {
         return;
       }
 
-      // Safely parse attributes & variants
-      let rawAttrs = productData?.attributes;
-      if (typeof rawAttrs === 'string') {
-        try { rawAttrs = JSON.parse(rawAttrs); } catch { rawAttrs = []; }
-      }
-      let rawVars = productData?.variants;
-      if (typeof rawVars === 'string') {
-        try { rawVars = JSON.parse(rawVars); } catch { rawVars = []; }
-      }
-      productData.attributes = Array.isArray(rawAttrs) ? rawAttrs : [];
-      productData.variants = Array.isArray(rawVars) ? rawVars : [];
-
-      // Pre-select first value of each attribute
-      if (productData.attributes.length > 0) {
-        const initial = {};
-        productData.attributes.forEach((attr) => {
-          if (attr.values?.length > 0) initial[attr.name] = attr.values[0];
-        });
-        setSelectedAttrs(initial);
-      }
-
+      setSelectedAttrs((prev) =>
+        Object.keys(prev).length > 0 ? prev : getInitialSelectedAttrs(productData)
+      );
       setProduct(productData);
       setLoading(false);
 
@@ -283,9 +316,23 @@ export default function ProductPage({ params }) {
         }
       } catch (_) { }
 
+      const pid = productData._id || productData.id;
+      const rawCat = productData?.category;
+      const catId = rawCat?.id || rawCat?._id || rawCat?.slug || (typeof rawCat === 'string' ? rawCat : null);
 
-      // Load REAL reviews from MongoDB - no demo data
-      const realReviews = await fetchProductReviews(productData._id || productData.id);
+      const needCatFallback = Boolean(catId && !initialCategory?.name && !(rawCat && typeof rawCat === 'object' && rawCat.name));
+      const needRelatedFallback = Boolean(catId && (!Array.isArray(initialRelated) || initialRelated.length === 0));
+
+      // Fetch reviews, questions, and any missing category/related data IN PARALLEL
+      const [realReviews, realQuestions, catInfo, related] = await Promise.all([
+        fetchProductReviews(pid),
+        fetchProductQuestions(pid),
+        needCatFallback ? getCategoryInfo(catId) : Promise.resolve(null),
+        needRelatedFallback ? getRelatedProducts(catId, pid) : Promise.resolve(null),
+      ]);
+
+      if (!active) return;
+
       setReviewsList(realReviews.map(r => {
         const mediaItems = Array.isArray(r.media) && r.media.length > 0
           ? r.media
@@ -306,9 +353,6 @@ export default function ProductPage({ params }) {
         };
       }));
 
-
-      // Load REAL questions from database — no demo data
-      const realQuestions = await fetchProductQuestions(productData._id || productData.id);
       setQuestionsList(realQuestions.map(q => ({
         id: q.id,
         question: q.question,
@@ -322,38 +366,23 @@ export default function ProductPage({ params }) {
         status: q.status || 'pending',
       })));
 
-
-      // Resolve category name and related products
-      const rawCat = productData?.category;
-      let catId = rawCat?.id || rawCat?._id || rawCat?.slug || (typeof rawCat === 'string' ? rawCat : null);
-
-      if (rawCat && typeof rawCat === 'object' && rawCat.name) {
-        setCategoryData({ name: rawCat.name, slug: rawCat.slug || '' });
+      if (catInfo) {
+        setCategoryData({ name: catInfo.name, slug: catInfo.slug || '' });
+      } else if (needCatFallback && catId) {
+        const isUuid = /^[0-9a-f-]{36}$/i.test(catId);
+        setCategoryData({ name: isUuid ? 'Category' : catId, slug: isUuid ? '' : catId });
       }
 
-      if (catId) {
-        Promise.all([
-          getCategoryInfo(catId),
-          getRelatedProducts(catId, productData._id || productData.id)
-        ])
-          .then(([catInfo, related]) => {
-            if (catInfo) {
-              setCategoryData({ name: catInfo.name, slug: catInfo.slug || '' });
-            } else if (!rawCat?.name) {
-              const isUuid = /^[0-9a-f-]{36}$/i.test(catId);
-              setCategoryData({ name: isUuid ? 'Category' : catId, slug: isUuid ? '' : catId });
-            }
-            if (related && related.length > 0) {
-              setRelatedProducts(related);
-            }
-          })
-          .catch((err) => {
-            console.warn('Background category/related fetch:', err);
-          });
+      if (related && related.length > 0) {
+        setRelatedProducts(related);
       }
     }
+
     fetchData();
-  }, [slug]);
+    return () => {
+      active = false;
+    };
+  }, [slug, initialNormalized, initialCategory, initialRelated]);
 
   // Sync user's active price-drop / back-in-stock alerts for this product
   useEffect(() => {
@@ -379,6 +408,15 @@ export default function ProductPage({ params }) {
   useEffect(() => {
     const pid = normalizeId(product?.id || product?._id);
     if (!pid) return;
+    if (!user) {
+      setReviewEligibility({
+        loading: false,
+        canReview: false,
+        reason: 'NOT_LOGGED_IN',
+        existingReview: null,
+      });
+      return;
+    }
     let active = true;
     setReviewEligibility((prev) => ({ ...prev, loading: true }));
     const qs = new URLSearchParams({ productId: pid });
@@ -920,18 +958,8 @@ export default function ProductPage({ params }) {
           >
             {categoryTitle}
           </Link>
-          <Link href="/" className="hover:text-[#083b66] transition-colors">Home</Link>
           <ChevronRight className="w-3 h-3 text-gray-400 shrink-0" />
-          <Link href="/shop" className="hover:text-[#083b66] transition-colors">Shop</Link>
-          <ChevronRight className="w-3 h-3 text-gray-400 shrink-0" />
-          <Link
-            href={categorySlug ? `/category/${categorySlug}` : '/categories'}
-            className="hover:text-[#083b66] transition-colors font-medium text-gray-700 truncate max-w-[200px]"
-          >
-            {categoryTitle}
-          </Link>
-          <ChevronRight className="w-3 h-3 text-gray-400 shrink-0" />
-          <span className="text-gray-400 truncate max-w-[300px]">{product.name}</span>
+          <span className="text-gray-500 truncate max-w-[300px]">{product.name}</span>
         </nav>
       </div>
 

@@ -179,7 +179,7 @@ function ProductCard({ product }) {
 
       {/* 1. Media Container (Onfire 3:4 portrait ratio) */}
       <div className="relative mb-2.5 sm:mb-3 aspect-[3/4] w-full overflow-hidden bg-neutral-100">
-        <Link href={`/product/${item.slug}`} className="block w-full h-full relative">
+        <Link href={`/product/${item.slug}`} prefetch={true} className="block w-full h-full relative">
           <Image
             src={item.image}
             alt={item.name}
@@ -244,7 +244,7 @@ function ProductCard({ product }) {
 
       {/* 2. Product Details */}
       <div className="flex flex-col flex-1">
-        <Link href={`/product/${item.slug}`} className="block group">
+        <Link href={`/product/${item.slug}`} prefetch={true} className="block group">
           <h3 className="text-[13px] sm:text-[14px] font-medium leading-snug text-neutral-900 group-hover:underline line-clamp-2 mb-1">
             {item.name}
           </h3>
