@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { verifyUserToken } from '@/lib/secureJwt';
 import { logActivity, maskName } from '@/lib/logger';
+import { sendOrderConfirmationEmail, resolveOrderCustomerEmail } from '@/lib/email';
 import connectMongo from '@/lib/mongodb';
 import { ShippingZone, ShippingMethod, ShippingSetting } from '@/lib/models';
 import {
@@ -397,6 +398,11 @@ export async function POST(req) {
     }
 
     const newOrder = { ...data, _id: data.id, orderNumber: data.order_number };
+
+    // Send order confirmation email (fire-and-forget so checkout stays fast)
+    resolveOrderCustomerEmail(supabase, newOrder)
+      .then((customerEmail) => (customerEmail ? sendOrderConfirmationEmail(customerEmail, newOrder) : null))
+      .catch((emailErr) => console.warn('[Orders] Confirmation email warning:', emailErr?.message || emailErr));
 
     await logActivity({
       action: 'ORDER_CREATE',

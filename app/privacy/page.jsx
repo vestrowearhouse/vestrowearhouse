@@ -30,7 +30,7 @@ export default function PrivacyPolicy() {
 
           <section>
             <h2 className="text-base font-bold uppercase tracking-wider text-neutral-900 mb-2">4. Contact & Privacy Requests</h2>
-            <p>For any privacy inquiries or account deletion requests, email us directly at <a href="mailto:support@vestrowearhouse.com" className="font-bold text-neutral-900 underline">support@vestrowearhouse.com</a>.</p>
+            <p>For any privacy inquiries or account deletion requests, email us directly at <a href="mailto:support@vestrowearhouse.shop" className="font-bold text-neutral-900 underline">support@vestrowearhouse.shop</a>.</p>
           </section>
         </div>
       </div>

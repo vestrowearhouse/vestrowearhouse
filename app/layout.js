@@ -24,8 +24,8 @@ const WhatsAppFloatingButton = dynamic(() => import('./components/WhatsAppFloati
 const ServiceWorkerRegister = dynamic(() => import('./components/ServiceWorkerRegister'), { ssr: false });
 const ChunkErrorHandler = dynamic(() => import('./components/ChunkErrorHandler'), { ssr: false });
 
-// Cache the layout for 60 seconds - revalidate on-demand via API
-export const revalidate = 60;
+// Cache the layout for 1 hour - invalidated immediately via revalidateTag('site-settings')
+export const revalidate = 3600;
 
 export async function generateMetadata() {
   const settings = await getCachedSiteSettings().catch(() => null);

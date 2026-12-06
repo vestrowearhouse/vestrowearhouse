@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { verifyUserToken } from '@/lib/secureJwt';
 import { logActivity } from '@/lib/logger';
+import { sendOrderStatusEmail, resolveOrderCustomerEmail } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
 
@@ -108,6 +109,10 @@ export async function POST(request) {
       afterData: { status: 'cancelled' },
       req: request,
     }).catch(() => {});
+
+    resolveOrderCustomerEmail(supabase, updated)
+      .then((customerEmail) => (customerEmail ? sendOrderStatusEmail(customerEmail, updated, 'cancelled') : null))
+      .catch((emailErr) => console.warn('[Orders/Cancel] Email warning:', emailErr?.message || emailErr));
 
     return NextResponse.json({
       success: true,

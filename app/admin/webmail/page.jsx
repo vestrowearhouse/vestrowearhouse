@@ -31,8 +31,8 @@ import {
   Info
 } from 'lucide-react';
 
-const SENDER_EMAIL = 'support@stellarmartbd.com';
-const SENDER_NAME = 'StellarMartBD';
+const SENDER_EMAIL = 'support@vestrowearhouse.shop';
+const SENDER_NAME = 'Vestro Wear House';
 
 const EMAIL_TEMPLATES = [
   {
@@ -46,81 +46,84 @@ const EMAIL_TEMPLATES = [
     id: 'order_update',
     name: 'Order Update',
     icon: '📦',
-    subject: 'Update Regarding Your Order - Stellar Mart BD',
+    subject: 'Update Regarding Your Order - Vestro Wear House',
     body: `Dear Customer,
 
-We are writing to update you on your recent order at Stellar Mart BD.
+We are writing to update you on your recent order at Vestro Wear House.
 
-Your order is currently being processed and prepared for swift dispatch. You will receive an SMS and email notification with tracking details as soon as it is handed over to our courier partner.
+Your order is currently being processed and prepared for swift dispatch. You will receive a notification with tracking details as soon as it is handed over to our courier partner.
 
-If you have any questions or require any changes, please feel free to reply to this email or reach us at support@stellarmartbd.com.
+If you have any questions or require any changes, please feel free to reply to this email or reach us at support@vestrowearhouse.shop.
 
 Warm regards,
 Customer Experience Team
-Stellar Mart BD`
+Vestro Wear House`
   },
   {
     id: 'support_reply',
     name: 'Support Response',
     icon: '💬',
-    subject: 'Response to your Inquiry - Stellar Mart BD',
+    subject: 'Response to your Inquiry - Vestro Wear House',
     body: `Dear Customer,
 
-Thank you for reaching out to Stellar Mart BD Support.
+Thank you for reaching out to Vestro Wear House Support.
 
 Regarding your recent query, we have reviewed your request and would like to inform you that our support team is actively assisting you.
 
 Please let us know if you need any additional information or further assistance. We are always glad to help!
 
 Best regards,
-Stellar Mart BD Support Team`
+Vestro Wear House Support Team`
   },
   {
     id: 'promotional_voucher',
     name: 'Special Offer / Coupon',
     icon: '🎁',
-    subject: 'Special Surprise: Exclusive Discount Voucher Just For You! 🎉',
-    body: `Hello valued shopper,
+    subject: 'Special Drop Offer: Exclusive Voucher Just For You!',
+    body: `Hello valued customer,
 
-Thank you for being a part of the Stellar Mart BD family!
+Thank you for being a part of Vestro Wear House!
 
-As a token of our appreciation, we are delighted to offer you an exclusive discount voucher for your next order on our website:
+As a token of our appreciation, we are delighted to offer you an exclusive discount voucher for your next order:
 
-Coupon Code: SPECIAL10
-Discount: 10% OFF on all qualifying products
+Coupon Code: VESTRO10
+Discount: 10% OFF on qualifying pieces
 
-Visit us today at https://stellarmartbd.com and enjoy premium shopping with the best deals across Bangladesh.
+Shop the latest drop at https://www.vestrowearhouse.shop and enjoy nationwide delivery across Bangladesh.
 
-Happy Shopping,
-The Stellar Mart BD Team`
+Best regards,
+The Vestro Wear House Team`
   },
   {
     id: 'delivery_notice',
     name: 'Delivery Attempt Notice',
     icon: '🚚',
-    subject: 'Delivery Notification for Your Package - Stellar Mart BD',
+    subject: 'Delivery Notification for Your Package - Vestro Wear House',
     body: `Dear Customer,
 
-Our delivery partner is scheduled to attempt delivery for your package today.
+Our delivery partner is scheduled to attempt delivery for your Vestro Wear House package today.
 
 Please ensure someone is available at your delivery address to receive the parcel and complete any pending payment (if Cash on Delivery).
 
-If you need to reschedule or share delivery directions, please reply to this email or contact our hotline directly.
+If you need to reschedule or share delivery directions, please reply to this email or reach out via our Support page.
 
-Thank you for choosing Stellar Mart BD!
+Thank you for choosing Vestro Wear House!
 
 Warm regards,
-Logistics Team, Stellar Mart BD`
+Logistics Team, Vestro Wear House`
   }
 ];
 
 export default function WebmailPage() {
-  // Top-level View Mode: 'inbox' | 'compose'
+  // Top-level View Mode: 'inbox' | 'sent' | 'compose'
   const [currentView, setCurrentView] = useState('inbox');
 
-  // ==================== INBOX STATE ====================
+  // ==================== INBOX & SENT STATE ====================
   const [messages, setMessages] = useState([]);
   const [loadingMessages, setLoadingMessages] = useState(true);
+  const [sentEmails, setSentEmails] = useState([]);
+  const [loadingSent, setLoadingSent] = useState(false);
+  const [selectedSentEmail, setSelectedSentEmail] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'unread' | 'replied'
@@ -130,7 +133,7 @@ export default function WebmailPage() {
   const [processingId, setProcessingId] = useState(null);
   const [toast, setToast] = useState(null);
 
-  // In-App Zoho Reply Modal State
+  // In-App Email Reply Modal State
   const [replyModal, setReplyModal] = useState({
     show: false,
     message: null,
@@ -163,7 +166,7 @@ export default function WebmailPage() {
     if (isManual) setRefreshing(true);
     else setLoadingMessages(true);
     try {
-      const res = await fetch('/api/admin/contact?limit=250');
+      const res = await fetch('/api/admin/contact?limit=100');
       const data = await res.json();
       setMessages(data.messages || []);
     } catch (error) {
@@ -175,9 +178,50 @@ export default function WebmailPage() {
     }
   };
 
+  const [sentLoaded, setSentLoaded] = useState(false);
+
+  // Fetch Sent Emails (loaded lazily when Sent tab is opened)
+  const fetchSentEmails = async (isManual = false) => {
+    if (isManual) setRefreshing(true);
+    else setLoadingSent(true);
+    try {
+      const res = await fetch('/api/webmail/sent?limit=100');
+      const data = await res.json();
+      if (data?.success) {
+        setSentEmails(data.sent || []);
+        setSentLoaded(true);
+      }
+    } catch (error) {
+      console.error('Failed to load sent emails:', error);
+    } finally {
+      setLoadingSent(false);
+      setRefreshing(false);
+    }
+  };
+
   useEffect(() => {
     fetchMessages();
   }, []);
+
+  useEffect(() => {
+    if (currentView === 'sent' && !sentLoaded) {
+      fetchSentEmails();
+    }
+  }, [currentView, sentLoaded]);
+
+  const handleDeleteSent = async (id) => {
+    if (!id) return;
+    try {
+      const res = await fetch(`/api/webmail/sent?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+      if (res.ok) {
+        setSentEmails(prev => prev.filter(s => s.id !== id));
+        if (selectedSentEmail?.id === id) setSelectedSentEmail(null);
+        showToast('Sent email log removed');
+      }
+    } catch {
+      showToast('Failed to remove log', 'error');
+    }
+  };
 
   // Filtered Messages
   const filteredMessages = useMemo(() => {
@@ -265,9 +309,9 @@ export default function WebmailPage() {
   // Open Reply Modal for a Message
   const openReplyModal = (msg) => {
     const customerName = msg.name || 'Valued Customer';
-    const cleanSubject = msg.subject || 'Your inquiry at Stellar Mart BD';
+    const cleanSubject = msg.subject || 'Your inquiry at Vestro Wear House';
     const replySubject = cleanSubject.toLowerCase().startsWith('re:') ? cleanSubject : `Re: ${cleanSubject}`;
-    const initialText = `Dear ${customerName},\n\nThank you for reaching out to Stellar Mart BD Support.\n\n\n\nWarm regards,\nCustomer Support Team\nStellar Mart BD`;
+    const initialText = `Dear ${customerName},\n\nThank you for reaching out to Vestro Wear House Support.\n\n\n\nWarm regards,\nCustomer Support Team\nVestro Wear House`;
 
     setReplyModal({
       show: true,
@@ -288,22 +332,22 @@ export default function WebmailPage() {
     if (type === 'solved') {
       setReplyModal(prev => ({
         ...prev,
-        replyText: `Dear ${name},\n\nThank you for reaching out to Stellar Mart BD. We have reviewed your inquiry and have resolved the matter.\n\nIf you have any further questions or need additional support, please feel free to reply to this email anytime.\n\nWarm regards,\nCustomer Support Team\nStellar Mart BD`
+        replyText: `Dear ${name},\n\nThank you for reaching out to Vestro Wear House. We have reviewed your inquiry and have resolved the matter.\n\nIf you have any further questions or need additional support, please feel free to reply to this email anytime.\n\nWarm regards,\nCustomer Support Team\nVestro Wear House`
       }));
     } else if (type === 'order') {
       setReplyModal(prev => ({
         ...prev,
-        replyText: `Dear ${name},\n\nThank you for getting in touch regarding your order inquiry. Our fulfillment and logistics team is currently reviewing your order status and will provide a detailed update shortly.\n\nThank you for your patience and for shopping with Stellar Mart BD.\n\nWarm regards,\nCustomer Support Team\nStellar Mart BD`
+        replyText: `Dear ${name},\n\nThank you for getting in touch regarding your order inquiry. Our fulfillment and logistics team is currently reviewing your order status and will provide a detailed update shortly.\n\nThank you for your patience and for shopping with Vestro Wear House.\n\nWarm regards,\nCustomer Support Team\nVestro Wear House`
       }));
     } else if (type === 'details') {
       setReplyModal(prev => ({
         ...prev,
-        replyText: `Dear ${name},\n\nThank you for reaching out to us. To assist you as quickly and accurately as possible, could you kindly reply to this email with your order number or registered phone number?\n\nLooking forward to hearing from you.\n\nWarm regards,\nCustomer Support Team\nStellar Mart BD`
+        replyText: `Dear ${name},\n\nThank you for reaching out to us. To assist you as quickly and accurately as possible, could you kindly reply to this email with your order number or registered phone number?\n\nLooking forward to hearing from you.\n\nWarm regards,\nCustomer Support Team\nVestro Wear House`
       }));
     }
   };
 
-  // Send Reply via Zoho SMTP
+  // Send Reply via Resend
   const handleSendReply = async (e) => {
     e.preventDefault();
     if (!replyModal.to || !replyModal.subject || !replyModal.replyText) return;
@@ -336,23 +380,28 @@ export default function WebmailPage() {
           to: replyModal.to.trim(),
           subject: replyModal.subject.trim(),
           message: formattedHtml,
-          plainText: replyModal.replyText
+          plainText: replyModal.replyText,
+          relatedMessageId: origMsg?.id || '',
         })
       });
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to dispatch email via Zoho');
+        throw new Error(data.error || 'Failed to dispatch email');
+      }
+
+      if (data?.sentEmail) {
+        setSentEmails(prev => [data.sentEmail, ...prev]);
       }
 
       if (origMsg?.id) {
         await handleStatusUpdate(origMsg.id, 'replied');
       }
 
-      showToast(`Reply sent to ${replyModal.to} via Zoho Mail!`);
+      showToast(`Reply sent to ${replyModal.to}!`);
       setReplyModal({ show: false, message: null, to: '', subject: '', replyText: '', sending: false, error: '' });
     } catch (err) {
-      console.error('Zoho reply error:', err);
+      console.error('Email reply error:', err);
       setReplyModal(prev => ({
         ...prev,
         sending: false,
@@ -407,8 +456,12 @@ export default function WebmailPage() {
         throw new Error(data.error || 'Failed to dispatch email');
       }
 
+      if (data?.sentEmail) {
+        setSentEmails(prev => [data.sentEmail, ...prev]);
+      }
+
       setSendStatus('success');
-      setSendSuccessMessage(`Email sent successfully to ${formData.to} via Zoho Mail!`);
+      setSendSuccessMessage(`Email sent successfully to ${formData.to}!`);
       setFormData({ to: '', subject: '', message: '' });
       setComposeMode('compose');
 
@@ -442,14 +495,14 @@ export default function WebmailPage() {
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/15 backdrop-blur-md rounded-full text-xs font-semibold tracking-wide uppercase">
               <Sparkles className="w-3.5 h-3.5 text-yellow-300" />
-              Zoho Mail Connected (100% Free Integration)
+              Resend Email Engine Active
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight flex items-center gap-3">
               <Mail className="w-7 h-7 text-sky-300" />
-              Webmail Hub & Inbox
+              Vestro Email Hub & Inbox
             </h1>
             <p className="text-neutral-400 text-sm sm:text-base max-w-2xl font-light">
-              আপনার ওয়েবসাইটের ইনবক্স থেকে সরাসরি কাস্টমারদের ইনকামিং মেসেজ পড়ুন এবং জোহো মেইল (<span className="font-semibold text-white">{SENDER_EMAIL}</span>) দিয়ে ফ্রি-তে সরাসরি রিপ্লাই দিন।
+              আপনার ওয়েবসাইটের ইনবক্স থেকে কাস্টমারদের মেসেজ পড়ুন এবং <span className="font-semibold text-white">{SENDER_EMAIL}</span> (Resend) দিয়ে সরাসরি রিপ্লাই পাঠান।
             </p>
           </div>
 
@@ -460,34 +513,33 @@ export default function WebmailPage() {
               <span>{SENDER_EMAIL}</span>
             </div>
 
-            {/* Direct Open Zoho Mail Link */}
             <Link
-              href="https://mail.zoho.com"
+              href="https://resend.com/emails"
               target="_blank"
               rel="noopener noreferrer"
               className="px-4 py-2.5 bg-white text-black hover:bg-neutral-200 active:scale-95 rounded-2xl font-bold text-xs shadow-md transition-all flex items-center gap-1.5"
             >
               <ExternalLink className="w-3.5 h-3.5" />
-              <span>Open Zoho.com</span>
+              <span>Resend Dashboard</span>
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Main Mode Navigation (Inbox vs Compose) */}
-      <div className="flex items-center justify-between bg-white p-2 rounded-2xl border border-gray-200/80 shadow-sm">
-        <div className="inline-flex gap-1.5 w-full sm:w-auto">
+      {/* Main Mode Navigation (Inbox vs Sent vs Compose) */}
+      <div className="flex items-center justify-between bg-white p-2 rounded-2xl border border-gray-200/80 shadow-sm gap-2">
+        <div className="inline-flex flex-wrap gap-1.5 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setCurrentView('inbox')}
-            className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all ${
+            className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all ${
               currentView === 'inbox'
                 ? 'bg-black text-white shadow-sm'
                 : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
             }`}
           >
             <Inbox className="w-4 h-4" />
-            <span>📥 Inbox (ইনবক্স)</span>
+            <span>📥 Inbox</span>
             {unreadCount > 0 && (
               <span className={`px-2 py-0.5 rounded-full text-xs font-black ${
                 currentView === 'inbox' ? 'bg-white text-black' : 'bg-rose-500 text-white'
@@ -499,22 +551,35 @@ export default function WebmailPage() {
 
           <button
             type="button"
+            onClick={() => setCurrentView('sent')}
+            className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all ${
+              currentView === 'sent'
+                ? 'bg-black text-white shadow-sm'
+                : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+            }`}
+          >
+            <MailCheck className="w-4 h-4" />
+            <span>✉️ Sent{sentLoaded ? ` (${sentEmails.length})` : ''}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setCurrentView('compose')}
-            className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all ${
+            className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all ${
               currentView === 'compose'
                 ? 'bg-black text-white shadow-sm'
                 : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
             }`}
           >
             <Send className="w-4 h-4" />
-            <span>📤 Compose & Send (মেইল পাঠান)</span>
+            <span>📤 Compose</span>
           </button>
         </div>
 
-        {currentView === 'inbox' && (
+        {(currentView === 'inbox' || currentView === 'sent') && (
           <button
             type="button"
-            onClick={() => fetchMessages(true)}
+            onClick={() => (currentView === 'inbox' ? fetchMessages(true) : fetchSentEmails(true))}
             disabled={refreshing}
             className="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 active:scale-95 transition-all disabled:opacity-50"
           >
@@ -556,7 +621,7 @@ export default function WebmailPage() {
                 <CheckCircle2 className="w-6 h-6" />
               </div>
               <div>
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Replied via Zoho</p>
+                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">Replied</p>
                 <h3 className="text-2xl font-black text-emerald-600 mt-0.5">{repliedCount}</h3>
               </div>
             </div>
@@ -689,6 +754,14 @@ export default function WebmailPage() {
                               </span>
                             )}
 
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
+                              msg.source === 'inbound_email'
+                                ? 'bg-sky-50 text-sky-700 border-sky-200'
+                                : 'bg-neutral-100 text-neutral-600 border-neutral-200'
+                            }`}>
+                              {msg.source === 'inbound_email' ? 'Email' : 'Contact Form'}
+                            </span>
+
                             <span className="text-[11px] text-gray-400 ml-auto">
                               {msg.created_at ? new Date(msg.created_at).toLocaleDateString('en-US', {
                                 month: 'short',
@@ -735,15 +808,15 @@ export default function WebmailPage() {
                           <span>View</span>
                         </button>
 
-                        {/* Reply via Zoho Mail Modal Trigger */}
+                        {/* Reply via Email Modal Trigger */}
                         <button
                           type="button"
                           onClick={() => openReplyModal(msg)}
                           className="px-3.5 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-black border border-neutral-200 text-xs font-bold transition-all active:scale-95 flex items-center gap-1.5"
-                          title="Send Reply via Zoho Mail"
+                          title="Send Reply via Email"
                         >
                           <CornerUpLeft className="w-3.5 h-3.5 text-black" />
-                          <span>Reply via Zoho</span>
+                          <span>Reply</span>
                         </button>
 
                         {/* Mark Read/Replied Toggle */}
@@ -784,25 +857,118 @@ export default function WebmailPage() {
               </div>
               <div className="space-y-1">
                 <h4 className="text-sm font-extrabold text-black">
-                  How incoming messages work (100% Free Forever)
+                  ওয়েবসাইটের ভেতরেই মেইল আনা ও পাঠানো (Vestro Inbound + Resend)
                 </h4>
                 <p className="text-xs text-neutral-600 leading-relaxed max-w-3xl">
-                  ১. আপনার ওয়েবসাইটের Contact Form এবং যেকোনো কাস্টমার ইনকোয়ারি সরাসরি এই ইনবক্সে জমা হয়।<br/>
-                  ২. আপনি এখান থেকেই <strong className="text-black">Reply via Zoho</strong> বাটনে ক্লিক করে সরাসরি <code className="bg-white/80 px-1 py-0.5 rounded text-black font-mono text-[11px] font-bold">support@stellarmartbd.com</code> থেকে ফ্রি-তে গ্রাহককে রিপ্লাই পাঠাতে পারবেন।<br/>
-                  ৩. এছাড়াও যদি সরাসরি Zoho-তে আসা মেইল অটোমেটিক এখানে আনতে চান, Zoho Mail Settings &gt; Email Forwarding থেকে আপনার ইনবাউন্ড ওয়েবহুকে <code className="bg-white/80 px-1 py-0.5 rounded text-black font-mono text-[11px]">https://www.stellarmartbd.com/api/webhooks/inbound-email</code> ফরওয়ার্ড করতে পারেন।
+                  ১. ওয়েবসাইটের Contact Form ও ইনকামিং ইমেইল সরাসরি উপরের <strong className="text-black">Inbox</strong>-এ জমা হয়; এখান থেকেই <strong className="text-black">Reply</strong> বা <strong className="text-black">Compose</strong> করে মেইল পাঠাতে পারবেন এবং <strong className="text-black">Sent</strong> ট্যাবে পাঠানো সব মেইল সেভ থাকবে।<br/>
+                  ২. কাস্টমার সরাসরি <code className="bg-white/80 px-1 py-0.5 rounded text-black font-mono text-[11px] font-bold">support@vestrowearhouse.shop</code>-এ মেইল করলে তা এই Inbox-এ আনতে Resend Dashboard → Receiving / Webhooks (<code className="bg-white/80 px-1 py-0.5 rounded text-black font-mono text-[11px]">email.received</code>) অথবা Cloudflare Email Routing Worker-এ নিচের Webhook URL বসান:
                 </p>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <code className="bg-white border border-neutral-200 px-2.5 py-1 rounded-lg text-black font-mono text-[11px] font-bold">
+                    https://www.vestrowearhouse.shop/api/webhooks/inbound-email
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy('https://www.vestrowearhouse.shop/api/webhooks/inbound-email', 'webhook-url')}
+                    className="px-2.5 py-1 bg-white hover:bg-neutral-100 border border-neutral-200 rounded-lg text-[11px] font-bold text-black flex items-center gap-1"
+                  >
+                    {copiedId === 'webhook-url' ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                    <span>{copiedId === 'webhook-url' ? 'Copied' : 'Copy Webhook'}</span>
+                  </button>
+                </div>
               </div>
             </div>
 
             <Link
-              href="https://mail.zoho.com"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/admin/contact"
               className="px-4 py-2 bg-black hover:bg-neutral-800 text-white text-xs font-bold rounded-xl shadow-sm shrink-0 flex items-center gap-1.5 transition-all"
             >
-              <span>Zoho Mail Login</span>
+              <span>Contact Inbox</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </Link>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================= */}
+      {/* ======================== VIEW: SENT ===================== */}
+      {/* ========================================================= */}
+      {currentView === 'sent' && (
+        <div className="space-y-6 animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+            {loadingSent ? (
+              <div className="py-20 flex flex-col items-center justify-center gap-3">
+                <Loader2 className="w-8 h-8 text-black animate-spin" />
+                <p className="text-sm font-semibold text-gray-500">Loading sent emails...</p>
+              </div>
+            ) : sentEmails.length === 0 ? (
+              <div className="py-16 px-4 text-center">
+                <div className="w-16 h-16 rounded-full bg-neutral-100 text-black flex items-center justify-center mx-auto mb-3">
+                  <Send className="w-7 h-7" />
+                </div>
+                <h3 className="text-base font-bold text-gray-800">No Sent Emails Yet</h3>
+                <p className="text-xs text-gray-500 max-w-md mx-auto mt-1">
+                  Emails you send from Compose or Reply will appear here so you can track every customer conversation.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setCurrentView('compose')}
+                  className="mt-4 px-5 py-2.5 bg-black hover:bg-neutral-800 text-white rounded-xl text-xs font-bold"
+                >
+                  Compose New Email
+                </button>
+              </div>
+            ) : (
+              <div className="divide-y divide-gray-100">
+                {sentEmails.map((item) => (
+                  <div
+                    key={item.id}
+                    className="p-4 sm:p-5 hover:bg-neutral-50 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  >
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800">
+                          Sent
+                        </span>
+                        <span className="font-mono text-xs font-bold text-gray-900 truncate">
+                          To: {item.to}
+                        </span>
+                        <span className="text-[11px] text-gray-400 ml-auto">
+                          {item.created_at
+                            ? new Date(item.created_at).toLocaleDateString('en-US', {
+                                month: 'short',
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })
+                            : ''}
+                        </span>
+                      </div>
+                      <h4 className="text-xs sm:text-sm font-bold text-gray-800 truncate">{item.subject}</h4>
+                      <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">{item.text}</p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedSentEmail(item)}
+                        className="px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold flex items-center gap-1.5"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>View</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteSent(item.id)}
+                        className="p-2 rounded-xl hover:bg-rose-50 text-gray-400 hover:text-rose-600 transition-colors"
+                        title="Delete log"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -961,7 +1127,7 @@ export default function WebmailPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-gray-100">
                   <div className="flex items-center gap-2 text-xs text-gray-500">
                     <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                    <span>Protected by TLS/SSL SMTP via Zoho Mail</span>
+                    <span>Dispatched securely via Resend API</span>
                   </div>
 
                   <div className="flex items-center gap-3">
@@ -981,7 +1147,7 @@ export default function WebmailPage() {
                       {sendStatus === 'sending' ? (
                         <>
                           <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>Sending via Zoho...</span>
+                          <span>Sending Email...</span>
                         </>
                       ) : (
                         <>
@@ -1000,12 +1166,12 @@ export default function WebmailPage() {
                   {/* Preview Email Header */}
                   <div className="bg-[#141414] p-6 text-white text-left flex items-center gap-3">
                     <img
-                      src="/icons/icon-192x192.png"
-                      alt="Stellar Mart BD"
+                      src="/vestro-logo-dark.png"
+                      alt="Vestro Wear House"
                       className="w-11 h-11 rounded-xl bg-white p-0.5 object-contain border border-white/40 shadow-sm"
                     />
                     <div>
-                      <h3 className="text-xl font-black tracking-tight m-0">Stellar Mart BD</h3>
+                      <h3 className="text-xl font-black tracking-tight m-0">Vestro Wear House</h3>
                       <p className="text-xs text-neutral-400 font-light mt-0.5">Customer Care & Support</p>
                     </div>
                   </div>
@@ -1025,7 +1191,7 @@ export default function WebmailPage() {
                   {/* Preview Footer */}
                   <div className="p-4 bg-gray-50 border-t border-gray-100 text-center text-xs text-gray-500">
                     <p className="m-0 font-medium">This email was sent from {SENDER_NAME} ({SENDER_EMAIL})</p>
-                    <p className="text-[11px] text-gray-400 mt-1">Dhaka, Bangladesh • stellarmartbd.com</p>
+                    <p className="text-[11px] text-gray-400 mt-1">Dhaka, Bangladesh • vestrowearhouse.shop</p>
                   </div>
                 </div>
 
@@ -1138,7 +1304,7 @@ export default function WebmailPage() {
                   className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-black hover:bg-neutral-800 active:scale-95 text-white text-xs font-bold shadow-md transition-all"
                 >
                   <CornerUpLeft className="w-3.5 h-3.5" />
-                  <span>Reply via Zoho Mail</span>
+                  <span>Reply via Email</span>
                 </button>
               </div>
             </div>
@@ -1147,7 +1313,7 @@ export default function WebmailPage() {
       )}
 
       {/* ========================================================= */}
-      {/* ================= MODAL: ZOHO IN-APP REPLY ============== */}
+      {/* ================= MODAL: EMAIL IN-APP REPLY ============= */}
       {/* ========================================================= */}
       {replyModal.show && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200 overflow-y-auto">
@@ -1157,7 +1323,7 @@ export default function WebmailPage() {
               <div className="space-y-1">
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-neutral-100 text-black text-[11px] font-bold">
                   <Sparkles className="w-3 h-3 text-black" />
-                  Zoho Mail Dispatch
+                  Vestro Mail Dispatch (Resend)
                 </div>
                 <h3 className="font-extrabold text-lg text-gray-900 flex items-center gap-2">
                   <span>Reply to {replyModal.message?.name || 'Customer'}</span>
@@ -1282,7 +1448,7 @@ export default function WebmailPage() {
                   {replyModal.sending ? (
                     <>
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Sending via Zoho...</span>
+                      <span>Sending Email...</span>
                     </>
                   ) : (
                     <>
@@ -1293,6 +1459,63 @@ export default function WebmailPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================= */}
+      {/* =============== MODAL: SENT EMAIL VIEWER ================ */}
+      {/* ========================================================= */}
+      {selectedSentEmail && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-2xl border border-gray-100 space-y-4 max-h-[90vh] flex flex-col">
+            <div className="flex items-start justify-between border-b border-gray-100 pb-4">
+              <div>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-100 text-emerald-800">
+                  Sent via Resend
+                </span>
+                <h3 className="font-extrabold text-base text-gray-900 mt-1.5">{selectedSentEmail.subject}</h3>
+                <p className="text-xs text-gray-500 font-mono mt-0.5">To: {selectedSentEmail.to}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedSentEmail(null)}
+                className="p-1.5 rounded-xl hover:bg-gray-100 text-gray-400 hover:text-gray-700"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="bg-gray-50 p-4 rounded-2xl text-xs text-gray-600 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div><strong>From:</strong> {selectedSentEmail.from}</div>
+              <div><strong>Sent By:</strong> {selectedSentEmail.sentBy || 'admin'}</div>
+              <div><strong>Time:</strong> {selectedSentEmail.created_at ? new Date(selectedSentEmail.created_at).toLocaleString() : 'N/A'}</div>
+              {selectedSentEmail.messageId && <div className="truncate"><strong>Message ID:</strong> {selectedSentEmail.messageId}</div>}
+            </div>
+            <div className="bg-gray-50/70 p-5 rounded-2xl text-sm text-gray-800 whitespace-pre-wrap leading-relaxed border border-gray-200/60 overflow-y-auto flex-1">
+              {selectedSentEmail.text}
+            </div>
+            <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
+              <button
+                type="button"
+                onClick={() => {
+                  const recipient = selectedSentEmail.to;
+                  const subj = selectedSentEmail.subject;
+                  setSelectedSentEmail(null);
+                  setFormData({ to: recipient, subject: subj, message: '' });
+                  setCurrentView('compose');
+                }}
+                className="px-4 py-2 rounded-xl bg-black text-white text-xs font-bold"
+              >
+                Email Again
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedSentEmail(null)}
+                className="px-4 py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-700"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -40,7 +40,7 @@ export default function ContactPage() {
   const [deleteModal, setDeleteModal] = useState({ show: false, message: null });
   const [processingId, setProcessingId] = useState(null);
 
-  // In-App Zoho Reply Modal State
+  // In-App Email Reply Modal State
   const [replyModal, setReplyModal] = useState({
     show: false,
     message: null,
@@ -132,7 +132,7 @@ export default function ContactPage() {
     }
   };
 
-  // Open In-App Zoho Reply Modal
+  // Open In-App Email Reply Modal
   const openReplyModal = (msg) => {
     const customerName = msg.name || 'Valued Customer';
     const cleanSubject = msg.subject || 'Your inquiry at Vestro Wear House';
@@ -173,7 +173,7 @@ export default function ContactPage() {
     }
   };
 
-  // Send Reply via Zoho
+  // Send Reply via Vestro Email (Resend)
   const handleSendReply = async (e) => {
     e.preventDefault();
     if (!replyModal.to || !replyModal.subject || !replyModal.replyText) return;
@@ -212,16 +212,16 @@ export default function ContactPage() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to dispatch email via Zoho');
+        throw new Error(data.error || 'Failed to dispatch email reply');
       }
 
       // Automatically update message status to 'replied'
       await handleStatusUpdate(origMsg.id, 'replied');
 
-      showToast(`Reply sent to ${replyModal.to} via Zoho Mail!`);
+      showToast(`Reply sent to ${replyModal.to}!`);
       setReplyModal({ show: false, message: null, to: '', subject: '', replyText: '', sending: false, error: '' });
     } catch (err) {
-      console.error('Zoho reply error:', err);
+      console.error('Email reply error:', err);
       setReplyModal(prev => ({
         ...prev,
         sending: false,
@@ -318,7 +318,7 @@ export default function ContactPage() {
             </div>
             <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-wider">Contact Messages & Feedback</h1>
             <p className="text-neutral-400 text-xs sm:text-sm max-w-3xl">
-              Review shopper inquiries and support tickets. Reply to customers directly from this panel using Zoho Mail.
+              Review shopper inquiries and support tickets. Reply to customers directly via Vestro Email (Resend).
             </p>
           </div>
 
@@ -345,7 +345,7 @@ export default function ContactPage() {
               className="px-5 py-3 bg-white text-black hover:bg-neutral-200 active:scale-95 rounded-xl font-bold uppercase tracking-wider text-xs shadow-sm transition-all duration-150 flex items-center gap-1.5"
             >
               <Mail className="w-4 h-4" />
-              <span>Webmail Hub (Zoho)</span>
+              <span>Vestro Webmail Hub</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -415,7 +415,7 @@ export default function ContactPage() {
             <span className="text-2xl sm:text-3xl font-black text-emerald-600">{metrics.replied}</span>
             <span className="text-xs font-medium text-neutral-400">completed</span>
           </div>
-          <p className="text-xs text-neutral-500 mt-1">Direct replies dispatched via Zoho</p>
+          <p className="text-xs text-neutral-500 mt-1">Direct replies dispatched via email</p>
         </div>
       </div>
 
@@ -597,11 +597,11 @@ export default function ContactPage() {
                             <Eye className="w-4 h-4" />
                           </button>
 
-                          {/* Reply via Zoho Modal Button */}
+                          {/* Reply via Email Modal Button */}
                           <button
                             onClick={() => openReplyModal(msg)}
                             className="p-2 text-neutral-500 hover:text-black hover:bg-neutral-100 rounded-xl transition-all group-hover:scale-105"
-                            title="Reply via Zoho Mail"
+                            title="Reply via Email"
                           >
                             <Send className="w-4 h-4 text-black" />
                           </button>
@@ -718,7 +718,7 @@ export default function ContactPage() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  {/* Reply via Zoho Mail Button */}
+                  {/* Reply via Email Button */}
                   <button
                     onClick={() => {
                       const msg = selectedMessage;
@@ -727,7 +727,7 @@ export default function ContactPage() {
                     }}
                     className="px-5 py-2.5 bg-black hover:bg-neutral-800 active:scale-95 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all shadow-sm flex items-center gap-2"
                   >
-                    <Send className="w-4 h-4" /> Reply via Zoho Mail
+                    <Send className="w-4 h-4" /> Reply via Email
                   </button>
                   <button
                     onClick={() => {
@@ -747,7 +747,7 @@ export default function ContactPage() {
         </div>
       )}
 
-      {/* In-App Zoho Mail Reply Modal */}
+      {/* In-App Email Reply Modal */}
       {replyModal.show && replyModal.message && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden border border-neutral-200 max-h-[92vh] flex flex-col">
@@ -758,7 +758,7 @@ export default function ContactPage() {
                   <Send className="w-4 h-4 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm uppercase tracking-wider">Reply via Zoho Mail</h3>
+                  <h3 className="font-bold text-sm uppercase tracking-wider">Reply via Vestro Email</h3>
                   <p className="text-xs text-neutral-400">Send direct response to {replyModal.message.name || replyModal.to}</p>
                 </div>
               </div>
@@ -771,7 +771,7 @@ export default function ContactPage() {
             </div>
 
             {/* Scrollable Form Body */}
-            <form id="zoho-reply-form" onSubmit={handleSendReply} className="p-6 overflow-y-auto space-y-4">
+            <form id="vestro-reply-form" onSubmit={handleSendReply} className="p-6 overflow-y-auto space-y-4">
               {/* Error Notice */}
               {replyModal.error && (
                 <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 flex items-start gap-2">
@@ -869,7 +869,7 @@ export default function ContactPage() {
             <div className="px-6 py-4 bg-neutral-50 border-t border-neutral-200 flex items-center justify-between gap-3 shrink-0">
               <span className="text-[11px] text-neutral-400 flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                Sent via official Zoho SMTP
+                Dispatched via Resend (Vestro Mail)
               </span>
 
               <div className="flex items-center gap-2">
@@ -882,7 +882,7 @@ export default function ContactPage() {
                 </button>
                 <button
                   type="submit"
-                  form="zoho-reply-form"
+                  form="vestro-reply-form"
                   disabled={replyModal.sending || !replyModal.replyText || !replyModal.to}
                   className="px-5 py-2 bg-black hover:bg-neutral-800 active:scale-95 text-white rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 disabled:opacity-50"
                 >
@@ -894,7 +894,7 @@ export default function ContactPage() {
                   ) : (
                     <>
                       <Send className="w-3.5 h-3.5" />
-                      <span>Send Reply via Zoho</span>
+                      <span>Send Reply</span>
                     </>
                   )}
                 </button>

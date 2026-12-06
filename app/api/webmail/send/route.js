@@ -1,68 +1,94 @@
 import { NextResponse } from 'next/server';
 import { verifyAdminToken } from '@/lib/secureJwt';
-import { sendZohoEmail, getZohoConfig } from '@/lib/zohoMail';
+import { sendAdminWebmailEmail } from '@/lib/email';
+import connectMongo from '@/lib/mongodb';
+import { SentEmail } from '@/lib/models';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request) {
   try {
-    // 1. Verify Authentication
-    if (!(await verifyAdminToken(request))) {
+    const admin = await verifyAdminToken(request);
+    if (!admin) {
       return NextResponse.json({ error: 'Unauthorized. Admin access required.' }, { status: 401 });
     }
 
-    // 2. Parse Request Body
-    const data = await request.json();
-    const { to, subject, message, plainText } = data;
+    const data = await request.json().catch(() => ({}));
+    const { to, subject, message, plainText, relatedMessageId } = data;
 
     if (!to || !subject || !message) {
       return NextResponse.json({ error: 'Missing required fields: to, subject, message.' }, { status: 400 });
     }
 
-    // Basic email validation
+    const cleanTo = String(to).trim();
+    const cleanSubject = String(subject).trim();
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(to.trim())) {
+    if (!emailRegex.test(cleanTo)) {
       return NextResponse.json({ error: 'Invalid recipient email address format.' }, { status: 400 });
     }
 
-    // 3. Check Zoho Configuration
-    const config = await getZohoConfig();
-    if (!config.isConfigured) {
-      return NextResponse.json({
-        error: 'Zoho Mail is not configured yet. Please configure your Zoho email and App Password in Admin Settings.',
-        code: 'NOT_CONFIGURED'
-      }, { status: 400 });
-    }
-
-    // 4. Send Email via Zoho Mail Transporter
-    const result = await sendZohoEmail({
-      to: to.trim(),
-      subject: subject.trim(),
+    const result = await sendAdminWebmailEmail({
+      to: cleanTo,
+      subject: cleanSubject,
       message,
-      plainText
+      plainText,
     });
+
+    let savedRecord = null;
+    try {
+      await connectMongo();
+      const strippedText =
+        typeof plainText === 'string' && plainText.trim()
+          ? plainText.trim()
+          : String(message || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      const created = await SentEmail.create({
+        to: cleanTo.toLowerCase(),
+        from: result.from || 'support@vestrowearhouse.shop',
+        subject: cleanSubject.slice(0, 240),
+        text: strippedText.slice(0, 20000),
+        html: String(message || '').slice(0, 40000),
+        messageId: result.messageId || '',
+        relatedMessageId: String(relatedMessageId || ''),
+        sentBy: admin.username || admin.email || 'admin',
+        status: 'sent',
+      });
+      savedRecord = {
+        id: String(created._id),
+        to: created.to,
+        from: created.from,
+        subject: created.subject,
+        text: created.text,
+        messageId: created.messageId,
+        sentBy: created.sentBy,
+        status: created.status,
+        created_at: created.createdAt ? new Date(created.createdAt).toISOString() : new Date().toISOString(),
+      };
+    } catch (dbErr) {
+      console.warn('[Webmail] SentEmail log warning:', dbErr?.message || dbErr);
+    }
 
     return NextResponse.json({
       success: true,
       messageId: result.messageId,
       from: result.from,
-      message: `Email dispatched successfully to ${to} via Zoho Mail.`
-    }, { status: 200 });
-
+      sentEmail: savedRecord,
+      message: `Email dispatched successfully to ${cleanTo} via Vestro Mail (Resend).`,
+    });
   } catch (error) {
-    console.error('Zoho Webmail Send Error:', error);
+    console.error('[Webmail] Send error:', error);
 
-    let clientMessage = error.message || 'Failed to send email. Please check your credentials.';
-
-    if (error.responseCode === 535 || error.message?.includes('535') || error.message?.includes('Authentication Failed')) {
-      clientMessage = 'Zoho SMTP authentication failed. If 2FA is enabled or your account is restricted, you must use an Application-Specific Password (App Password) from accounts.zoho.com > Security > App Passwords instead of your account password.';
-    } else if (error.responseCode === 553 || error.message?.includes('553') || error.message?.includes('Relaying disallowed')) {
-      clientMessage = 'Zoho Mail returned 553 Relaying disallowed: Sender email address must match the authenticated Zoho account.';
+    let clientMessage = error.message || 'Failed to send email. Please check your Resend configuration.';
+    if (error.message?.includes('RESEND_API_KEY')) {
+      clientMessage = 'Resend API key is missing. Set RESEND_API_KEY in environment variables.';
     }
 
-    return NextResponse.json({
-      error: clientMessage,
-      raw: error.message
-    }, { status: 500 });
+    return NextResponse.json(
+      {
+        error: clientMessage,
+        raw: error.message,
+      },
+      { status: 500 }
+    );
   }
 }

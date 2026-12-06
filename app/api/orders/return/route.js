@@ -4,6 +4,7 @@ import { getSupabaseAdmin } from '@/lib/supabase';
 import { verifyUserToken } from '@/lib/secureJwt';
 import connectMongo from '@/lib/mongodb';
 import { ReturnRequest, ShippingSetting } from '@/lib/models';
+import { sendReturnConfirmationEmail, resolveOrderCustomerEmail } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
 
@@ -166,6 +167,19 @@ export async function POST(request) {
         },
       ],
     });
+
+    resolveOrderCustomerEmail(supabase, order)
+      .then((customerEmail) =>
+        customerEmail
+          ? sendReturnConfirmationEmail(customerEmail, {
+              returnNumber: doc.return_number,
+              orderNumber: doc.order_number,
+              customerName: doc.customer_name,
+              reason: doc.reason,
+            })
+          : null
+      )
+      .catch((emailErr) => console.warn('[Orders/Return] Email warning:', emailErr?.message || emailErr));
 
     return NextResponse.json(
       {

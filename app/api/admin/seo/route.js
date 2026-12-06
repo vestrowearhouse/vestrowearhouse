@@ -102,6 +102,7 @@ export async function POST(request) {
     if (action === 'generate_sitemap') {
       const counts = await getSitemapCounts(supabase);
       try {
+        revalidateTag('sitemap');
         revalidatePath('/sitemap.xml');
       } catch {}
       await autoPurgeAffected({ entityType: 'seo', reason: 'seo_sitemap_refresh', request }).catch(() => {});

@@ -12,8 +12,8 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'Vestro Wear House',
-  url: 'https://www.vestrowearhouse.com',
-  logo: 'https://www.vestrowearhouse.com/logo.png',
+  url: 'https://www.vestrowearhouse.shop',
+  logo: 'https://www.vestrowearhouse.shop/vestro-logo-dark.png',
   description: 'Premium Fashion & Urban Streetwear Destination in Bangladesh.',
   address: {
     '@type': 'PostalAddress',
@@ -23,7 +23,7 @@ const jsonLd = {
   contactPoint: {
     '@type': 'ContactPoint',
     contactType: 'customer service',
-    email: 'support@vestrowearhouse.com',
+    email: 'support@vestrowearhouse.shop',
     telephone: '+880 1345-447500',
     availableLanguage: ['English', 'Bengali'],
   },

@@ -26,7 +26,7 @@ export default function TermsOfService() {
 
           <section>
             <h2 className="text-base font-bold uppercase tracking-wider text-neutral-900 mb-2">4. Support Inquiries</h2>
-            <p>For any inquiries regarding terms or orders, contact us at <a href="mailto:support@vestrowearhouse.com" className="font-bold text-neutral-900 underline">support@vestrowearhouse.com</a>.</p>
+            <p>For any inquiries regarding terms or orders, contact us at <a href="mailto:support@vestrowearhouse.shop" className="font-bold text-neutral-900 underline">support@vestrowearhouse.shop</a>.</p>
           </section>
         </div>
       </div>

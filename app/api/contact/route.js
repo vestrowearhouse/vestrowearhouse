@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import connectMongo from '@/lib/mongodb';
 import { ContactMessage } from '@/lib/models';
+import { sendContactConfirmationEmail } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,6 +43,12 @@ export async function POST(request) {
       status: 'unread',
       source: 'contact_form',
     });
+
+    if (email) {
+      sendContactConfirmationEmail(email, { name, subject }).catch((emailErr) =>
+        console.warn('[Contact] Confirmation email warning:', emailErr?.message || emailErr)
+      );
+    }
 
     return NextResponse.json(
       {

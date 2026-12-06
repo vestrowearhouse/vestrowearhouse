@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { verifyAdminToken } from '@/lib/secureJwt';
 import { logActivity } from '@/lib/logger';
 import { adminSupabase } from '@/lib/dbExplorer';
+import { sendOrderStatusEmail, resolveOrderCustomerEmail } from '@/lib/email';
 
 export const dynamic = 'force-dynamic';
 
@@ -96,6 +97,13 @@ export async function PATCH(request) {
       .single();
 
     if (error) throw error;
+
+    // Notify customer via email when order status changes
+    if (updateData.status && String(updateData.status).toLowerCase() !== String(beforeOrder?.status || '').toLowerCase()) {
+      resolveOrderCustomerEmail(supabase, data)
+        .then((customerEmail) => (customerEmail ? sendOrderStatusEmail(customerEmail, data, updateData.status) : null))
+        .catch((emailErr) => console.warn('[AdminOrders] Status email warning:', emailErr?.message || emailErr));
+    }
 
     await logActivity({
       action: 'ORDER_UPDATE',

@@ -2,7 +2,7 @@ import connectMongo from '@/lib/mongodb';
 import { SiteConfig } from '@/lib/models';
 import { SITE_URL } from '@/lib/siteSettings';
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 function parseRobotsRules(rawText) {
   const lines = String(rawText || '').split(/\r?\n/);

@@ -28,26 +28,26 @@ export async function POST(request) {
       );
     }
 
-    // Send a test email
     await sendEmail(
       email,
-      '✅ StellarMartBD Email Test',
+      'Vestro Wear House Email Test',
       `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-        <h1 style="color: #4f46e5;">Email Test Successful! 🎉</h1>
-        <p>If you're seeing this email, your StellarMartBD email configuration is working correctly.</p>
-        <div style="background: #f0fdf4; padding: 15px; border-radius: 8px; margin: 20px 0;">
-          <p><strong>Email Service:</strong> Gmail SMTP (Nodemailer)</p>
+        <h1 style="color: #000;">Email Test Successful!</h1>
+        <p>If you're seeing this email, your Vestro Wear House Resend email configuration is working correctly.</p>
+        <div style="background: #fafafa; border: 1px solid #e5e5e5; padding: 15px; border-radius: 8px; margin: 20px 0;">
+          <p><strong>Email Service:</strong> Resend API</p>
           <p><strong>Sent to:</strong> ${email}</p>
           <p><strong>Time:</strong> ${new Date().toLocaleString()}</p>
         </div>
-        <p>You can now use:</p>
+        <p>Active automated emails:</p>
         <ul>
-          <li>✉️ Welcome emails on registration</li>
-          <li>👋 Welcome back emails on login</li>
-          <li>🔐 OTP emails for password reset</li>
+          <li>Welcome emails on registration &amp; Google sign-in</li>
+          <li>Order confirmation &amp; status updates</li>
+          <li>OTP codes for password reset, email change, and deletion</li>
+          <li>Admin Webmail &amp; Support replies</li>
         </ul>
-        <p style="color: #666; margin-top: 30px;">StellarMartBD Team</p>
+        <p style="color: #666; margin-top: 30px;">Vestro Wear House Team</p>
       </div>
       `
     );
@@ -63,14 +63,8 @@ export async function POST(request) {
     // Provide helpful error messages for common issues
     let errorMessage = 'Failed to send test email';
     
-    if (error.message?.includes('EMAIL_USER')) {
-      errorMessage = 'Email configuration missing. Please check your .env file has EMAIL_USER and EMAIL_PASS set.';
-    } else if (error.code === 'EAUTH') {
-      errorMessage = 'Authentication failed. Please check your Gmail App Password is correct.';
-    } else if (error.code === 'ECONNECTION') {
-      errorMessage = 'Could not connect to email server. Please check your internet connection and EMAIL_HOST/EMAIL_PORT settings.';
-    } else if (error.message?.includes('Invalid login')) {
-      errorMessage = 'Invalid Gmail credentials. Make sure you are using an App Password, not your regular Gmail password.';
+    if (error.message?.includes('RESEND_API_KEY')) {
+      errorMessage = 'Resend API configuration missing. Please check RESEND_API_KEY and FROM_EMAIL in environment variables.';
     }
     
     return NextResponse.json(
