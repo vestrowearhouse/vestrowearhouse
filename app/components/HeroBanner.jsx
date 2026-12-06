@@ -257,7 +257,6 @@ function HeroBanner({ banners: incomingBanners = [], autoPlayInterval = 6000 }) 
                       alt={b.title || 'Vestro Streetwear Apparel'}
                       fill
                       priority={idx === 0}
-                      fetchPriority={idx === 0 ? 'high' : 'auto'}
                       loading={idx === 0 ? 'eager' : 'lazy'}
                       quality={80}
                       className="object-cover object-top md:object-[center_20%] transition-transform duration-700 ease-out group-hover/photo:scale-[1.02]"

@@ -83,7 +83,14 @@ function formatNavCategoryLabel(name) {
   );
 }
 
-export default function Navbar() {
+const FALLBACK_NAV_CATEGORIES = [
+  { id: '1', name: 'Topwear', slug: 'topwear' },
+  { id: '2', name: 'Winterwear', slug: 'winterwear' },
+  { id: '3', name: 'Bottomwear', slug: 'bottomwear' },
+  { id: '4', name: 'Footwear & Accessories', slug: 'footwear-accessories' },
+];
+
+export default function Navbar({ initialCategories = null }) {
   const { cartCount, cartTotal } = useCart();
   const { user, logout } = useAuth();
   const { wishlistCount } = useWishlist();
@@ -91,12 +98,10 @@ export default function Navbar() {
   const pathname = usePathname();
   const isProductPage = pathname?.startsWith("/product/");
 
-  const [categories, setCategories] = useState([
-    { id: '1', name: 'Topwear', slug: 'topwear' },
-    { id: '2', name: 'Winterwear', slug: 'winterwear' },
-    { id: '3', name: 'Bottomwear', slug: 'bottomwear' },
-    { id: '4', name: 'Footwear & Accessories', slug: 'footwear-accessories' },
-  ]);
+  const hasInitialCats = Array.isArray(initialCategories) && initialCategories.length > 0;
+  const [categories, setCategories] = useState(
+    hasInitialCats ? initialCategories : FALLBACK_NAV_CATEGORIES
+  );
 
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [expandedCat, setExpandedCat] = useState(null);
@@ -110,12 +115,21 @@ export default function Navbar() {
     setShowHeader(true);
   };
 
-  // Fetch live categories from database (Always fresh, zero stale caching)
+  useEffect(() => {
+    if (Array.isArray(initialCategories) && initialCategories.length > 0) {
+      setCategories(initialCategories);
+    }
+  }, [initialCategories]);
+
+  // Use SSR categories when provided; fetch live only if absent or updated in admin tab
   useEffect(() => {
     try { sessionStorage.removeItem('vestro_nav_categories'); } catch (_) { }
 
-    const loadLiveCategories = () => {
-      fetch(`/api/categories?nested=true&_t=${Date.now()}`, { cache: 'no-store' })
+    const loadLiveCategories = (forceFresh = false) => {
+      const url = forceFresh
+        ? `/api/categories?nested=true&_t=${Date.now()}`
+        : '/api/categories?nested=true';
+      fetch(url, forceFresh ? { cache: 'no-store' } : undefined)
         .then(res => res.json())
         .then(data => {
           if (data?.categories && Array.isArray(data.categories) && data.categories.length > 0) {
@@ -127,17 +141,19 @@ export default function Navbar() {
         });
     };
 
-    loadLiveCategories();
+    if (!hasInitialCats) {
+      loadLiveCategories(false);
+    }
 
     // Re-fetch when admin updates categories in another tab
     const handleStorageChange = (e) => {
       if (e.key === 'vestro_categories_updated') {
-        loadLiveCategories();
+        loadLiveCategories(true);
       }
     };
     window.addEventListener('storage', handleStorageChange);
     return () => window.removeEventListener('storage', handleStorageChange);
-  }, []);
+  }, [hasInitialCats]);
 
   // Live Search States
   const [searchQuery, setSearchQuery] = useState("");

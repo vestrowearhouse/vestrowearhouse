@@ -43,21 +43,28 @@ export default function CustomAnalytics() {
       }
     }
 
-    // Send the tracking request in the background
-    fetch('/api/analytics/track', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        path: url,
-        referer: document.referrer || '',
-        is_webdriver: typeof navigator !== 'undefined' ? !!navigator.webdriver : false,
-      }),
-      keepalive: true,
-    }).catch(() => {
-      // Ignore network errors for analytics so it doesn't pollute client console
-    });
+    // Defer background analytics beacon until after first paint/hydration
+    const sendBeacon = () => {
+      fetch('/api/analytics/track', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          path: url,
+          referer: document.referrer || '',
+          is_webdriver: typeof navigator !== 'undefined' ? !!navigator.webdriver : false,
+        }),
+        keepalive: true,
+      }).catch(() => {});
+    };
+
+    if (typeof requestIdleCallback !== 'undefined') {
+      const idleId = requestIdleCallback(sendBeacon, { timeout: 2500 });
+      return () => cancelIdleCallback(idleId);
+    }
+    const timer = setTimeout(sendBeacon, 1200);
+    return () => clearTimeout(timer);
 
   }, [pathname, searchParams]);
 

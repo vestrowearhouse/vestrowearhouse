@@ -5,7 +5,7 @@ import { AuthProvider } from './context/AuthContext';
 import UserLayoutWrapper from './components/UserLayoutWrapper';
 import dynamic from 'next/dynamic';
 import CustomAnalytics from './components/CustomAnalytics';
-import { SITE_URL, getCachedSiteSettings } from '@/lib/siteSettings';
+import { SITE_URL, getCachedSiteSettings, getCachedNavCategories } from '@/lib/siteSettings';
 
 // Load Inter font with display:swap to prevent render blocking
 // adjustFontFallback: true reduces CLS caused by font-swap by auto-adjusting
@@ -110,7 +110,10 @@ export const viewport = {
 };
 
 export default async function RootLayout({ children }) {
-  const rawSettings = await getCachedSiteSettings().catch(() => null);
+  const [rawSettings, initialCategories] = await Promise.all([
+    getCachedSiteSettings().catch(() => null),
+    getCachedNavCategories().catch(() => []),
+  ]);
   const footerSettings = rawSettings
     ? {
       site_name: rawSettings.site_name,
@@ -131,15 +134,10 @@ export default async function RootLayout({ children }) {
       <head>
         <meta charSet="utf-8" />
         <meta httpEquiv="Content-Type" content="text/html; charset=utf-8" />
-        {/* Resource hints — tell browser to connect early to critical origins */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* Resource hints — connect early only to active image CDN */}
         <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://accounts.google.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
-        <link rel="dns-prefetch" href="https://i.postimg.cc" />
         <link rel="dns-prefetch" href="https://lh3.googleusercontent.com" />
-        <link rel="dns-prefetch" href="https://firebasestorage.googleapis.com" />
         {/* Force browser to fetch the new pure white circle bg + black V logo favicon */}
         <link rel="icon" type="image/png" sizes="32x32" href="/tab-icon.png?v=circle-v1" />
         <link rel="icon" type="image/png" sizes="16x16" href="/tab-icon.png?v=circle-v1" />
@@ -153,13 +151,13 @@ export default async function RootLayout({ children }) {
       </head>
       <body>
         <AuthProvider>
-          <UserLayoutWrapper footerSettings={footerSettings}>
+          <UserLayoutWrapper footerSettings={footerSettings} initialCategories={initialCategories}>
             <main className="min-h-screen pb-16 md:pb-0">
               {children}
             </main>
           </UserLayoutWrapper>
           <AIChatbot />
-          <WhatsAppFloatingButton />
+          <WhatsAppFloatingButton initialWhatsappUrl={rawSettings?.whatsapp_url || ''} />
         </AuthProvider>
         <Suspense fallback={null}>
           <CustomAnalytics />

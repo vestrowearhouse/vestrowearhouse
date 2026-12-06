@@ -4,11 +4,14 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 
-export default function WhatsAppFloatingButton() {
+export default function WhatsAppFloatingButton({ initialWhatsappUrl = '' }) {
   const pathname = usePathname();
-  const [whatsappBase, setWhatsappBase] = useState('https://wa.me/8801345447500');
+  const [whatsappBase, setWhatsappBase] = useState(
+    initialWhatsappUrl || 'https://wa.me/8801345447500'
+  );
 
   useEffect(() => {
+    if (initialWhatsappUrl) return;
     let active = true;
     fetch('/api/settings')
       .then((res) => res.json())
@@ -28,7 +31,7 @@ export default function WhatsAppFloatingButton() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialWhatsappUrl]);
 
   // Hide on checkout, order tracking, and admin routes
   if (
