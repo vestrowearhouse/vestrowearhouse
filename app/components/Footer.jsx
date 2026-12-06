@@ -109,12 +109,12 @@ export default function Footer({ settings: incomingSettings = null }) {
             <span>{settings.email}</span>
           </a>
           {settings.address && (
-            <p className="flex items-start gap-2 text-[11px] text-zinc-500 leading-snug">
-              <MapPin className="w-3.5 h-3.5 text-zinc-500 shrink-0 mt-0.5" />
+            <p className="flex items-start gap-2 text-[11px] text-zinc-400 leading-snug">
+              <MapPin className="w-3.5 h-3.5 text-zinc-400 shrink-0 mt-0.5" />
               <span>{settings.address}</span>
             </p>
           )}
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 pt-1 border-t border-zinc-800">
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 pt-1 border-t border-zinc-800">
             Open Daily · 10 AM – 10 PM
           </p>
         </div>
@@ -122,11 +122,11 @@ export default function Footer({ settings: incomingSettings = null }) {
 
       {/* Compact Legal Bar */}
       <div className="border-t border-zinc-900 py-4 pb-20 lg:pb-4 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] tracking-[0.14em] uppercase text-zinc-500">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] tracking-[0.14em] uppercase text-zinc-400">
           <span>© 2026 {siteName.toUpperCase()} · ALL RIGHTS RESERVED</span>
           <div className="flex items-center gap-4">
-            <Link href="/privacy" className="hover:text-zinc-300 transition-colors">Privacy</Link>
-            <Link href="/terms" className="hover:text-zinc-300 transition-colors">Terms</Link>
+            <Link href="/privacy" className="hover:text-white transition-colors">Privacy</Link>
+            <Link href="/terms" className="hover:text-white transition-colors">Terms</Link>
           </div>
         </div>
       </div>

@@ -56,6 +56,12 @@ export async function PUT(request, { params }) {
 
     if (error) throw error;
     
+    try {
+      clearCacheByPrefix('home');
+      clearCacheByPrefix('banners');
+      revalidatePath('/');
+      revalidateTag('homepage-data');
+    } catch (_) {}
     await autoPurgeAffected({
       entityType: 'banner',
       reason: 'banner_update',
@@ -80,6 +86,12 @@ export async function DELETE(request, { params }) {
     const { error } = await supabase.from('banners').delete().eq('id', id);
     if (error) throw error;
     
+    try {
+      clearCacheByPrefix('home');
+      clearCacheByPrefix('banners');
+      revalidatePath('/');
+      revalidateTag('homepage-data');
+    } catch (_) {}
     await autoPurgeAffected({
       entityType: 'banner',
       reason: 'banner_update',

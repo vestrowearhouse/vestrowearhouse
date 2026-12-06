@@ -12,7 +12,7 @@ export default function Features() {
               <Banknote className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-bold text-neutral-900 text-xs sm:text-sm tracking-wide uppercase">Cash On Delivery</h3>
+              <h2 className="font-bold text-neutral-900 text-xs sm:text-sm tracking-wide uppercase">Cash On Delivery</h2>
               <p className="text-[11px] text-neutral-500 mt-0.5 truncate">Pay upon doorstep checking</p>
             </div>
           </div>
@@ -23,7 +23,7 @@ export default function Features() {
               <Truck className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-bold text-neutral-900 text-xs sm:text-sm tracking-wide uppercase">Nationwide Delivery</h3>
+              <h2 className="font-bold text-neutral-900 text-xs sm:text-sm tracking-wide uppercase">Nationwide Delivery</h2>
               <p className="text-[11px] text-neutral-500 mt-0.5 truncate">Across all 64 districts in BD</p>
             </div>
           </div>
@@ -34,7 +34,7 @@ export default function Features() {
               <RefreshCw className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-bold text-neutral-900 text-xs sm:text-sm tracking-wide uppercase">7-Day Exchange</h3>
+              <h2 className="font-bold text-neutral-900 text-xs sm:text-sm tracking-wide uppercase">7-Day Exchange</h2>
               <p className="text-[11px] text-neutral-500 mt-0.5 truncate">Hassle-free size & return</p>
             </div>
           </div>
@@ -45,7 +45,7 @@ export default function Features() {
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-bold text-neutral-900 text-xs sm:text-sm tracking-wide uppercase">Premium Quality</h3>
+              <h2 className="font-bold text-neutral-900 text-xs sm:text-sm tracking-wide uppercase">Premium Quality</h2>
               <p className="text-[11px] text-neutral-500 mt-0.5 truncate">100% Crafted Streetwear</p>
             </div>
           </div>

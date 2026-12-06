@@ -99,6 +99,12 @@ export async function POST(request) {
 
     if (error) throw error;
     
+    try {
+      clearCacheByPrefix('home');
+      clearCacheByPrefix('banners');
+      revalidatePath('/');
+      revalidateTag('homepage-data');
+    } catch (_) {}
     await autoPurgeAffected({
       entityType: 'banner',
       reason: 'banner_create',

@@ -94,7 +94,25 @@ function HeroBanner({ banners: incomingBanners = [], autoPlayInterval = 6000 }) 
 
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [mountedSlides, setMountedSlides] = useState(() => new Set([0]));
   const touchStartXRef = useRef(null);
+
+  useEffect(() => {
+    setMountedSlides((prev) => {
+      if (prev.has(currentSlide)) return prev;
+      const next = new Set(prev);
+      next.add(currentSlide);
+      return next;
+    });
+  }, [currentSlide]);
+
+  useEffect(() => {
+    if (banners.length <= 1) return;
+    const warmTimer = setTimeout(() => {
+      setMountedSlides(new Set(banners.map((_, idx) => idx)));
+    }, 2500);
+    return () => clearTimeout(warmTimer);
+  }, [banners]);
 
   useEffect(() => {
     if (banners.length <= 1 || isPaused) return;
@@ -222,6 +240,8 @@ function HeroBanner({ banners: incomingBanners = [], autoPlayInterval = 6000 }) 
             <div className="group/photo md:col-span-7 relative h-[220px] sm:h-[280px] md:h-auto md:min-h-full w-full overflow-hidden bg-neutral-100 md:border-l md:border-white/10 order-1 md:order-2">
               {banners.map((b, idx) => {
                 const isActive = idx === safeIndex;
+                const shouldRender = idx === 0 || isActive || mountedSlides.has(idx);
+                if (!shouldRender) return null;
                 return (
                   <Link
                     key={b.id || idx}
@@ -237,8 +257,11 @@ function HeroBanner({ banners: incomingBanners = [], autoPlayInterval = 6000 }) 
                       alt={b.title || 'Vestro Streetwear Apparel'}
                       fill
                       priority={idx === 0}
+                      fetchPriority={idx === 0 ? 'high' : 'auto'}
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      quality={80}
                       className="object-cover object-top md:object-[center_20%] transition-transform duration-700 ease-out group-hover/photo:scale-[1.02]"
-                      sizes="(max-width: 768px) 100vw, 760px"
+                      sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 768px) calc(100vw - 48px), 760px"
                     />
                   </Link>
                 );
@@ -254,31 +277,35 @@ function HeroBanner({ banners: incomingBanners = [], autoPlayInterval = 6000 }) 
 
               {/* Carousel Controls + Slide Counter on Right Showcase */}
               {banners.length > 1 && (
-                <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-20 flex items-center gap-1.5 bg-black/75 backdrop-blur-md px-2.5 py-1.5 rounded-lg border border-white/15 shadow-lg">
+                <div className="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 z-20 flex items-center gap-0.5 bg-black/80 backdrop-blur-md px-1.5 py-1 rounded-lg border border-white/15 shadow-lg">
                   <button
                     type="button"
                     onClick={goToPrev}
                     aria-label="Previous slide"
-                    className="text-white/75 hover:text-white transition-colors p-0.5 cursor-pointer"
+                    className="min-w-[24px] min-h-[24px] flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                   </button>
 
-                  <div className="flex items-center gap-1.5 px-1">
+                  <div className="flex items-center">
                     {banners.map((_, i) => (
                       <button
                         key={i}
                         type="button"
                         onClick={() => setCurrentSlide(i)}
                         aria-label={`Slide ${i + 1}`}
-                        className={`block rounded-full transition-all duration-300 cursor-pointer ${
-                          i === safeIndex ? 'w-5 h-1.5 bg-white' : 'w-1.5 h-1.5 bg-white/40 hover:bg-white/70'
-                        }`}
-                      />
+                        className="min-w-[24px] min-h-[24px] flex items-center justify-center cursor-pointer group"
+                      >
+                        <span
+                          className={`block rounded-full transition-all duration-300 ${
+                            i === safeIndex ? 'w-4 h-1.5 bg-white' : 'w-1.5 h-1.5 bg-white/45 group-hover:bg-white/80'
+                          }`}
+                        />
+                      </button>
                     ))}
                   </div>
 
-                  <span className="text-[10px] font-semibold tabular-nums text-white/80 px-1 border-l border-white/15">
+                  <span className="text-[10px] font-semibold tabular-nums text-white/90 px-1.5 border-l border-white/15">
                     {String(safeIndex + 1).padStart(2, '0')}/{String(banners.length).padStart(2, '0')}
                   </span>
 
@@ -286,7 +313,7 @@ function HeroBanner({ banners: incomingBanners = [], autoPlayInterval = 6000 }) 
                     type="button"
                     onClick={goToNext}
                     aria-label="Next slide"
-                    className="text-white/75 hover:text-white transition-colors p-0.5 cursor-pointer"
+                    className="min-w-[24px] min-h-[24px] flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer"
                   >
                     <ChevronRight className="w-3.5 h-3.5" />
                   </button>

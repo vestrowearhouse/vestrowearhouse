@@ -228,7 +228,7 @@ const nextConfig = {
             value: [
               "default-src 'self'",
               // Scripts: require unsafe-inline for Next.js hydration without a nonce
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apis.google.com https://accounts.google.com https://www.gstatic.com https://*.firebaseio.com https://va.vercel-scripts.com https://cdn.vercel-insights.com https://static.cloudflareinsights.com blob:",
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apis.google.com https://accounts.google.com https://www.gstatic.com https://www.googletagmanager.com https://www.google-analytics.com https://*.firebaseio.com https://va.vercel-scripts.com https://cdn.vercel-insights.com https://static.cloudflareinsights.com blob:",
               // Styles: unsafe-inline is safe here — styles cannot execute code
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               // Fonts: self + Google Fonts CDN
@@ -236,7 +236,7 @@ const nextConfig = {
               // Images: self + all CDNs used by the site (incl. i.postimg.cc for favicon)
               "img-src 'self' data: blob: https: https://res.cloudinary.com https://*.unsplash.com https://*.firebasestorage.app https://*.googleapis.com https://lh3.googleusercontent.com https://i.postimg.cc https://*.gstatic.com https://encrypted-tbn0.gstatic.com https://*.supabase.co https://*.supabase.in https://placehold.co",
               // API/WebSocket connections + Vercel analytics
-              "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.firebaseio.com https://*.googleapis.com https://accounts.google.com https://api.resend.com https://vitals.vercel-insights.com https://va.vercel-scripts.com",
+              "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.firebaseio.com https://*.googleapis.com https://accounts.google.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://api.resend.com https://vitals.vercel-insights.com https://va.vercel-scripts.com",
               // Frames: allow Firebase Auth and Google Identity Services iframes
               "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com",
               // Frame ancestors: deny embedding in iframes

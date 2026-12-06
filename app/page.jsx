@@ -4,7 +4,7 @@ import HeroBanner from './components/HeroBanner';
 import Features from './components/Features';
 import ProductCard from './components/ProductCard';
 import NewAndPopularSection from './components/NewAndPopularSection';
-import { getSupabaseAdmin } from '@/lib/supabase';
+import { getCacheFriendlySupabase } from '@/lib/siteSettings';
 import { unstable_cache } from 'next/cache';
 
 // JSON-LD structured data for Vestro Wear House
@@ -29,11 +29,11 @@ const jsonLd = {
   },
 };
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+// Edge-cached ISR (revalidated immediately on admin edits via revalidateTag('homepage-data') / revalidatePath('/'))
+export const revalidate = 60;
 
 async function fetchLiveSupabaseData() {
-  const supabase = getSupabaseAdmin();
+  const supabase = getCacheFriendlySupabase();
 
   if (!supabase) {
     return {
@@ -93,6 +93,12 @@ async function fetchLiveSupabaseData() {
   return { categoriesRes, layoutRes, featuredRes, arrivalsRes, allProductsRes, bannersRes };
 }
 
+const getCachedHomePageRaw = unstable_cache(
+  fetchLiveSupabaseData,
+  ['homepage-live-data-v2'],
+  { revalidate: 60, tags: ['homepage-data'] }
+);
+
 async function getHomePageData() {
   try {
     const {
@@ -102,7 +108,7 @@ async function getHomePageData() {
       arrivalsRes,
       allProductsRes,
       bannersRes,
-    } = await fetchLiveSupabaseData();
+    } = await getCachedHomePageRaw();
 
     let featuredLayout = [];
     if (layoutRes?.data?.description) {

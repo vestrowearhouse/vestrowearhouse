@@ -400,6 +400,10 @@ export async function POST(request) {
       updateProductEmbedding(data.id).catch(() => {});
     }
 
+    try {
+      revalidatePath('/');
+      revalidatePath('/shop');
+    } catch (_) {}
     // Invalidate affected caches only (respects CacheSettings.autoPurgeEnabled)
     await autoPurgeAffected({
       entityType: 'product',
