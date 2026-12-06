@@ -264,21 +264,36 @@ export default function Navbar() {
         {/* 2. Main Navigation Header */}
         <header className="bg-white/95 backdrop-blur-md border-b border-neutral-200 shadow-[0_1px_10px_rgba(0,0,0,0.04)] transition-shadow">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="flex items-center justify-between h-16 sm:h-20 gap-4">
+            <div className="relative flex items-center justify-between h-16 sm:h-20 gap-2 lg:gap-4">
 
-              {/* Mobile: Hamburger Button */}
-              <button
-                type="button"
-                onClick={() => setMobileDrawerOpen(true)}
-                className="lg:hidden p-2 -ml-2 text-neutral-800 hover:text-black active:scale-90 transition-all duration-150"
-                aria-label="Open menu"
-              >
-                <Menu className="w-6 h-6" />
-              </button>
+              {/* Mobile Left Controls: Hamburger + Search (balances right icons so logo sits dead-center) */}
+              <div className="flex lg:hidden items-center gap-0.5 -ml-2 z-20 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setMobileDrawerOpen(true)}
+                  className="p-2 text-neutral-800 hover:text-black active:scale-90 transition-all duration-150"
+                  aria-label="Open menu"
+                >
+                  <Menu className="w-6 h-6" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(!searchOpen)}
+                  aria-label="Search"
+                  className="p-2 text-neutral-800 hover:text-black transition-colors rounded-full hover:bg-neutral-100"
+                >
+                  <Search className="w-5 h-5" />
+                </button>
+              </div>
 
-              {/* Brand Logo */}
-              <div className="flex-shrink-0 z-20">
-                <BrandLogo size="md" />
+              {/* Brand Logo: Dead-center on mobile, left-aligned on desktop */}
+              <div className="lg:static absolute left-1/2 -translate-x-1/2 lg:translate-x-0 flex-shrink-0 z-20">
+                <div className="sm:hidden">
+                  <BrandLogo size="sm" />
+                </div>
+                <div className="hidden sm:block">
+                  <BrandLogo size="md" />
+                </div>
               </div>
 
               {/* Desktop Center Navigation (Exact style from screenshot: 2-line balanced categories, strictly never 3 lines) */}
@@ -377,13 +392,13 @@ export default function Navbar() {
               </nav>
 
               {/* Right Action Icons */}
-              <div className="flex items-center gap-1 sm:gap-3 flex-shrink-0 z-20">
+              <div className="flex items-center gap-0.5 sm:gap-2.5 lg:gap-3 flex-shrink-0 z-20">
 
-                {/* Search Toggle Icon */}
+                {/* Search Toggle Icon (Desktop) */}
                 <button
                   onClick={() => setSearchOpen(!searchOpen)}
                   aria-label="Search"
-                  className="p-2.5 text-neutral-800 hover:text-black transition-colors rounded-full hover:bg-neutral-100"
+                  className="hidden lg:inline-flex p-2.5 text-neutral-800 hover:text-black transition-colors rounded-full hover:bg-neutral-100"
                 >
                   <Search className="w-5 h-5" />
                 </button>
@@ -461,7 +476,7 @@ export default function Navbar() {
                 ) : (
                   <Link
                     href="/login"
-                    className="inline-flex items-center text-[11px] sm:text-xs font-bold tracking-wider uppercase bg-black text-white hover:bg-neutral-800 py-1.5 px-3 sm:px-3.5 rounded-full transition-colors whitespace-nowrap"
+                    className="inline-flex items-center text-[10px] sm:text-xs font-bold tracking-wider uppercase bg-black text-white hover:bg-neutral-800 py-1.5 px-2.5 sm:px-3.5 rounded-full transition-colors whitespace-nowrap"
                   >
                     Sign In
                   </Link>

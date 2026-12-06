@@ -172,13 +172,13 @@ export default function BrandLogo({
       </div>
 
       {!hideText && (
-        <div className="flex flex-col justify-center">
-          <span className={`font-black tracking-[0.18em] uppercase leading-none ${
+        <div className="flex flex-col justify-center whitespace-nowrap">
+          <span className={`font-black tracking-[0.18em] uppercase leading-none whitespace-nowrap ${
             size === 'sm' ? 'text-sm' : size === 'lg' ? 'text-xl' : 'text-base sm:text-lg'
           } ${isDark ? 'text-white' : 'text-black'}`}>
             VESTRO
           </span>
-          <span className={`font-bold tracking-[0.26em] uppercase text-[8px] sm:text-[9px] mt-0.5 leading-none ${
+          <span className={`font-bold tracking-[0.26em] uppercase text-[8px] sm:text-[9px] mt-0.5 leading-none whitespace-nowrap ${
             isDark ? 'text-zinc-400' : 'text-zinc-600'
           }`}>
             WEAR HOUSE

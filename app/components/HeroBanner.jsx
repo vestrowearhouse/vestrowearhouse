@@ -152,12 +152,12 @@ function HeroBanner({ banners: incomingBanners = [], autoPlayInterval = 6000 }) 
           onTouchEnd={handleTouchEnd}
         >
           <div className="grid grid-cols-1 md:grid-cols-12 items-stretch md:h-[420px] lg:h-[460px]">
-            {/* Left Column: Static Brand & Drop Typography (never changes during slide transitions) */}
-            <div className="md:col-span-5 relative bg-[#0D0D0D] px-5 py-6 sm:p-8 lg:p-11 flex flex-col justify-between text-white overflow-hidden order-2 md:order-1">
+            {/* Left Column: Brand & Drop Typography (desktop) + Compact CTA bar (mobile) */}
+            <div className="md:col-span-5 relative bg-[#0D0D0D] px-4 py-3.5 sm:px-6 sm:py-4 md:p-8 lg:p-11 flex flex-col justify-between text-white overflow-hidden order-2 md:order-1">
               {/* Subtle Monogram Watermark */}
               <div
                 aria-hidden="true"
-                className="absolute -right-10 -bottom-10 w-[220px] h-[220px] md:w-[270px] md:h-[270px] pointer-events-none opacity-[0.03] select-none text-white"
+                className="hidden md:block absolute -right-10 -bottom-10 w-[220px] h-[220px] md:w-[270px] md:h-[270px] pointer-events-none opacity-[0.03] select-none text-white"
               >
                 <svg viewBox="0 0 100 100" fill="currentColor" className="w-full h-full">
                   <path d="M15 15 L50 90 L85 15 L65 15 L50 60 L35 15 Z" />
@@ -166,35 +166,35 @@ function HeroBanner({ banners: incomingBanners = [], autoPlayInterval = 6000 }) 
 
               {/* Center-aligned Main Copy */}
               <div className="relative z-10 my-auto">
-                {/* Editorial Kicker Line */}
-                <div className="flex items-center gap-2.5 mb-3">
+                {/* Editorial Kicker Line (Desktop/Tablet only) */}
+                <div className="hidden md:flex items-center gap-2.5 mb-3">
                   <span className="w-5 h-px bg-neutral-500" aria-hidden="true" />
                   <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.26em] text-neutral-400 uppercase">
                     {staticBanner.kicker}
                   </span>
                 </div>
 
-                {/* Headline */}
-                <h2 className="text-2xl sm:text-3xl lg:text-[40px] font-black uppercase tracking-[-0.02em] text-white leading-[1.06] max-w-md">
+                {/* Headline (Desktop/Tablet only) */}
+                <h2 className="hidden md:block text-2xl sm:text-3xl lg:text-[40px] font-black uppercase tracking-[-0.02em] text-white leading-[1.06] max-w-md">
                   {staticBanner.title}
                 </h2>
 
-                {/* Optional concise sub-label */}
+                {/* Optional concise sub-label (Desktop/Tablet only) */}
                 {staticBanner.subtitle && (
-                  <p className="text-[11px] sm:text-xs font-bold tracking-[0.22em] uppercase text-neutral-400 mt-2">
+                  <p className="hidden md:block text-[11px] sm:text-xs font-bold tracking-[0.22em] uppercase text-neutral-400 mt-2">
                     {staticBanner.subtitle}
                   </p>
                 )}
 
-                {/* Single Refined Description */}
+                {/* Single Refined Description (Desktop/Tablet only) */}
                 {staticBanner.description && (
-                  <p className="text-xs sm:text-[13px] text-neutral-300/90 max-w-sm mt-3 sm:mt-4 leading-relaxed font-normal">
+                  <p className="hidden md:block text-xs sm:text-[13px] text-neutral-300/90 max-w-sm mt-3 sm:mt-4 leading-relaxed font-normal">
                     {staticBanner.description}
                   </p>
                 )}
 
                 {/* Action Buttons */}
-                <div className="grid grid-cols-1 sm:inline-grid sm:grid-cols-2 gap-2.5 sm:gap-3 mt-5 sm:mt-6 w-full sm:w-auto">
+                <div className="grid grid-cols-1 sm:inline-grid sm:grid-cols-2 gap-2.5 sm:gap-3 mt-0 md:mt-6 w-full sm:w-auto">
                   <Link
                     href={staticBanner.link || '/shop'}
                     className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-white bg-white text-black text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.14em] whitespace-nowrap hover:bg-neutral-200 hover:border-neutral-200 active:scale-[0.98] transition-all shadow-sm"

@@ -230,42 +230,7 @@ export default async function HomePage() {
         categories={displayCategories}
       />
 
-      {/* 5. High-Fashion Editorial Brand Statement Strip */}
-      <section className="py-12 sm:py-20 bg-neutral-900 text-white my-6">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="grid md:grid-cols-2 gap-8 items-center">
-            <div>
-              <p className="text-[11px] font-bold tracking-[0.26em] uppercase text-neutral-400 mb-3">
-                THE VESTRO MANIFESTO
-              </p>
-              <h2 className="text-2xl sm:text-4xl font-black uppercase tracking-tight leading-tight mb-4">
-                STREET-READY SILHOUETTES · MODERN CRAFTSMANSHIP
-              </h2>
-              <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed mb-6 max-w-lg">
-                Vestro Wear House redefines everyday apparel with precision cutting, heavy GSM cotton,
-                and drops designed for the modern lifestyle. Effortless style, supreme durability.
-              </p>
-              <Link
-                href="/about"
-                className="inline-block border border-white px-7 py-3 text-xs font-bold uppercase tracking-[0.18em] hover:bg-white hover:text-black transition-all"
-              >
-                Read Our Story →
-              </Link>
-            </div>
-
-            <div className="relative aspect-[16/10] sm:aspect-[16/9] overflow-hidden bg-neutral-800">
-              <Image
-                src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=1200&auto=format&fit=crop"
-                alt="Vestro Fashion Craftsmanship"
-                fill
-                className="object-cover"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. New Arrivals Showcase */}
+      {/* 5. New Arrivals Showcase */}
       {newArrivals.length > 0 && (
         <section className="py-8 sm:py-14">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
