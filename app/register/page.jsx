@@ -17,7 +17,9 @@ export default function RegisterPage() {
     phone: '',
     password: '',
     confirmPassword: '',
+    referralCode: '',
   });
+  const [referralAppliedFromLink, setReferralAppliedFromLink] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState(null);
@@ -33,6 +35,21 @@ export default function RegisterPage() {
       window.location.href = redirect;
     }, 250);
   }, [login]);
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const queryRef = params.get('ref');
+      const storedRef = localStorage.getItem('vestro_referral_code');
+      const resolved = (queryRef || storedRef || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 24);
+      if (resolved) {
+        setFormData((prev) => ({ ...prev, referralCode: resolved }));
+        setReferralAppliedFromLink(Boolean(queryRef || storedRef));
+        localStorage.setItem('vestro_referral_code', resolved);
+        document.cookie = `vestro_ref=${encodeURIComponent(resolved)}; path=/; max-age=2592000; SameSite=Lax`;
+      }
+    } catch (_) {}
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -106,6 +123,7 @@ export default function RegisterPage() {
           email: formData.email.trim(),
           phone: formData.phone?.trim() || null,
           password: formData.password,
+          ...(formData.referralCode?.trim() ? { referralCode: formData.referralCode.trim().toUpperCase() } : {}),
         }),
       });
 
@@ -122,6 +140,9 @@ export default function RegisterPage() {
       }
 
       setSuccess(true);
+      try {
+        localStorage.removeItem('vestro_referral_code');
+      } catch (_) {}
 
       if (data.user) {
         login(data.user);
@@ -326,6 +347,32 @@ export default function RegisterPage() {
                   </button>
                 </div>
               </div>
+            </div>
+
+            {/* Optional Referral Code */}
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-[11px] font-bold text-neutral-700 uppercase tracking-wider">
+                  রেফারেল কোড <span className="text-[10px] text-neutral-400 lowercase font-normal">(ঐচ্ছিক)</span>
+                </label>
+                {referralAppliedFromLink && formData.referralCode && (
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5">
+                    Referral Applied
+                  </span>
+                )}
+              </div>
+              <input
+                type="text"
+                name="referralCode"
+                value={formData.referralCode}
+                onChange={(e) => {
+                  setReferralAppliedFromLink(false);
+                  setFormData((prev) => ({ ...prev, referralCode: e.target.value.toUpperCase() }));
+                }}
+                placeholder="যেমন: VEST12AB"
+                disabled={loading}
+                className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-neutral-50 hover:bg-white focus:bg-white border border-neutral-300 rounded-none focus:outline-none focus:border-black transition disabled:bg-neutral-100 text-neutral-900 placeholder:text-neutral-400 font-mono font-semibold uppercase"
+              />
             </div>
 
             {/* Submit Button */}

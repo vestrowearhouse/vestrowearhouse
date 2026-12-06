@@ -6,6 +6,7 @@ import crypto from 'crypto';
 import { verifyFirebaseToken } from '@/lib/firebaseAdmin';
 import { ensureCloudinaryImageUrl, CLOUDINARY_FOLDERS } from '@/lib/cloudinary';
 import { logActivity, maskEmail } from '@/lib/logger';
+import { extractReferralCookieFromRequest, normalizeReferralCode, recordReferralSignup, REFERRAL_COOKIE_NAME } from '@/lib/referral';
 import jwt from 'jsonwebtoken';
 
 export const dynamic = 'force-dynamic';
@@ -16,7 +17,7 @@ const getSupabaseClient = () => {
 
 export async function POST(request) {
   try {
-    const { idToken, uid, email, name, photoURL } = await request.json();
+    const { idToken, uid, email, name, photoURL, referralCode: bodyReferralCode } = await request.json();
     
     // Validate email
     if (!email || !idToken) {
@@ -124,6 +125,19 @@ export async function POST(request) {
       if (insertError) throw insertError;
       user = newUser;
 
+      const incomingReferralCode = normalizeReferralCode(
+        bodyReferralCode || extractReferralCookieFromRequest(request)
+      );
+      if (incomingReferralCode && user?.id) {
+        await recordReferralSignup({
+          newUserId: user.id,
+          newUserName: user.name,
+          newUserEmail: user.email,
+          referralCode: incomingReferralCode,
+          signupMethod: 'google',
+        });
+      }
+
       try {
         await sendWelcomeEmail(normalizedEmail, user.name);
       } catch (emailError) {
@@ -204,6 +218,10 @@ export async function POST(request) {
       sameSite: 'lax',
       secure: isProduction,
     });
+
+    if (isNewUser) {
+      response.cookies.set(REFERRAL_COOKIE_NAME, '', { maxAge: 0, path: '/' });
+    }
 
     return response;
   } catch (error) {

@@ -693,7 +693,8 @@ export default function ProductPage({
     setBuyNowModalOpen(true);
   };
 
-  const handleDirectOrder = () => {
+  const handleDirectOrder = (chosenQty) => {
+    const finalQty = Math.max(1, Number(chosenQty) || quantity || 1);
     const selectedVariantPayload = {
       variantSku: activeVariant?.sku || displaySku,
       selectedAttributes: selectedAttrs,
@@ -706,7 +707,7 @@ export default function ProductPage({
 
     const attrParam = encodeURIComponent(JSON.stringify(selectedAttrs));
     const skuParam = encodeURIComponent(activeVariant?.sku || displaySku);
-    router.push(`/checkout?buyNow=${productId}&qty=${quantity}&price=${sellingPrice}&variantSku=${skuParam}&attrs=${attrParam}&source=product`);
+    router.push(`/checkout?buyNow=${productId}&qty=${finalQty}&price=${sellingPrice}&variantSku=${skuParam}&attrs=${attrParam}&source=product`);
   };
 
   const handleShare = async () => {

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
-import { X, Zap, ChevronRight, ShieldCheck, Sparkles } from 'lucide-react';
+import { X, Zap, ChevronRight, ShieldCheck, Sparkles, Minus, Plus } from 'lucide-react';
 
 let cachedWhatsAppPhone = null;
 
@@ -17,6 +17,14 @@ export default function BuyNowModal({
 }) {
   const [mounted, setMounted] = useState(false);
   const [whatsappPhone, setWhatsappPhone] = useState(cachedWhatsAppPhone || '8801345447500');
+  const [selectedQty, setSelectedQty] = useState(Math.max(1, Number(quantity) || 1));
+
+  // Sync modal quantity whenever opened or initial quantity prop changes
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedQty(Math.max(1, Number(quantity) || 1));
+    }
+  }, [isOpen, quantity, product?.id, product?._id]);
 
   // SSR mount check for createPortal
   useEffect(() => {
@@ -94,7 +102,9 @@ export default function BuyNowModal({
     getNum(product?.price) ||
     0;
 
-  const qty = Math.max(1, Number(quantity) || 1);
+  const stockLimitRaw = Number(variant?.stock ?? product?.stockQuantity ?? product?.stock ?? 0);
+  const maxQty = stockLimitRaw > 0 ? Math.min(99, stockLimitRaw) : 99;
+  const qty = Math.min(maxQty, Math.max(1, Number(selectedQty) || 1));
   const totalPrice = unitPrice * qty;
 
   const productImage =
@@ -151,7 +161,7 @@ export default function BuyNowModal({
   const handleDirectOrder = () => {
     onClose?.();
     if (typeof onDirectOrder === 'function') {
-      onDirectOrder();
+      onDirectOrder(qty);
     }
   };
 
@@ -212,14 +222,37 @@ export default function BuyNowModal({
                   <span className="font-medium text-gray-700">অপশন:</span> {variantLabel}
                 </div>
               )}
-              <div className="flex items-center gap-2 mt-1">
-                <span className="text-sm font-bold text-[#15803d]">
-                  ৳{unitPrice.toLocaleString('en-IN')}
-                </span>
-                <span className="text-xs text-gray-500">
-                  × {qty}
-                </span>
-                <span className="text-xs font-semibold text-gray-700 bg-gray-200/70 px-2 py-0.5 rounded-full ml-auto">
+              <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-bold text-[#15803d]">
+                    ৳{unitPrice.toLocaleString('en-IN')}
+                  </span>
+                  {/* Quantity Stepper */}
+                  <div className="inline-flex items-center rounded-lg border border-gray-300 bg-white overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedQty((prev) => Math.max(1, prev - 1))}
+                      disabled={qty <= 1}
+                      aria-label="Decrease quantity"
+                      className="w-7 h-7 flex items-center justify-center text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    >
+                      <Minus className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="min-w-[28px] text-center text-xs font-bold text-gray-900 tabular-nums px-1">
+                      {qty}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedQty((prev) => Math.min(maxQty, prev + 1))}
+                      disabled={qty >= maxQty}
+                      aria-label="Increase quantity"
+                      className="w-7 h-7 flex items-center justify-center text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+                <span className="text-xs font-semibold text-gray-700 bg-gray-200/70 px-2.5 py-1 rounded-full">
                   মোট: ৳{totalPrice.toLocaleString('en-IN')}
                 </span>
               </div>

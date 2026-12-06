@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { verifyUserToken } from '@/lib/secureJwt';
+import { revalidatePath, revalidateTag } from 'next/cache';
+import { clearCacheByPrefix } from '@/lib/api-cache';
 import { logActivity, maskName } from '@/lib/logger';
 import { sendOrderConfirmationEmail, resolveOrderCustomerEmail } from '@/lib/email';
 import connectMongo from '@/lib/mongodb';
@@ -398,6 +400,14 @@ export async function POST(req) {
     }
 
     const newOrder = { ...data, _id: data.id, orderNumber: data.order_number };
+
+    // Refresh homepage & catalog caches so updated sold_count/stock appears immediately
+    try {
+      clearCacheByPrefix('products');
+      revalidatePath('/');
+      revalidatePath('/shop');
+      revalidateTag('homepage-data');
+    } catch (_) {}
 
     // Send order confirmation email (fire-and-forget so checkout stays fast)
     resolveOrderCustomerEmail(supabase, newOrder)

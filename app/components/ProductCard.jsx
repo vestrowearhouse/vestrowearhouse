@@ -57,6 +57,14 @@ function ProductCard({ product }) {
   }
 
   const pId = normalizeId(product);
+  const soldCount = Math.max(
+    0,
+    Number(product?.sold_count ?? product?.sales_count ?? product?.soldCount ?? 0) || 0
+  );
+  const soldLabel =
+    soldCount >= 1000
+      ? `${(soldCount / 1000).toFixed(soldCount >= 10000 ? 0 : 1).replace(/\.0$/, '')}k sold`
+      : `${soldCount} sold`;
 
   const item = {
     _id: pId,
@@ -146,12 +154,13 @@ function ProductCard({ product }) {
     setIsBuyNowOpen(true);
   };
 
-  const handleDirectOrder = () => {
+  const handleDirectOrder = (chosenQty = 1) => {
     if (hasOptions) {
       router.push(`/product/${item.slug || item._id}`);
       return;
     }
-    router.push(`/checkout?buyNow=${item._id}&qty=1&source=direct`);
+    const finalQty = Math.max(1, Number(chosenQty) || 1);
+    router.push(`/checkout?buyNow=${item._id}&qty=${finalQty}&source=direct`);
   };
 
   const toggleWishlist = async (e) => {
@@ -248,15 +257,20 @@ function ProductCard({ product }) {
           <h3 className="text-[13px] sm:text-[14px] font-medium leading-snug text-neutral-900 group-hover:underline line-clamp-2 mb-1">
             {item.name}
           </h3>
-          <div className="flex flex-wrap items-baseline gap-x-2 text-[14px] sm:text-[15px]">
-            <span className="font-bold text-neutral-900">
-              ৳ {item.price.toLocaleString()}
-            </span>
-            {item.originalPrice > item.price && (
-              <span className="text-[12px] sm:text-[13px] text-neutral-600 line-through font-normal">
-                ৳ {item.originalPrice.toLocaleString()}
+          <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+            <div className="flex flex-wrap items-baseline gap-x-2 text-[14px] sm:text-[15px]">
+              <span className="font-bold text-neutral-900">
+                ৳ {item.price.toLocaleString()}
               </span>
-            )}
+              {item.originalPrice > item.price && (
+                <span className="text-[12px] sm:text-[13px] text-neutral-600 line-through font-normal">
+                  ৳ {item.originalPrice.toLocaleString()}
+                </span>
+              )}
+            </div>
+            <span className="text-[11px] font-semibold text-neutral-600 tabular-nums whitespace-nowrap">
+              {soldLabel}
+            </span>
           </div>
         </Link>
 

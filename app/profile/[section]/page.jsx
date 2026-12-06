@@ -6,6 +6,7 @@ const ALLOWED_SECTIONS = new Set([
   "wishlist",
   "reviews",
   "coupons",
+  "referrals",
   "notifications",
   "support",
   "settings",

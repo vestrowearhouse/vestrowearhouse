@@ -33,6 +33,7 @@ import {
   Info,
   Heart,
   Tag,
+  Share2,
 } from "lucide-react";
 import ProfileSection from "./components/ProfileSection";
 import AddressesSection from "./components/AddressesSection";
@@ -40,6 +41,7 @@ import OrdersSection from "./components/OrdersSection";
 import WishlistSection from "./components/WishlistSection";
 import ReviewsSection from "./components/ReviewsSection";
 import CouponsSection from "./components/CouponsSection";
+import ReferralsSection from "./components/ReferralsSection";
 import NotificationsSection from "./components/NotificationsSection";
 import SupportSection from "./components/SupportSection";
 import SettingsSection from "./components/SettingsSection";
@@ -53,6 +55,7 @@ export const PROFILE_SECTIONS = [
   { key: "wishlist", label: "Wishlist", shortLabel: "Wishlist", subtitle: "Revisit favorite items and recently viewed apparel.", icon: Heart },
   { key: "reviews", label: "Reviews", shortLabel: "Reviews", subtitle: "Share verified reviews on your delivered purchases.", icon: Star },
   { key: "coupons", label: "My Coupons", shortLabel: "Coupons", subtitle: "View and copy active Vestro Wear House discount codes.", icon: Tag },
+  { key: "referrals", label: "Refer & Invite", shortLabel: "Referrals", subtitle: "Share your personal referral link and track invited friends.", icon: Share2 },
   { key: "notifications", label: "Notifications & Alerts", shortLabel: "Alerts", subtitle: "Manage order alerts, price drops, restock alerts, and preferences.", icon: Bell },
   { key: "support", label: "Support", shortLabel: "Support", subtitle: "Reach customer care, open tickets, or check size & return guides.", icon: Headphones },
   { key: "settings", label: "Settings", shortLabel: "Settings", subtitle: "Manage password, email verification, active sessions, and account safety.", icon: Settings },
@@ -132,6 +135,7 @@ export default function ProfileClient({ initialSection = "profile" }) {
   const avatarBlobUrlRef = useRef(null);
 
   const [profileUser, setProfileUser] = useState(null);
+  const [referralInfo, setReferralInfo] = useState({ referralCode: "", referralCount: 0, referredByCode: "" });
   const [addresses, setAddresses] = useState([]);
   const [orders, setOrders] = useState([]);
   const [loadingOrders, setLoadingOrders] = useState(false);
@@ -377,6 +381,13 @@ export default function ProfileClient({ initialSection = "profile" }) {
       }
 
       setProfileUser(data.user || null);
+      if (data.customerProfile) {
+        setReferralInfo({
+          referralCode: data.customerProfile.referralCode || "",
+          referralCount: Number(data.customerProfile.referralCount || 0),
+          referredByCode: data.customerProfile.referredByCode || "",
+        });
+      }
       const addrList = Array.isArray(data.addresses)
         ? data.addresses
         : Array.isArray(data.customerProfile?.addresses)
@@ -986,6 +997,14 @@ export default function ProfileClient({ initialSection = "profile" }) {
                 >
                   <Icon className="w-3.5 h-3.5" />
                   <span>{tab.shortLabel}</span>
+                  {tab.key === "referrals" && (
+                    <span
+                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full tabular-nums ${isActive ? "bg-white text-black" : "bg-neutral-900 text-white"
+                        }`}
+                    >
+                      {referralInfo.referralCount || 0}
+                    </span>
+                  )}
                   {tab.key === "notifications" && unreadNotificationCount > 0 && (
                     <span
                       className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${isActive ? "bg-white text-black" : "bg-red-600 text-white"
@@ -1113,6 +1132,14 @@ export default function ProfileClient({ initialSection = "profile" }) {
                         <Icon className="w-4 h-4" />
                         <span>{tab.label}</span>
                       </span>
+                      {tab.key === "referrals" && (
+                        <span
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full tabular-nums ${isActive ? "bg-white text-black" : "bg-neutral-900 text-white"
+                            }`}
+                        >
+                          {referralInfo.referralCount || 0}
+                        </span>
+                      )}
                       {tab.key === "notifications" && unreadNotificationCount > 0 && (
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${isActive ? "bg-white text-black" : "bg-red-600 text-white"
@@ -1194,6 +1221,8 @@ export default function ProfileClient({ initialSection = "profile" }) {
                       handleImageUpload={handleImageUpload}
                       avatarError={avatarError}
                       navigateToSection={navigateToSection}
+                      referralInfo={referralInfo}
+                      showToast={showToast}
                     />
                   </SectionErrorBoundary>
                 )}
@@ -1253,6 +1282,17 @@ export default function ProfileClient({ initialSection = "profile" }) {
                 {activeTab === "coupons" && (
                   <SectionErrorBoundary>
                     <CouponsSection
+                      showToast={showToast}
+                      handleExpiredSession={handleExpiredSession}
+                    />
+                  </SectionErrorBoundary>
+                )}
+
+                {/* SECTION 6B: REFER & INVITE */}
+                {activeTab === "referrals" && (
+                  <SectionErrorBoundary>
+                    <ReferralsSection
+                      initialReferralInfo={referralInfo}
                       showToast={showToast}
                       handleExpiredSession={handleExpiredSession}
                     />

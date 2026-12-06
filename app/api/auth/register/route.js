@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import { getSupabaseAdmin, supabase as fallbackSupabase } from '@/lib/supabase';
 import { validate, registerSchema } from '@/lib/validation';
+import { extractReferralCookieFromRequest, normalizeReferralCode, recordReferralSignup, REFERRAL_COOKIE_NAME } from '@/lib/referral';
 
 function getSupabaseClient() {
   const admin = getSupabaseAdmin();
@@ -102,7 +103,21 @@ export async function POST(request) {
       );
     }
 
-    // 4. Issue JWT for session
+    // 4. Record referral signup if registered via a valid referral link/code
+    const incomingReferralCode = normalizeReferralCode(
+      body?.referralCode || extractReferralCookieFromRequest(request)
+    );
+    if (incomingReferralCode) {
+      await recordReferralSignup({
+        newUserId: rawUser.id,
+        newUserName: rawUser.name,
+        newUserEmail: rawUser.email,
+        referralCode: incomingReferralCode,
+        signupMethod: 'email',
+      });
+    }
+
+    // 5. Issue JWT for session
     const jwtSecret = getJwtSecret();
     const token = jwt.sign(
       { id: rawUser.id, email: rawUser.email, role: rawUser.role },
@@ -145,6 +160,10 @@ export async function POST(request) {
       maxAge: 60 * 60 * 24 * 7,
       path: '/',
     });
+
+    if (incomingReferralCode) {
+      response.cookies.set(REFERRAL_COOKIE_NAME, '', { maxAge: 0, path: '/' });
+    }
 
     return response;
   } catch (error) {

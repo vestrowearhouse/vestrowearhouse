@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { verifyUserToken } from '@/lib/secureJwt';
+import { revalidatePath, revalidateTag } from 'next/cache';
+import { clearCacheByPrefix } from '@/lib/api-cache';
 import { logActivity } from '@/lib/logger';
 import { sendOrderStatusEmail, resolveOrderCustomerEmail } from '@/lib/email';
 
@@ -96,6 +98,13 @@ export async function POST(request) {
         }
       } catch (_) {}
     }
+
+    try {
+      clearCacheByPrefix('products');
+      revalidatePath('/');
+      revalidatePath('/shop');
+      revalidateTag('homepage-data');
+    } catch (_) {}
 
     await logActivity({
       action: 'ORDER_CANCELLED_BY_CUSTOMER',

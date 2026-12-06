@@ -11,6 +11,9 @@ import {
   Calendar,
   ArrowRight,
   RotateCcw,
+  Share2,
+  Copy,
+  Check,
 } from "lucide-react";
 import { CLOTHING_SIZE_OPTIONS, GENDER_OPTIONS } from "../../../lib/bangladeshLocations";
 
@@ -34,7 +37,17 @@ export default function ProfileSection({
   handleImageUpload,
   avatarError,
   navigateToSection,
+  referralInfo = null,
+  showToast,
 }) {
+  const [copiedQuickLink, setCopiedQuickLink] = React.useState(false);
+  const [origin, setOrigin] = React.useState("https://www.vestrowearhouse.shop");
+
+  React.useEffect(() => {
+    if (typeof window !== "undefined" && window.location?.origin) {
+      setOrigin(window.location.origin);
+    }
+  }, []);
   if (profileError) {
     return (
       <div className="bg-white rounded-xl border border-neutral-200 shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-6">
@@ -141,6 +154,80 @@ export default function ProfileSection({
           </div>
         )}
       </div>
+
+      {/* Refer & Invite Quick Card */}
+      {referralInfo?.referralCode && (
+        <div className="bg-white rounded-xl border border-neutral-200 shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 sm:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-neutral-900 flex items-center gap-2">
+                <Share2 className="w-4 h-4 text-black" />
+                <span>Invite Friends &amp; Referral Link</span>
+              </h2>
+              <p className="text-[11px] text-neutral-500 mt-0.5">
+                Share your invite link with friends and track everyone who joins through it.
+              </p>
+            </div>
+            <div className="flex items-center gap-3 self-start sm:self-auto">
+              <div className="px-3 py-1.5 rounded-lg bg-black text-white text-xs font-extrabold tracking-wider uppercase tabular-nums">
+                {referralInfo.referralCount || 0} {Number(referralInfo.referralCount) === 1 ? "Referred" : "Referred"}
+              </div>
+              <button
+                type="button"
+                onClick={() => navigateToSection("referrals")}
+                className="text-[11px] font-bold uppercase tracking-wider text-neutral-900 hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>View All</span>
+                <ArrowRight className="w-3 h-3" />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 mb-4">
+            <div className="rounded-lg bg-neutral-50 border border-neutral-200 px-3.5 py-2.5">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Total People Referred</p>
+              <p className="text-lg font-extrabold text-neutral-900 tabular-nums mt-0.5">
+                {referralInfo.referralCount || 0}
+              </p>
+            </div>
+            <div className="rounded-lg bg-neutral-50 border border-neutral-200 px-3.5 py-2.5">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">Your Referral Code</p>
+              <p className="text-sm font-extrabold font-mono text-neutral-900 mt-1">
+                {referralInfo.referralCode}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              readOnly
+              value={`${origin}/register?ref=${encodeURIComponent(referralInfo.referralCode)}`}
+              aria-label="Referral link"
+              onClick={(e) => e.currentTarget.select()}
+              className="flex-1 px-3 py-2 bg-neutral-50 border border-neutral-300 rounded-lg text-xs font-mono text-neutral-800 focus:outline-none focus:border-black"
+            />
+            <button
+              type="button"
+              onClick={async () => {
+                const url = `${origin}/register?ref=${encodeURIComponent(referralInfo.referralCode)}`;
+                try {
+                  await navigator.clipboard.writeText(url);
+                  setCopiedQuickLink(true);
+                  if (showToast) showToast("success", "Referral link copied!");
+                  setTimeout(() => setCopiedQuickLink(false), 2000);
+                } catch (_) {
+                  if (showToast) showToast("error", "Please copy the referral link manually.");
+                }
+              }}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-black hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors shrink-0 cursor-pointer"
+            >
+              {copiedQuickLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copiedQuickLink ? "Copied" : "Copy Link"}</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Main Profile Form Card */}
       <div className="bg-white rounded-xl border border-neutral-200 shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-5 sm:p-6">
