@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useWishlist } from "../context/WishlistContext";
 import { useCart } from "../context/CartContext";
@@ -144,6 +144,52 @@ export default function Navbar() {
   const [searchResults, setSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
+  const searchInputRef = useRef(null);
+  const headerRef = useRef(null);
+  const searchIndexRef = useRef(null);
+  const searchIndexCompleteRef = useRef(false);
+  const searchIndexPromiseRef = useRef(null);
+
+  const warmSearchIndex = useCallback(async () => {
+    if (searchIndexRef.current) return searchIndexRef.current;
+    if (searchIndexPromiseRef.current) return searchIndexPromiseRef.current;
+
+    searchIndexPromiseRef.current = fetch('/api/products?autocomplete=1')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.products)) {
+          searchIndexRef.current = data.products;
+          searchIndexCompleteRef.current = Boolean(data.complete);
+        }
+        return searchIndexRef.current;
+      })
+      .catch(() => null)
+      .finally(() => {
+        searchIndexPromiseRef.current = null;
+      });
+
+    return searchIndexPromiseRef.current;
+  }, []);
+
+  const filterLocalIndex = useCallback((list, rawQuery) => {
+    const q = rawQuery.trim().toLowerCase();
+    if (!q || !Array.isArray(list)) return [];
+    const tokens = q.split(/\s+/).filter(Boolean);
+    const scored = [];
+    for (const item of list) {
+      const nameLower = String(item.name || '').toLowerCase();
+      const hay = `${nameLower} ${String(item.category || '').toLowerCase()} ${String(item.slug || '').toLowerCase()}`;
+      if (!tokens.every((t) => hay.includes(t))) continue;
+      const score = nameLower.startsWith(q)
+        ? 3
+        : nameLower.includes(q)
+        ? 2
+        : 1;
+      scored.push({ item, score });
+    }
+    scored.sort((a, b) => b.score - a.score);
+    return scored.slice(0, 6).map((s) => s.item);
+  }, []);
 
   // Automatically release drawers & search on route navigation so body scroll never stays locked
   useEffect(() => {
@@ -163,6 +209,36 @@ export default function Navbar() {
       document.body.style.overflow = "";
     };
   }, [mobileDrawerOpen, cartOpen]);
+
+  // Warm search index & auto-focus input smoothly when search opens; close on Escape or outside click
+  useEffect(() => {
+    if (!searchOpen) return;
+    warmSearchIndex();
+    const focusTimer = setTimeout(() => {
+      searchInputRef.current?.focus();
+    }, 120);
+
+    const handleOutside = (e) => {
+      if (headerRef.current && !headerRef.current.contains(e.target)) {
+        setSearchOpen(false);
+        setShowDropdown(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') {
+        setSearchOpen(false);
+        setShowDropdown(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handleOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      clearTimeout(focusTimer);
+      document.removeEventListener('pointerdown', handleOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [searchOpen, warmSearchIndex]);
 
   // Close mobile drawer on Escape key
   useEffect(() => {
@@ -202,34 +278,74 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [lastScrollY]);
 
-  // Live Search Effect
+  // Instant Live Search Effect (0ms from preloaded index; fast quick=1 fallback if large catalog)
   useEffect(() => {
-    if (!searchQuery.trim()) {
+    const trimmed = searchQuery.trim();
+    if (!trimmed) {
       setSearchResults([]);
       setShowDropdown(false);
+      setIsSearching(false);
       return;
     }
 
-    const fetchResults = async () => {
+    let cancelled = false;
+    const controller = new AbortController();
+
+    const runInstantSearch = async () => {
+      if (searchIndexRef.current && searchIndexCompleteRef.current) {
+        setSearchResults(filterLocalIndex(searchIndexRef.current, trimmed));
+        setShowDropdown(true);
+        setIsSearching(false);
+        return;
+      }
+
+      if (!searchIndexRef.current) {
+        setIsSearching(true);
+        setShowDropdown(true);
+        const index = await warmSearchIndex();
+        if (cancelled) return;
+        if (index && searchIndexCompleteRef.current) {
+          setSearchResults(filterLocalIndex(index, trimmed));
+          setShowDropdown(true);
+          setIsSearching(false);
+          return;
+        }
+      } else {
+        // Show instant partial local matches immediately while quick server query refines
+        const localHits = filterLocalIndex(searchIndexRef.current, trimmed);
+        if (localHits.length > 0) {
+          setSearchResults(localHits);
+          setShowDropdown(true);
+        }
+      }
+
       setIsSearching(true);
       try {
-        const res = await fetch(`/api/products?search=${encodeURIComponent(searchQuery)}&limit=6`);
+        const res = await fetch(
+          `/api/products?search=${encodeURIComponent(trimmed)}&limit=6&quick=1`,
+          { signal: controller.signal }
+        );
         const data = await res.json();
-        setSearchResults(data.products || []);
-        setShowDropdown(true);
+        if (!cancelled) {
+          setSearchResults(data.products || []);
+          setShowDropdown(true);
+        }
       } catch (err) {
-        console.error(err);
+        if (err?.name !== 'AbortError') console.error(err);
       } finally {
-        setIsSearching(false);
+        if (!cancelled) setIsSearching(false);
       }
     };
 
-    const debounceTimer = setTimeout(() => {
-      fetchResults();
-    }, 400);
+    const delay = searchIndexRef.current && searchIndexCompleteRef.current ? 0 : 120;
+    const timer = setTimeout(runInstantSearch, delay);
 
-    return () => clearTimeout(debounceTimer);
-  }, [searchQuery]);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchQuery, filterLocalIndex, warmSearchIndex]);
 
   const handleLogout = async () => {
     try {
@@ -262,7 +378,7 @@ export default function Navbar() {
         </div>
 
         {/* 2. Main Navigation Header */}
-        <header className="bg-white/95 backdrop-blur-md border-b border-neutral-200 shadow-[0_1px_10px_rgba(0,0,0,0.04)] transition-shadow">
+        <header ref={headerRef} className="relative bg-white/95 backdrop-blur-md border-b border-neutral-200 shadow-[0_1px_10px_rgba(0,0,0,0.04)] transition-shadow">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
             <div className="relative flex items-center justify-between h-16 sm:h-20 gap-2 lg:gap-4">
 
@@ -278,7 +394,9 @@ export default function Navbar() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setSearchOpen(!searchOpen)}
+                  onMouseEnter={warmSearchIndex}
+                  onFocus={warmSearchIndex}
+                  onClick={() => setSearchOpen((prev) => !prev)}
                   aria-label="Search"
                   className="p-2 text-neutral-800 hover:text-black transition-colors rounded-full hover:bg-neutral-100"
                 >
@@ -396,7 +514,10 @@ export default function Navbar() {
 
                 {/* Search Toggle Icon (Desktop) */}
                 <button
-                  onClick={() => setSearchOpen(!searchOpen)}
+                  type="button"
+                  onMouseEnter={warmSearchIndex}
+                  onFocus={warmSearchIndex}
+                  onClick={() => setSearchOpen((prev) => !prev)}
                   aria-label="Search"
                   className="hidden lg:inline-flex p-2.5 text-neutral-800 hover:text-black transition-colors rounded-full hover:bg-neutral-100"
                 >
@@ -486,85 +607,93 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* 3. Search Bar Dropdown Overlay */}
-          {searchOpen && (
-            <div className="border-t border-neutral-100 bg-neutral-50/95 backdrop-blur-sm px-4 py-4 sm:py-6 animate-fadeIn">
-              <div className="max-w-3xl mx-auto relative">
-                <form onSubmit={handleSearchSubmit} className="relative flex items-center">
-                  <Search className="absolute left-4 w-5 h-5 text-neutral-400" />
-                  <input
-                    type="text"
-                    placeholder="Search collections, t-shirts, jackets, shoes..."
-                    className="w-full pl-12 pr-12 py-3 bg-white border border-neutral-200 rounded-none focus:outline-none focus:border-black text-sm font-medium tracking-wide"
-                    autoFocus
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    onFocus={() => searchQuery.trim() && setShowDropdown(true)}
-                    autoComplete="off"
-                  />
-                  {searchQuery ? (
-                    <button
-                      type="button"
-                      onClick={() => { setSearchQuery(''); setShowDropdown(false); }}
-                      className="absolute right-4 text-neutral-400 hover:text-black"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setSearchOpen(false)}
-                      className="absolute right-4 text-neutral-400 hover:text-black"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  )}
-                </form>
-
-                {/* Live search results */}
-                {showDropdown && (
-                  <div className="mt-2 bg-white border border-neutral-200 shadow-2xl max-h-[350px] overflow-y-auto">
-                    {isSearching ? (
-                      <div className="p-4 text-center text-xs tracking-wider uppercase text-neutral-400">Searching catalog...</div>
-                    ) : searchResults.length > 0 ? (
-                      <div className="divide-y divide-neutral-100">
-                        {searchResults.map((p) => (
-                          <Link
-                            key={p.id || p._id}
-                            href={`/product/${p.slug}`}
-                            onClick={() => { setSearchOpen(false); setShowDropdown(false); }}
-                            className="flex items-center gap-3 p-3 hover:bg-neutral-50 transition-colors"
-                          >
-                            <div className="relative w-12 h-14 bg-neutral-100 flex-shrink-0">
-                              <Image
-                                src={p.featuredImage || p.images?.[0] || '/tab-icon.png'}
-                                alt={p.name}
-                                fill
-                                className="object-cover"
-                              />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <p className="text-xs font-semibold text-neutral-900 truncate">{p.name}</p>
-                              <p className="text-xs font-bold text-neutral-900 mt-0.5">৳ {Number(p.sellingPrice || p.price || 0).toLocaleString()}</p>
-                            </div>
-                          </Link>
-                        ))}
-                        <Link
-                          href={`/search?q=${encodeURIComponent(searchQuery)}`}
-                          onClick={() => { setSearchOpen(false); setShowDropdown(false); }}
-                          className="block text-center py-2.5 bg-neutral-900 text-white text-xs font-semibold tracking-wider uppercase hover:bg-black transition-colors"
-                        >
-                          View all results →
-                        </Link>
-                      </div>
-                    ) : (
-                      <div className="p-4 text-center text-xs text-neutral-500">No matching apparel found.</div>
-                    )}
-                  </div>
+          {/* 3. Smooth Floating Search Bar & Results Overlay (zero layout shift on banner) */}
+          <div
+            aria-hidden={!searchOpen}
+            className={`absolute left-0 right-0 top-full z-40 border-b border-neutral-200/90 bg-white/95 backdrop-blur-md shadow-[0_12px_32px_rgba(0,0,0,0.08)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] origin-top ${
+              searchOpen
+                ? 'opacity-100 translate-y-0 visible pointer-events-auto'
+                : 'opacity-0 -translate-y-2 invisible pointer-events-none'
+            }`}
+          >
+            <div className="max-w-3xl mx-auto px-4 py-3.5 sm:py-4 relative">
+              <form onSubmit={handleSearchSubmit} className="relative flex items-center">
+                <Search className="absolute left-4 w-5 h-5 text-neutral-400 pointer-events-none" />
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  placeholder="Search collections, t-shirts, jackets, shoes..."
+                  className="w-full pl-12 pr-11 py-2.5 sm:py-3 bg-neutral-50/80 focus:bg-white border border-neutral-200 focus:border-black rounded-lg focus:outline-none text-sm font-medium tracking-wide transition-colors"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onFocus={() => searchQuery.trim() && setShowDropdown(true)}
+                  autoComplete="off"
+                />
+                {searchQuery ? (
+                  <button
+                    type="button"
+                    onClick={() => { setSearchQuery(''); setShowDropdown(false); searchInputRef.current?.focus(); }}
+                    className="absolute right-3.5 p-1 text-neutral-400 hover:text-black transition-colors"
+                    aria-label="Clear search"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setSearchOpen(false)}
+                    className="absolute right-3.5 p-1 text-neutral-400 hover:text-black transition-colors"
+                    aria-label="Close search"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
                 )}
-              </div>
+              </form>
+
+              {/* Floating Live Search Results Dropdown (overlays hero without pushing content) */}
+              {searchOpen && showDropdown && (
+                <div className="absolute left-4 right-4 top-full mt-1.5 z-50 bg-white border border-neutral-200 rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.16)] max-h-[65vh] sm:max-h-[380px] overflow-y-auto overscroll-contain">
+                  {isSearching && searchResults.length === 0 ? (
+                    <div className="p-4 text-center text-xs tracking-wider uppercase text-neutral-400">Searching catalog...</div>
+                  ) : searchResults.length > 0 ? (
+                    <div className="divide-y divide-neutral-100">
+                      {searchResults.map((p) => (
+                        <Link
+                          key={p.id || p._id}
+                          href={`/product/${p.slug}`}
+                          onClick={() => { setSearchOpen(false); setShowDropdown(false); }}
+                          className="flex items-center gap-3 p-3 hover:bg-neutral-50 transition-colors"
+                        >
+                          <div className="relative w-12 h-14 bg-neutral-100 rounded-md overflow-hidden flex-shrink-0">
+                            <Image
+                              src={p.featuredImage || p.images?.[0] || '/tab-icon.png'}
+                              alt={p.name}
+                              fill
+                              sizes="48px"
+                              className="object-cover"
+                            />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-semibold text-neutral-900 truncate">{p.name}</p>
+                            <p className="text-xs font-bold text-neutral-900 mt-0.5">৳ {Number(p.sellingPrice || p.price || 0).toLocaleString()}</p>
+                          </div>
+                        </Link>
+                      ))}
+                      <Link
+                        href={`/search?q=${encodeURIComponent(searchQuery)}`}
+                        onClick={() => { setSearchOpen(false); setShowDropdown(false); }}
+                        className="block text-center py-2.5 bg-neutral-900 text-white text-xs font-semibold tracking-wider uppercase hover:bg-black transition-colors"
+                      >
+                        View all results →
+                      </Link>
+                    </div>
+                  ) : (
+                    <div className="p-4 text-center text-xs text-neutral-500">No matching apparel found.</div>
+                  )}
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </header>
       </div>
 

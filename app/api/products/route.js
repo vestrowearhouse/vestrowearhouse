@@ -61,7 +61,39 @@ export async function GET(request) {
     }
 
     const supabase = getSupabaseAdmin();
-    
+
+    // Fast cached lightweight index for instant live search bar autocomplete
+    if (searchParams.get('autocomplete') === '1') {
+      const autoKey = 'products:autocomplete-v1';
+      const autoCached = ttl > 0 ? getCache(autoKey) : null;
+      const autoHdrs = cacheHeaders(60, 300);
+      if (autoCached) {
+        return NextResponse.json(autoCached, { headers: autoHdrs });
+      }
+      const { data: autoRows, error: autoErr } = await supabase
+        .from('products')
+        .select('id, name, slug, sellingPrice, price, featuredImage, images, category')
+        .neq('isActive', false)
+        .order('sold_count', { ascending: false, nullsFirst: false })
+        .order('created_at', { ascending: false })
+        .limit(250);
+
+      if (autoErr) throw autoErr;
+      const list = (autoRows || []).map((p) => ({
+        id: p.id,
+        name: p.name,
+        slug: p.slug,
+        sellingPrice: p.sellingPrice,
+        price: p.price,
+        featuredImage: p.featuredImage || (Array.isArray(p.images) ? p.images[0] : ''),
+        category: p.category || '',
+      }));
+      const payload = { products: list, complete: list.length < 250 };
+      if (ttl > 0) setCache(autoKey, payload, ttl);
+      return NextResponse.json(payload, { headers: autoHdrs });
+    }
+
+    const quickMode = searchParams.get('quick') === '1';
     const page = parseInt(searchParams.get('page')) || 1;
     const limit = parseInt(searchParams.get('limit')) || 20;
     const from = (page - 1) * limit;
@@ -125,12 +157,17 @@ export async function GET(request) {
     }
 
     // OPTIMIZATION: When querying by slug for product page, include full details.
-    // For listing queries (category, search, pagination), omit heavy HTML description, attributes, variants, and extra gallery images to save massive bandwidth!
+    // For quick autocomplete or listing queries, omit heavy HTML descriptions and variants.
     const selectFields = slug
       ? 'id, name, description, shortDescription, regularPrice, sellingPrice, price, oldPrice, stockQuantity, stock, stockStatus, category, category_code, sku, legacy_sku, brand, tags, images, featuredImage, isFeatured, isNewArrival, isBestSeller, isActive, attributes, variants, created_at, slug, rating, review_count, sold_count'
+      : quickMode
+      ? 'id, name, sellingPrice, price, featuredImage, images, category, slug'
       : 'id, name, sellingPrice, regularPrice, price, oldPrice, stockQuantity, stock, stockStatus, category, category_code, sku, legacy_sku, variants, featuredImage, isFeatured, isNewArrival, isBestSeller, isActive, slug, rating, review_count, sold_count';
 
-    let query = supabase.from('products').select(selectFields, { count: 'exact' }).neq('isActive', false);
+    let query = supabase
+      .from('products')
+      .select(selectFields, quickMode ? undefined : { count: 'exact' })
+      .neq('isActive', false);
     
     if (slug) query = query.eq('slug', slug);
     if (featured === 'true') query = query.eq('isFeatured', true);
@@ -154,7 +191,11 @@ export async function GET(request) {
     if (search) {
       const safeSearch = search.replace(/[,%]/g, '').trim();
       if (safeSearch) {
-        query = query.or(`name.ilike.%${safeSearch}%,slug.ilike.%${safeSearch}%,description.ilike.%${safeSearch}%`);
+        if (quickMode) {
+          query = query.or(`name.ilike.%${safeSearch}%,slug.ilike.%${safeSearch}%,category.ilike.%${safeSearch}%`);
+        } else {
+          query = query.or(`name.ilike.%${safeSearch}%,slug.ilike.%${safeSearch}%,description.ilike.%${safeSearch}%`);
+        }
       }
     }
     
@@ -177,8 +218,8 @@ export async function GET(request) {
     let products = data || [];
     let totalCount = count || 0;
 
-    // --- AI Smart Fallback Logic ---
-    if (search && products.length === 0 && search.length > 2) {
+    // --- AI Smart Fallback Logic (skipped in quick autocomplete mode for instant speed) ---
+    if (!quickMode && search && products.length === 0 && search.length > 2) {
       const correctedTerm = await getAICorrectedSearchTerm(search);
       if (correctedTerm && correctedTerm.toLowerCase() !== search.toLowerCase()) {
         const safeSearch = correctedTerm.replace(/[,%]/g, '').trim();
@@ -218,7 +259,7 @@ export async function GET(request) {
     }
 
     // --- AI Semantic Search Fallback Logic ---
-    if (search && products.length === 0 && search.length > 2) {
+    if (!quickMode && search && products.length === 0 && search.length > 2) {
       try {
         const { generateProductEmbedding } = require('@/lib/ai-embeddings');
         const queryEmbedding = await generateProductEmbedding({ name: search });
