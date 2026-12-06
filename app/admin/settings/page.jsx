@@ -11,11 +11,9 @@ import {
   Image as ImageIcon, 
   Share2, 
   CheckCircle2, 
-  Smartphone, 
   Zap, 
   Layers,
   Upload,
-  ExternalLink,
   PhoneCall,
   MapPin
 } from 'lucide-react';
@@ -40,67 +38,22 @@ export default function SettingsPage() {
     youtube_url: 'https://www.youtube.com/@vestrowearhouse'
   });
 
-  const [quickChannelsEnabled, setQuickChannelsEnabled] = useState(true);
-  const [quickChannelsList, setQuickChannelsList] = useState([]);
-  const [togglingChannels, setTogglingChannels] = useState(false);
-
   useEffect(() => {
     fetchSettings();
   }, []);
 
   const fetchSettings = async () => {
     try {
-      const [settingsRes, channelsRes] = await Promise.all([
-        fetch(`/api/admin/settings?t=${Date.now()}`, { cache: 'no-store' }),
-        fetch(`/api/admin/quick-channels?t=${Date.now()}`, { cache: 'no-store' })
-      ]);
+      const settingsRes = await fetch(`/api/admin/settings?t=${Date.now()}`, { cache: 'no-store' });
       const data = await settingsRes.json();
       const loaded = data?.settings || data;
       if (loaded && typeof loaded === 'object') {
         setFormData(prev => ({ ...prev, ...loaded }));
       }
-      if (channelsRes.ok) {
-        const channelsData = await channelsRes.json();
-        if (channelsData.config) {
-          setQuickChannelsEnabled(channelsData.config.enabled !== false);
-          setQuickChannelsList(channelsData.config.channels || []);
-        }
-      }
     } catch (error) {
       console.error('Failed to fetch settings:', error);
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleToggleQuickChannels = async () => {
-    const nextState = !quickChannelsEnabled;
-    setTogglingChannels(true);
-    try {
-      const res = await fetch('/api/admin/quick-channels', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          enabled: nextState,
-          channels: quickChannelsList
-        })
-      });
-      if (res.ok) {
-        setQuickChannelsEnabled(nextState);
-        setMessage({
-          text: nextState
-            ? '✓ Mobile Shortcut Icons are now VISIBLE on the homepage!'
-            : '✓ Mobile Shortcut Icons are now HIDDEN from the homepage!',
-          type: 'success'
-        });
-        setTimeout(() => setMessage({ text: '', type: '' }), 5000);
-      } else {
-        setMessage({ text: 'Failed to update shortcut icons status.', type: 'error' });
-      }
-    } catch (e) {
-      setMessage({ text: 'Network error occurred.', type: 'error' });
-    } finally {
-      setTogglingChannels(false);
     }
   };
 
@@ -232,57 +185,7 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Quick Channels Shortcut Icons */}
-            <div className="flex flex-col justify-between p-4 bg-neutral-50 hover:bg-white rounded-xl border border-neutral-200 transition">
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <div className="flex items-center gap-2">
-                    <Smartphone className="w-4 h-4 text-black" />
-                    <h3 className="text-sm font-bold text-black">Mobile Shortcut Icons</h3>
-                  </div>
-                  <span className={`px-2 py-0.5 rounded text-[11px] font-bold ${
-                    quickChannelsEnabled 
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' 
-                      : 'bg-rose-50 text-rose-700 border border-rose-200'
-                  }`}>
-                    {quickChannelsEnabled ? '✓ Visible on Home' : '✕ Hidden from Home'}
-                  </span>
-                </div>
-                <p className="text-xs text-neutral-500 leading-relaxed">
-                  Controls the 10-icon shortcut grid (Mega Deals, Low Price, Flash Sale, etc.) on the mobile homepage.
-                </p>
-              </div>
-
-              <div className="flex items-center justify-between gap-3 mt-4 pt-3 border-t border-neutral-200">
-                <Link 
-                  href="/admin/quick-channels" 
-                  className="text-xs font-bold text-black hover:underline flex items-center gap-1"
-                >
-                  Configure Icons &rarr;
-                </Link>
-
-                <button
-                  type="button"
-                  disabled={togglingChannels}
-                  onClick={handleToggleQuickChannels}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition flex items-center gap-1.5 ${
-                    quickChannelsEnabled
-                      ? 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200'
-                      : 'bg-black text-white hover:bg-neutral-800'
-                  }`}
-                >
-                  {togglingChannels ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : quickChannelsEnabled ? (
-                    'Hide from Home'
-                  ) : (
-                    'Show on Home'
-                  )}
-                </button>
-              </div>
-            </div>
-
+          <div className="grid grid-cols-1 gap-4">
             {/* Flash Sale Module Link */}
             <div className="flex flex-col justify-between p-4 bg-neutral-50 hover:bg-white rounded-xl border border-neutral-200 transition">
               <div>

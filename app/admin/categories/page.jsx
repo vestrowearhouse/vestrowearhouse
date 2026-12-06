@@ -202,7 +202,7 @@ const CategoryModal = ({ category, categories, onSave, onCancel, isSaving = fals
 
   return (
     <div className="fixed inset-0 bg-gray-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white border border-gray-100 shadow-2xl rounded-2xl w-full max-w-lg overflow-hidden">
+      <div className="bg-white border border-gray-100 shadow-2xl rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <div className="p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
           <div>
             <h2 className="text-xl font-bold text-gray-800">{category ? 'Edit Category' : 'Create New Category'}</h2>
@@ -250,16 +250,78 @@ const CategoryModal = ({ category, categories, onSave, onCancel, isSaving = fals
               ক্যাটাগরির নামের সাথে স্বয়ংক্রিয়ভাবে তৈরি হয়, অথবা আপনি নিজের পছন্দমতো ইংরেজি/বাংলা স্লাগ লিখতে পারেন।
             </p>
           </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Parent Category</label>
-            <select
-              value={formData.parent_id || 'null'}
-              onChange={(e) => setFormData({ ...formData, parent_id: e.target.value })}
-              className="w-full bg-white border border-gray-300 rounded-lg px-4 py-2.5 text-gray-900 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition-all"
-            >
-              <option value="null">None (Root Category)</option>
-              {renderCategoryOptions(categories)}
-            </select>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Parent Category</label>
+              <select
+                value={formData.parent_id || 'null'}
+                onChange={(e) => setFormData({ ...formData, parent_id: e.target.value })}
+                className="w-full bg-white border border-gray-300 rounded-lg px-4 py-2.5 text-gray-900 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition-all"
+              >
+                <option value="null">None (Root Category)</option>
+                {renderCategoryOptions(categories)}
+              </select>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                <select
+                  value={formData.status || 'active'}
+                  onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                  className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2.5 text-gray-900 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition-all"
+                >
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Sort Order</label>
+                <input
+                  type="number"
+                  value={formData.sort_order ?? 0}
+                  onChange={(e) => setFormData({ ...formData, sort_order: Number(e.target.value) || 0 })}
+                  className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2.5 text-gray-900 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition-all"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Cover Image for Homepage Featured Categories & Storefront */}
+          <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <label className="block text-sm font-semibold text-gray-800">Category Cover Image (Homepage Card)</label>
+              <input
+                type="file"
+                ref={catFileInputRef}
+                onChange={handleCategoryImageUpload}
+                accept="image/*"
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => catFileInputRef.current?.click()}
+                disabled={uploadingImage}
+                className="text-xs bg-black hover:bg-neutral-800 text-white font-medium px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors disabled:opacity-50"
+              >
+                {uploadingImage ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
+                <span>{uploadingImage ? 'Uploading...' : 'Upload Image'}</span>
+              </button>
+            </div>
+            <div className="flex items-center gap-3">
+              {formData.image && (
+                <div className="w-14 h-16 border border-gray-200 rounded-lg overflow-hidden bg-white shrink-0">
+                  <img src={formData.image} alt="Preview" className="w-full h-full object-cover" />
+                </div>
+              )}
+              <input
+                type="text"
+                placeholder="https://res.cloudinary.com/... or click Upload Image"
+                value={formData.image}
+                onChange={(e) => setFormData({ ...formData, image: e.target.value })}
+                className="w-full bg-white border border-gray-300 rounded-lg px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition-all"
+              />
+            </div>
+            <p className="text-[11px] text-gray-500">Shown on the homepage Featured Categories 4:5 portrait cards and categories directory.</p>
           </div>
           
           {/* Icon/Design Options */}
@@ -308,43 +370,6 @@ const CategoryModal = ({ category, categories, onSave, onCancel, isSaving = fals
               </div>
             )}
 
-            {formData.iconType === 'image' && (
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-sm font-medium text-gray-700">Category Image (Cloudinary)</label>
-                  <input
-                    type="file"
-                    ref={catFileInputRef}
-                    onChange={handleCategoryImageUpload}
-                    accept="image/*"
-                    className="hidden"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => catFileInputRef.current?.click()}
-                    disabled={uploadingImage}
-                    className="text-xs bg-white border border-gray-300 hover:bg-gray-100 text-gray-800 font-medium px-2.5 py-1 rounded-lg flex items-center gap-1.5 transition-colors disabled:opacity-50"
-                  >
-                    {uploadingImage ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
-                    <span>{uploadingImage ? 'Uploading...' : 'Upload to Cloudinary'}</span>
-                  </button>
-                </div>
-                <input
-                  type="text"
-                  placeholder="https://res.cloudinary.com/... or upload above"
-                  value={formData.image}
-                  onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                  className="w-full bg-white border border-gray-300 rounded-lg px-4 py-2.5 text-gray-900 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition-all"
-                />
-                <p className="text-xs text-gray-500 mt-1">Upload an image directly (saved under vestro-wear/categories) or paste an image URL.</p>
-                {formData.image && (
-                  <div className="mt-2 w-16 h-16 border rounded-lg overflow-hidden bg-white">
-                    <img src={formData.image} alt="Preview" className="w-full h-full object-cover" />
-                  </div>
-                )}
-              </div>
-            )}
-
             {formData.iconType === 'custom' && (
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Custom HTML/JSX Code</label>
@@ -368,7 +393,7 @@ const CategoryModal = ({ category, categories, onSave, onCancel, isSaving = fals
               className="w-4 h-4 text-black border-gray-300 rounded focus:ring-black/10 focus:border-black"
             />
             <label htmlFor="isFeatured" className="ml-2 block text-sm text-gray-900">
-              Show in "Shop by Category" on Homepage
+              Feature on Homepage (Featured Categories &amp; New &amp; Popular Tabs)
             </label>
           </div>
 
@@ -412,8 +437,12 @@ const CategoryRow = ({ category, level = 0, onEdit, onDelete, renderChildren = f
       <div className="flex items-center text-sm py-3.5 px-6 border-b border-gray-100 hover:bg-neutral-100/40 transition-colors group">
         <div className="w-1/2 flex items-center" style={{ paddingLeft: `${indent}px` }}>
           {level === 0 ? (
-            <div className="w-8 h-8 rounded-lg bg-neutral-100 border border-neutral-200 flex items-center justify-center mr-3 shrink-0 text-base">
-              {category.icon || <Folder size={16} className="text-black" />}
+            <div className="w-9 h-9 rounded-lg bg-neutral-100 border border-neutral-200 flex items-center justify-center mr-3 shrink-0 text-base overflow-hidden">
+              {category.image ? (
+                <img src={category.image} alt={category.name} className="w-full h-full object-cover" />
+              ) : (
+                category.icon || <Folder size={16} className="text-black" />
+              )}
             </div>
           ) : (
             <div className="flex items-center mr-2 text-gray-400 shrink-0">
@@ -422,9 +451,16 @@ const CategoryRow = ({ category, level = 0, onEdit, onDelete, renderChildren = f
             </div>
           )}
           <div className="min-w-0">
-            <span className={`block truncate ${level === 0 ? 'font-bold text-gray-900 text-sm' : 'font-medium text-gray-700 text-sm'}`}>
-              {category.name}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className={`block truncate ${level === 0 ? 'font-bold text-gray-900 text-sm' : 'font-medium text-gray-700 text-sm'}`}>
+                {category.name}
+              </span>
+              {category.isFeatured && (
+                <span className="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-black text-white rounded shrink-0">
+                  Home
+                </span>
+              )}
+            </div>
             {category.parentName && (
               <span className="text-[11px] text-gray-400 flex items-center gap-1">
                 Parent: {category.parentName}
@@ -524,17 +560,23 @@ const SearchableCategorySelect = ({ value, onChange, options }) => {
 };
 
 const CategoryLayoutManager = ({ categories }) => {
-  const [layout, setLayout] = useState({ pc: Array(12).fill(null), mobile: Array(6).fill(null) });
+  const [slots, setSlots] = useState(() => Array.from({ length: 4 }, () => ({ id: null, image: '' })));
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [editingSlot, setEditingSlot] = useState(null);
+  const [slotImageUrl, setSlotImageUrl] = useState('');
+  const [uploadingSlotImg, setUploadingSlotImg] = useState(false);
+  const slotFileRef = useRef(null);
 
   useEffect(() => {
     const fetchLayout = async () => {
       try {
-        const res = await fetch('/api/admin/categories/layout');
+        const res = await fetch(`/api/admin/categories/layout?t=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
-          if (data.layout) setLayout(data.layout);
+          if (Array.isArray(data?.layout?.featured)) {
+            setSlots(data.layout.featured);
+          }
         }
       } catch (err) {
         console.error('Error fetching layout:', err);
@@ -551,12 +593,15 @@ const CategoryLayoutManager = ({ categories }) => {
       const res = await fetch('/api/admin/categories/layout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ layout })
+        body: JSON.stringify({ featured: slots })
       });
+      const data = await res.json();
       if (res.ok) {
-        alert('Homepage category layout saved successfully!');
+        try {
+          localStorage.setItem('vestro_categories_updated', Date.now().toString());
+        } catch (_) {}
+        alert('Homepage featured categories saved successfully!');
       } else {
-        const data = await res.json();
         alert(data.error || 'Failed to save layout');
       }
     } catch (err) {
@@ -566,73 +611,40 @@ const CategoryLayoutManager = ({ categories }) => {
     }
   };
 
-  const [editingSlot, setEditingSlot] = useState(null);
-  const [slotFormData, setSlotFormData] = useState({ iconType: 'emoji', icon: '', image: '', customCode: '' });
-  const [isGeneratingIcon, setIsGeneratingIcon] = useState(false);
-
-  const updateSlotId = (type, index, id) => {
-    setLayout(prev => {
-      const newArr = [...(prev?.[type] || [])];
-      const current = typeof newArr[index] === 'object' && newArr[index] !== null ? { ...newArr[index] } : { id: newArr[index] || null };
-      current.id = id === '' ? null : id;
-      newArr[index] = current;
-      return { ...prev, [type]: newArr };
-    });
+  const updateSlotId = (index, id) => {
+    setSlots(prev => prev.map((s, idx) => (idx === index ? { ...s, id: id || null } : s)));
   };
 
-  const openSlotEditor = (type, index) => {
-    const current = layout?.[type]?.[index];
-    const data = typeof current === 'object' && current !== null ? current : { id: current || null };
-    setSlotFormData({
-      iconType: data.iconType || 'emoji',
-      icon: data.icon || '',
-      image: data.image || '',
-      customCode: data.customCode || ''
-    });
-    setEditingSlot({ type, index, id: data.id });
+  const openSlotEditor = (index) => {
+    setSlotImageUrl(slots[index]?.image || '');
+    setEditingSlot(index);
   };
 
   const saveSlotEditor = () => {
-    setLayout(prev => {
-      const newArr = [...(prev?.[editingSlot.type] || [])];
-      const current = typeof newArr[editingSlot.index] === 'object' && newArr[editingSlot.index] !== null 
-        ? { ...newArr[editingSlot.index] } 
-        : { id: newArr[editingSlot.index] || null };
-        
-      newArr[editingSlot.index] = { ...current, ...slotFormData, hasOverride: true };
-      return { ...prev, [editingSlot.type]: newArr };
-    });
+    setSlots(prev => prev.map((s, idx) => (idx === editingSlot ? { ...s, image: slotImageUrl.trim() } : s)));
     setEditingSlot(null);
   };
 
-  const handleGenerateAIIcons = async () => {
-    const catId = editingSlot?.id;
-    const cat = flattenCats.find(c => c.id === catId);
-    if (!cat?.name) {
-      alert("Category not found");
-      return;
-    }
-    setIsGeneratingIcon(true);
+  const handleSlotImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingSlotImg(true);
     try {
-      const res = await fetch('/api/ai/category-icon', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ categoryName: cat.name })
-      });
+      const uploadData = new FormData();
+      uploadData.append('file', file);
+      uploadData.append('folder', 'vestro-wear/categories');
+      const res = await fetch('/api/admin/media', { method: 'POST', body: uploadData });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to generate');
-      
-      setSlotFormData(prev => ({
-        ...prev,
-        icon: data.emoji || prev.icon,
-        customCode: data.customCode || prev.customCode,
-        iconType: data.customCode ? 'custom' : 'emoji'
-      }));
+      if (res.ok && data.url) {
+        setSlotImageUrl(data.url);
+      } else {
+        alert(data.error || 'Failed to upload image');
+      }
     } catch (err) {
-      console.error(err);
-      alert('Error generating icons: ' + err.message);
+      alert('Upload error: ' + err.message);
     } finally {
-      setIsGeneratingIcon(false);
+      setUploadingSlotImg(false);
+      if (slotFileRef.current) slotFileRef.current.value = '';
     }
   };
 
@@ -646,164 +658,152 @@ const CategoryLayoutManager = ({ categories }) => {
   };
   flatten(categories);
 
-  if (loading) return <div className="p-4 text-center text-sm text-gray-500">Loading layout configuration...</div>;
+  const catById = new Map(flattenCats.map(c => [c.id, c]));
 
-  const renderSlot = (type, index) => {
-    const current = layout?.[type]?.[index];
-    const id = typeof current === 'object' && current !== null ? current.id : current;
-    const hasOverride = typeof current === 'object' && current !== null && current.hasOverride;
-
-    return (
-      <div key={`${type}-${index}`} className={`bg-neutral-50 border ${hasOverride ? 'border-black bg-neutral-100' : 'border-neutral-200'} rounded-lg p-2 flex flex-col gap-1 items-center justify-center text-xs relative group`}>
-        <div className="flex justify-between w-full items-center">
-          <span className="text-neutral-400 font-medium text-[10px]">Slot {index + 1}</span>
-          {id && (
-            <button 
-              onClick={() => openSlotEditor(type, index)}
-              className="text-black hover:bg-neutral-200 p-1 rounded transition-colors"
-              title="Customize Slot Icon"
-            >
-              <Edit size={12} />
-            </button>
-          )}
-        </div>
-        <SearchableCategorySelect
-          value={id || ''}
-          onChange={(newId) => updateSlotId(type, index, newId)}
-          options={flattenCats}
-        />
-      </div>
-    );
-  };
+  if (loading) return <div className="p-4 text-center text-sm text-gray-500">Loading homepage category layout...</div>;
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6 relative">
-      {editingSlot && (
+      {editingSlot !== null && (
         <div className="fixed inset-0 bg-gray-900/50 backdrop-blur-sm flex items-center justify-center z-[60] p-4">
-          <div className="bg-white border border-gray-100 shadow-2xl rounded-2xl w-full max-w-lg overflow-hidden">
-            <div className="p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
+          <div className="bg-white border border-gray-100 shadow-2xl rounded-2xl w-full max-w-md overflow-hidden">
+            <div className="p-5 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
               <div>
-                <h2 className="text-xl font-bold text-gray-800">Customize Slot Icon</h2>
-                <p className="text-sm text-gray-500 mt-1">Override the default category icon for this specific grid box.</p>
+                <h2 className="text-lg font-bold text-gray-800">Card {editingSlot + 1} Cover Photo Override</h2>
+                <p className="text-xs text-gray-500 mt-0.5">Optional custom photo for this homepage featured card.</p>
               </div>
-              <button onClick={() => setEditingSlot(null)} className="p-2 text-gray-400 hover:bg-gray-200 hover:text-gray-600 rounded-full transition-colors">
-                <X size={20} />
+              <button onClick={() => setEditingSlot(null)} className="p-1.5 text-gray-400 hover:bg-gray-200 hover:text-gray-600 rounded-full">
+                <X size={18} />
               </button>
             </div>
-            <div className="p-6 space-y-4">
-              <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 space-y-4">
-                <div className="flex justify-between items-center border-b border-gray-200 pb-2">
-                  <div className="flex gap-4">
-                    {['emoji', 'image', 'custom'].map(type => (
-                      <label key={type} className="flex items-center cursor-pointer">
-                        <input
-                          type="radio"
-                          name="slotIconType"
-                          value={type}
-                          checked={slotFormData.iconType === type}
-                          onChange={(e) => setSlotFormData({ ...slotFormData, iconType: e.target.value })}
-                          className="w-4 h-4 text-black border-gray-300 focus:ring-black/10 focus:border-black"
-                        />
-                        <span className="ml-2 text-sm font-medium text-gray-700 capitalize">
-                          {type === 'custom' ? 'Custom Code' : type}
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                  
-                  <button 
-                    type="button" 
-                    onClick={handleGenerateAIIcons}
-                    disabled={isGeneratingIcon}
-                    className="text-xs bg-black text-white hover:bg-neutral-800 font-medium px-3 py-1.5 rounded-lg flex items-center gap-1 transition-colors disabled:opacity-50"
-                  >
-                    {isGeneratingIcon ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
-                    Generate with AI
-                  </button>
-                </div>
-
-                {slotFormData.iconType === 'emoji' && (
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Emoji Icon</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. 📱, 💻, 👗"
-                      value={slotFormData.icon}
-                      onChange={(e) => setSlotFormData({ ...slotFormData, icon: e.target.value })}
-                      className="w-full bg-white border border-gray-300 rounded-lg px-4 py-2.5 text-gray-900 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition-all"
-                    />
-                  </div>
-                )}
-
-                {slotFormData.iconType === 'image' && (
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Image URL</label>
-                    <input
-                      type="text"
-                      placeholder="https://example.com/image.png"
-                      value={slotFormData.image}
-                      onChange={(e) => setSlotFormData({ ...slotFormData, image: e.target.value })}
-                      className="w-full bg-white border border-gray-300 rounded-lg px-4 py-2.5 text-gray-900 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition-all"
-                    />
-                  </div>
-                )}
-
-                {slotFormData.iconType === 'custom' && (
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Custom HTML/JSX Code</label>
-                    <textarea
-                      rows="4"
-                      placeholder='<svg>...</svg>'
-                      value={slotFormData.customCode}
-                      onChange={(e) => setSlotFormData({ ...slotFormData, customCode: e.target.value })}
-                      className="w-full bg-white border border-gray-300 rounded-lg px-4 py-2.5 text-gray-900 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition-all font-mono text-sm"
-                    />
-                  </div>
-                )}
-              </div>
-              <div className="flex justify-end gap-3 pt-6 border-t border-gray-100 mt-6">
-                <button type="button" onClick={() => setEditingSlot(null)} className="px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">Cancel</button>
-                <button type="button" onClick={saveSlotEditor} className="px-6 py-2.5 text-sm font-medium text-white bg-black hover:bg-neutral-800 shadow-sm rounded-lg transition-colors flex items-center gap-2">
-                  Apply Override
+            <div className="p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-gray-700">Cover Image URL</label>
+                <input
+                  type="file"
+                  ref={slotFileRef}
+                  onChange={handleSlotImageUpload}
+                  accept="image/*"
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => slotFileRef.current?.click()}
+                  disabled={uploadingSlotImg}
+                  className="text-xs bg-black text-white hover:bg-neutral-800 px-3 py-1.5 rounded-lg flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  {uploadingSlotImg ? <Loader2 size={12} className="animate-spin" /> : <Upload size={12} />}
+                  <span>{uploadingSlotImg ? 'Uploading...' : 'Upload to Cloudinary'}</span>
                 </button>
+              </div>
+              <input
+                type="text"
+                placeholder="Leave blank to use category's own cover image"
+                value={slotImageUrl}
+                onChange={(e) => setSlotImageUrl(e.target.value)}
+                className="w-full bg-white border border-gray-300 rounded-lg px-3.5 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black"
+              />
+              {slotImageUrl && (
+                <div className="aspect-[4/5] w-28 rounded-lg overflow-hidden border border-gray-200 bg-gray-50">
+                  <img src={slotImageUrl} alt="Slot preview" className="w-full h-full object-cover" />
+                </div>
+              )}
+              <div className="flex justify-between items-center pt-3 border-t border-gray-100">
+                <button
+                  type="button"
+                  onClick={() => setSlotImageUrl('')}
+                  className="text-xs text-gray-500 hover:text-black underline"
+                >
+                  Reset to Category Image
+                </button>
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => setEditingSlot(null)} className="px-4 py-2 text-xs font-medium text-gray-700 hover:bg-gray-100 rounded-lg">Cancel</button>
+                  <button type="button" onClick={saveSlotEditor} className="px-4 py-2 text-xs font-medium text-white bg-black hover:bg-neutral-800 rounded-lg">Apply</button>
+                </div>
               </div>
             </div>
           </div>
         </div>
       )}
 
-      <div className="flex justify-between items-center mb-4">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-5">
         <div>
           <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
             <Layout size={20} className="text-black" />
-            Homepage Category Grid Layout
+            Homepage Featured Categories (4 Cards)
           </h2>
-          <p className="text-sm text-gray-500 mt-1">Configure which categories appear in the "Shop by Category" boxes.</p>
+          <p className="text-xs sm:text-sm text-gray-500 mt-1">
+            Connected directly to the storefront &ldquo;FEATURED CATEGORIES&rdquo; section. Leave a slot empty to auto-fill from categories marked Home Featured.
+          </p>
         </div>
         <button 
           onClick={handleSave} 
           disabled={saving}
-          className="bg-black hover:bg-neutral-800 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 disabled:opacity-50"
+          className="bg-black hover:bg-neutral-800 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 disabled:opacity-50 shrink-0 self-start sm:self-auto"
         >
           {saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-          Save Layout
+          Save Homepage Layout
         </button>
       </div>
 
-      <div className="space-y-6">
-        <div>
-          <h3 className="text-sm font-bold text-gray-800 mb-2">Desktop / PC Layout (2x6 Grid)</h3>
-          <div className="grid grid-cols-6 gap-2">
-            {Array.from({ length: 12 }).map((_, i) => renderSlot('pc', i))}
-          </div>
-        </div>
-        
-        <div>
-          <h3 className="text-sm font-bold text-gray-800 mb-2">Mobile Layout (2x3 Grid)</h3>
-          <div className="grid grid-cols-3 gap-2 sm:max-w-md">
-            {Array.from({ length: 6 }).map((_, i) => renderSlot('mobile', i))}
-          </div>
-        </div>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+        {slots.map((slot, index) => {
+          const selectedCat = slot?.id ? catById.get(slot.id) : null;
+          const previewImage = slot?.image || selectedCat?.image || '';
+          return (
+            <div
+              key={`featured-slot-${index}`}
+              className="bg-neutral-50 border border-neutral-200 rounded-xl p-3 flex flex-col gap-2.5"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-500">
+                  Card {index + 1}
+                </span>
+                {selectedCat && (
+                  <button
+                    type="button"
+                    onClick={() => openSlotEditor(index)}
+                    className="text-xs text-black hover:bg-neutral-200 px-2 py-1 rounded-md flex items-center gap-1 transition-colors"
+                    title="Customize Homepage Card Photo"
+                  >
+                    <Edit size={12} />
+                    <span>Photo</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="relative aspect-[4/5] w-full rounded-lg overflow-hidden bg-neutral-200/70 border border-neutral-200 flex items-center justify-center">
+                {previewImage ? (
+                  <>
+                    <img src={previewImage} alt={selectedCat?.name || `Card ${index + 1}`} className="w-full h-full object-cover" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 p-2.5 text-white">
+                      <p className="text-[11px] font-bold uppercase tracking-wider truncate">
+                        {selectedCat?.name || 'Auto Featured'}
+                      </p>
+                      {slot?.image && (
+                        <span className="text-[9px] text-neutral-200 block">Custom photo override</span>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <div className="text-center px-3">
+                    <Folder size={20} className="mx-auto text-neutral-400 mb-1" />
+                    <p className="text-[11px] font-medium text-neutral-500">
+                      {selectedCat ? selectedCat.name : 'Auto (Featured / Top Order)'}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              <SearchableCategorySelect
+                value={slot?.id || ''}
+                onChange={(newId) => updateSlotId(index, newId)}
+                options={flattenCats}
+              />
+            </div>
+          );
+        })}
       </div>
     </div>
   );

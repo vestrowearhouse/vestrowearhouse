@@ -47,16 +47,21 @@ async function fetchLiveSupabaseData() {
 
   const PRODUCT_CARD_FIELDS = 'id, name, sellingPrice, regularPrice, price, oldPrice, stockStatus, featuredImage, images, isFeatured, isNewArrival, isBestSeller, slug, rating, review_count, sold_count, category';
 
-  const [categoriesRes, featuredRes, arrivalsRes, allProductsRes, bannersRes] = await Promise.all([
+  const [categoriesRes, layoutRes, featuredRes, arrivalsRes, allProductsRes, bannersRes] = await Promise.all([
     supabase
       .from('categories')
-      .select('id, name, slug, image, icon, sort_order, isFeatured, status')
-      .is('parent_id', null)
+      .select('id, name, slug, image, icon, parent_id, sort_order, isFeatured, status')
+      .not('slug', 'like', 'system-%')
       .not('slug', 'in', '("system-category-layout","system-flash-sale-config","system-quick-channels")')
       .eq('status', 'active')
       .order('sort_order', { ascending: true })
       .order('created_at', { ascending: false })
-      .limit(12),
+      .limit(100),
+    supabase
+      .from('categories')
+      .select('description')
+      .eq('slug', 'system-category-layout')
+      .maybeSingle(),
     supabase
       .from('products')
       .select(PRODUCT_CARD_FIELDS)
@@ -76,7 +81,7 @@ async function fetchLiveSupabaseData() {
       .select(PRODUCT_CARD_FIELDS)
       .neq('isActive', false)
       .order('created_at', { ascending: false })
-      .limit(24),
+      .limit(48),
     supabase
       .from('banners')
       .select('id, title, subtitle, image, mobile_image, link, button_text, position, status')
@@ -85,21 +90,33 @@ async function fetchLiveSupabaseData() {
       .limit(6),
   ]);
 
-  return { categoriesRes, featuredRes, arrivalsRes, allProductsRes, bannersRes };
+  return { categoriesRes, layoutRes, featuredRes, arrivalsRes, allProductsRes, bannersRes };
 }
 
 async function getHomePageData() {
   try {
     const {
       categoriesRes,
+      layoutRes,
       featuredRes,
       arrivalsRes,
       allProductsRes,
       bannersRes,
     } = await fetchLiveSupabaseData();
 
+    let featuredLayout = [];
+    if (layoutRes?.data?.description) {
+      try {
+        const parsed = JSON.parse(layoutRes.data.description);
+        if (Array.isArray(parsed?.featured)) {
+          featuredLayout = parsed.featured;
+        }
+      } catch (_) {}
+    }
+
     return {
       categories: categoriesRes?.data || [],
+      featuredLayout,
       featured: featuredRes?.data || [],
       arrivals: arrivalsRes?.data || [],
       allProducts: allProductsRes?.data || [],
@@ -109,6 +126,7 @@ async function getHomePageData() {
     console.error('Error fetching homepage data:', error);
     return {
       categories: [],
+      featuredLayout: [],
       featured: [],
       arrivals: [],
       allProducts: [],
@@ -148,7 +166,64 @@ const defaultCategories = [
 export default async function HomePage() {
   const data = await getHomePageData();
   const rawCategories = data.categories || [];
-  const displayCategories = rawCategories.length > 0 ? rawCategories : defaultCategories;
+  const featuredLayout = data.featuredLayout || [];
+
+  // Resolve up to 4 Featured Categories from Admin Panel:
+  // 1) Explicit slots from /admin/categories Homepage Layout
+  // 2) Active categories flagged isFeatured=true (sorted by sort_order)
+  // 3) Remaining active top-level categories
+  let featuredCategories = [];
+  if (rawCategories.length > 0) {
+    const byId = new Map(rawCategories.map((c) => [c.id, c]));
+    const pickedIds = new Set();
+
+    featuredLayout.slice(0, 4).forEach((slot) => {
+      const slotId = typeof slot === 'string' ? slot : slot?.id;
+      const customImage = typeof slot === 'object' ? slot?.image : '';
+      if (slotId && byId.has(slotId) && !pickedIds.has(slotId)) {
+        const cat = byId.get(slotId);
+        featuredCategories.push({
+          ...cat,
+          image: customImage || cat.image,
+        });
+        pickedIds.add(slotId);
+      }
+    });
+
+    rawCategories
+      .filter((c) => c.isFeatured && !pickedIds.has(c.id))
+      .forEach((c) => {
+        if (featuredCategories.length < 4) {
+          featuredCategories.push(c);
+          pickedIds.add(c.id);
+        }
+      });
+
+    rawCategories
+      .filter((c) => !c.parent_id && !pickedIds.has(c.id))
+      .forEach((c) => {
+        if (featuredCategories.length < 4) {
+          featuredCategories.push(c);
+          pickedIds.add(c.id);
+        }
+      });
+  }
+
+  const displayCategories = featuredCategories.length > 0 ? featuredCategories : defaultCategories;
+
+  // Build New & Popular filter tabs starting from Featured Categories + remaining top-level categories
+  const tabCategoryMap = new Map();
+  displayCategories.forEach((c) => {
+    if (c?.id) tabCategoryMap.set(c.id, c);
+  });
+  rawCategories
+    .filter((c) => !c.parent_id && !tabCategoryMap.has(c.id))
+    .forEach((c) => {
+      if (tabCategoryMap.size < 6) {
+        tabCategoryMap.set(c.id, c);
+      }
+    });
+  const tabCategories = Array.from(tabCategoryMap.values());
 
   const featuredProducts = data.featured || [];
   const newArrivals = data.arrivals || [];
@@ -227,7 +302,8 @@ export default async function HomePage() {
       {/* 4. New And Popular Interactive Catalog (Onfire Tabbed Grid) */}
       <NewAndPopularSection
         products={combinedCatalog}
-        categories={displayCategories}
+        categories={tabCategories}
+        allCategories={rawCategories}
       />
 
       {/* 5. New Arrivals Showcase */}

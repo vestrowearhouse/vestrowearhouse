@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { checkAdminAccess } from '@/lib/auth';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { cacheHeaders, getCache, setCache, clearCache, clearCacheByPrefix } from '@/lib/api-cache';
 import { reportApiError } from '@/lib/pageLogger';
 import { autoPurgeAffected, getRuntimeCacheTtl } from '@/lib/cacheManager';
@@ -173,7 +173,14 @@ export async function POST(request) {
       throw error;
     }
 
-    // Invalidate affected category, shop & homepage caches
+    // Invalidate affected category, shop & homepage caches immediately
+    try {
+      clearCacheByPrefix('home');
+      clearCacheByPrefix('categories');
+      revalidatePath('/');
+      revalidatePath('/categories');
+      revalidateTag('homepage-data');
+    } catch (_) {}
     await autoPurgeAffected({
       entityType: 'category',
       categorySlug: createdCategory?.slug || '',

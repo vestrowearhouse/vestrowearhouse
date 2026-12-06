@@ -12,7 +12,7 @@ import {
   BarChart3, ClipboardList, Brain, TrendingUp,
   HeartPulse, Database, HardDrive, ArchiveRestore,
   Terminal, FileWarning, ScrollText, Settings, Search, Tag, X,
-  Boxes, RotateCcw, Megaphone, Award, Sparkles, HelpCircle
+  Boxes, RotateCcw, Megaphone, Award, HelpCircle
 } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
 
@@ -38,7 +38,6 @@ export const menuSections = [
       { name: 'SKU Master', href: '/admin/sku-management', Icon: Tag },
       { name: 'Banners', href: '/admin/banners', Icon: ImageIcon },
       { name: 'Flash Sale', href: '/admin/flash-sale', Icon: Zap },
-      { name: 'Quick Icons', href: '/admin/quick-channels', Icon: Sparkles },
       { name: 'Media Library', href: '/admin/media', Icon: Images },
     ],
   },

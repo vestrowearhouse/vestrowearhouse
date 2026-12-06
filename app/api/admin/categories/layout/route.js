@@ -1,102 +1,166 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { getSupabaseAdmin } from '@/lib/supabase';
+import { checkAdminAccess } from '@/lib/auth';
 import { verifyAdminToken } from '@/lib/secureJwt';
-import { cookies } from 'next/headers';
+import { revalidatePath, revalidateTag } from 'next/cache';
+import { clearCacheByPrefix } from '@/lib/api-cache';
+import { autoPurgeAffected } from '@/lib/cacheManager';
+import { ensureCloudinaryImageUrl } from '@/lib/cloudinary';
 
 export const dynamic = 'force-dynamic';
 
-const getSupabaseClient = () => {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
-    process.env.SUPABASE_SERVICE_ROLE_KEY
-  );
-};
+const LAYOUT_SLUG = 'system-category-layout';
+const EMPTY_SLOTS = () => Array.from({ length: 4 }, () => ({ id: null, image: '' }));
+
+async function checkAuth(request) {
+  try {
+    const auth = await checkAdminAccess();
+    if (auth.authorized) return true;
+  } catch {}
+  try {
+    const decoded = await verifyAdminToken(request);
+    if (decoded) return true;
+  } catch {}
+  return false;
+}
+
+function normalizeFeaturedSlots(raw) {
+  const source = Array.isArray(raw?.featured)
+    ? raw.featured
+    : Array.isArray(raw?.pc)
+    ? raw.pc
+    : [];
+  const slots = EMPTY_SLOTS();
+  for (let i = 0; i < 4; i++) {
+    const entry = source[i];
+    if (typeof entry === 'string' && entry.trim()) {
+      slots[i] = { id: entry.trim(), image: '' };
+    } else if (entry && typeof entry === 'object') {
+      slots[i] = {
+        id: entry.id ? String(entry.id).trim() : null,
+        image: typeof entry.image === 'string' ? entry.image.trim() : '',
+      };
+    }
+  }
+  return slots;
+}
 
 export async function GET() {
   try {
-    const supabase = getSupabaseClient();
+    const supabase = getSupabaseAdmin();
+    if (!supabase) {
+      return NextResponse.json({ layout: { featured: EMPTY_SLOTS() } });
+    }
+
     const { data, error } = await supabase
       .from('categories')
-      .select('custom_code')
-      .eq('slug', 'system-category-layout')
-      .single();
+      .select('description')
+      .eq('slug', LAYOUT_SLUG)
+      .maybeSingle();
 
-    if (error && error.code !== 'PGRST116') { // PGRST116 is not found
+    if (error && error.code !== 'PGRST116') {
       throw error;
     }
 
-    let layout = { pc: Array(12).fill(null), mobile: Array(6).fill(null) };
-    if (data && data.custom_code) {
+    let featured = EMPTY_SLOTS();
+    if (data?.description) {
       try {
-        layout = JSON.parse(data.custom_code);
+        const parsed = JSON.parse(data.description);
+        featured = normalizeFeaturedSlots(parsed);
       } catch (e) {
-        console.error('Failed to parse layout JSON', e);
+        console.error('Failed to parse homepage category layout JSON:', e);
       }
     }
 
-    return NextResponse.json({ layout });
+    return NextResponse.json(
+      { layout: { featured } },
+      { status: 200, headers: { 'Cache-Control': 'no-store' } }
+    );
   } catch (error) {
-    console.error('Fetch layout error:', error);
+    console.error('Fetch homepage category layout error:', error);
     return NextResponse.json({ error: 'Failed to fetch layout' }, { status: 500 });
   }
 }
 
 export async function POST(request) {
   try {
-    const cookieStore = cookies();
-    const adminToken = cookieStore.get('adminToken')?.value;
-    
-    if (!adminToken || !(await verifyAdminToken(request))) {
+    const isAuthorized = await checkAuth(request);
+    if (!isAuthorized) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { layout } = await request.json();
-    if (!layout || !layout.pc || !layout.mobile) {
-      return NextResponse.json({ error: 'Invalid layout payload' }, { status: 400 });
+    const body = await request.json();
+    const rawLayout = body?.layout || body;
+    const featured = normalizeFeaturedSlots(rawLayout);
+
+    // Ensure any custom override image is hosted cleanly on Cloudinary
+    for (let i = 0; i < featured.length; i++) {
+      if (featured[i].image) {
+        featured[i].image = await ensureCloudinaryImageUrl(featured[i].image, {
+          folder: 'vestro-wear/categories',
+          mirrorExternal: true,
+        });
+      }
     }
 
-    const supabase = getSupabaseClient();
-    const layoutStr = JSON.stringify({
-      pc: layout.pc,
-      mobile: layout.mobile
-    });
+    const supabase = getSupabaseAdmin();
+    if (!supabase) {
+      return NextResponse.json({ error: 'Database unavailable' }, { status: 500 });
+    }
 
-    // Check if it exists
+    const layoutStr = JSON.stringify({ featured });
+
     const { data: existing } = await supabase
       .from('categories')
       .select('id')
-      .eq('slug', 'system-category-layout')
-      .single();
+      .eq('slug', LAYOUT_SLUG)
+      .maybeSingle();
 
-    if (existing) {
+    if (existing?.id) {
       const { error } = await supabase
         .from('categories')
-        .update({ custom_code: layoutStr, updated_at: new Date().toISOString() })
+        .update({
+          description: layoutStr,
+          status: 'inactive',
+          updated_at: new Date().toISOString(),
+        })
         .eq('id', existing.id);
       if (error) throw error;
     } else {
       const { error } = await supabase
         .from('categories')
-        .insert([{
-          name: 'System Category Layout',
-          slug: 'system-category-layout',
-          status: 'inactive',
-          custom_code: layoutStr
-        }]);
+        .insert([
+          {
+            name: 'System Category Layout',
+            slug: LAYOUT_SLUG,
+            status: 'inactive',
+            sort_order: 9999,
+            isFeatured: false,
+            description: layoutStr,
+          },
+        ]);
       if (error) throw error;
     }
 
     try {
-      const { clearCacheByPrefix } = require('@/lib/api-cache');
-      const { revalidatePath } = require('next/cache');
       clearCacheByPrefix('home');
       clearCacheByPrefix('categories');
+      revalidatePath('/');
       revalidatePath('/', 'layout');
-    } catch (e) {}
+      revalidateTag('homepage-data');
+      await autoPurgeAffected({
+        entityType: 'category',
+        reason: 'homepage_category_layout_update',
+        request,
+      }).catch(() => {});
+    } catch (_) {}
 
-    return NextResponse.json({ message: 'Layout updated successfully', layout });
+    return NextResponse.json({
+      message: 'Homepage featured categories updated successfully',
+      layout: { featured },
+    });
   } catch (error) {
-    console.error('Update layout error:', error);
-    return NextResponse.json({ error: 'Failed to update layout' }, { status: 500 });
+    console.error('Update homepage category layout error:', error);
+    return NextResponse.json({ error: error.message || 'Failed to update layout' }, { status: 500 });
   }
 }

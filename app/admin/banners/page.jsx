@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import Link from 'next/link';
 import {
   Plus,
   Edit,
@@ -16,7 +15,6 @@ import {
   AlertCircle,
   Eye,
   Check,
-  Sparkles,
   Link as LinkIcon
 } from 'lucide-react';
 import imageCompression from 'browser-image-compression';
@@ -286,28 +284,6 @@ export default function AdminBannersPage() {
             <span>Add Banner</span>
           </button>
         </div>
-      </div>
-
-      {/* Compact Link Card to Home Quick Icons (/admin/quick-channels) */}
-      <div className="bg-white rounded-2xl border border-neutral-200 shadow-sm px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-neutral-100 border border-neutral-200 flex items-center justify-center shrink-0">
-            <Sparkles className="w-5 h-5 text-black" />
-          </div>
-          <div>
-            <h2 className="text-sm font-bold text-neutral-900">Home Quick Icons</h2>
-            <p className="text-xs text-neutral-500">
-              Manage homepage quick channel shortcut icons and destination links.
-            </p>
-          </div>
-        </div>
-        <Link
-          href="/admin/quick-channels"
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-neutral-100 hover:bg-black text-neutral-900 hover:text-white border border-neutral-200 hover:border-black rounded-lg text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap"
-        >
-          <span>Manage Quick Icons</span>
-          <ExternalLink className="w-3.5 h-3.5" />
-        </Link>
       </div>
 
       {/* Banners Table */}

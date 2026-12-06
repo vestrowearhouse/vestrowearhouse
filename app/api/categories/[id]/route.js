@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { checkAdminAccess } from '@/lib/auth';
 import { verifyAdminToken } from '@/lib/secureJwt';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { clearCache, clearCacheByPrefix } from '@/lib/api-cache';
 import { autoPurgeAffected } from '@/lib/cacheManager';
 import { ensureCloudinaryImageUrl } from '@/lib/cloudinary';
@@ -101,7 +101,14 @@ export async function PUT(request, { params }) {
       throw error;
     }
 
-    // Invalidate affected category & homepage caches
+    // Invalidate affected category & homepage caches immediately
+    try {
+      clearCacheByPrefix('home');
+      clearCacheByPrefix('categories');
+      revalidatePath('/');
+      revalidatePath('/categories');
+      revalidateTag('homepage-data');
+    } catch (_) {}
     await autoPurgeAffected({
       entityType: 'category',
       categorySlug: updatedCategory?.slug || '',
@@ -130,6 +137,13 @@ export async function DELETE(request, { params }) {
     const { error } = await supabase.from('categories').delete().eq('id', id);
     if (error) throw error;
 
+    try {
+      clearCacheByPrefix('home');
+      clearCacheByPrefix('categories');
+      revalidatePath('/');
+      revalidatePath('/categories');
+      revalidateTag('homepage-data');
+    } catch (_) {}
     await autoPurgeAffected({
       entityType: 'category',
       categorySlug: beforeCat?.slug || '',

@@ -19,7 +19,6 @@ const pageTitles = {
   '/admin/inventory': 'Inventory Management',
   '/admin/banners': 'Banners Management',
   '/admin/flash-sale': 'Flash Sale Management',
-  '/admin/quick-channels': 'Home Quick Icons',
   '/admin/users': 'Users Management',
   '/admin/subscribers': 'Subscribers',
   '/admin/orders': 'Orders Management',
