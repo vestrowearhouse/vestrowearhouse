@@ -40,6 +40,8 @@ const pageTitles = {
   '/admin/notifications': 'Notifications',
   '/admin/coupons': 'Coupons Management',
   '/admin/shipping': 'Shipping Management',
+  '/admin/reviews': 'Product Reviews',
+  '/admin/qna': 'Questions & Answers',
   '/admin/seo': 'SEO Settings',
   '/admin/media': 'Media Library',
   '/admin/database': 'Database Management',

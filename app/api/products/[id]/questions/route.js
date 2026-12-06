@@ -13,35 +13,11 @@ import { NextResponse } from 'next/server';
 import { verifyUserToken, verifyAdminToken } from '@/lib/secureJwt';
 import connectMongo from '@/lib/mongodb';
 import { Question } from '@/lib/models';
+import { serializeQuestion } from '@/lib/reviewHelpers';
 
 export const dynamic = 'force-dynamic';
 
 const VALID_STATUSES = ['pending', 'answered', 'rejected'];
-
-/** Shape the product page expects (snake_case + `id`). */
-function serializeQuestion(doc) {
-  const replies = Array.isArray(doc.replies) ? doc.replies : [];
-  const answerReply =
-    replies.find((r) => r.role === 'admin') ||
-    replies.find((r) => r.role === 'vendor') ||
-    replies[replies.length - 1] ||
-    null;
-
-  return {
-    id: String(doc._id),
-    product_id: doc.productId,
-    product_slug: doc.productSlug || '',
-    user_id: doc.userId || null,
-    question: doc.question || '',
-    asker_name: doc.userName || 'Anonymous',
-    answer: answerReply ? answerReply.body || answerReply.message || answerReply.text || null : null,
-    answerer: answerReply ? answerReply.author || answerReply.role || null : null,
-    answered_by: answerReply ? answerReply.authorId || answerReply.role || null : null,
-    status: doc.status || 'pending',
-    created_at: doc.createdAt ? new Date(doc.createdAt).toISOString() : null,
-    answered_at: answerReply?.createdAt ? new Date(answerReply.createdAt).toISOString() : null,
-  };
-}
 
 // ── GET /api/products/[id]/questions ────────────────────────────────────────
 export async function GET(request, { params }) {

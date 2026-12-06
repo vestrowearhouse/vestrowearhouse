@@ -12,7 +12,7 @@ import {
   BarChart3, ClipboardList, Brain, TrendingUp,
   HeartPulse, Database, HardDrive, ArchiveRestore,
   Terminal, FileWarning, ScrollText, Settings, Search, Tag, X,
-  Boxes, RotateCcw, Megaphone, Award, Sparkles
+  Boxes, RotateCcw, Megaphone, Award, Sparkles, HelpCircle
 } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
 
@@ -59,7 +59,8 @@ export const menuSections = [
       { name: 'Subscribers', href: '/admin/subscribers', Icon: Users },
       { name: 'Support & Tickets', href: '/admin/support', Icon: MessageSquare },
       { name: 'Chats', href: '/admin/chat', Icon: MessageCircle },
-      { name: 'Reviews & Q&A', href: '/admin/reviews', Icon: Star },
+      { name: 'Reviews', href: '/admin/reviews', Icon: Star },
+      { name: 'Q&A', href: '/admin/qna', Icon: HelpCircle },
       { name: 'Contact Messages', href: '/admin/contact', Icon: Mail },
       { name: 'Webmail', href: '/admin/webmail', Icon: Mail },
     ],

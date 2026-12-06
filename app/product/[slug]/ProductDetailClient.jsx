@@ -1649,25 +1649,30 @@ export default function ProductPage({
 
         {/* ── SECTION 4: QUESTIONS ABOUT THIS PRODUCT (Q&A) ── */}
         <section className="mt-4 bg-white sm:rounded-2xl border-y sm:border border-gray-200/80 shadow-xs p-4 sm:p-7">
-          <div className="flex items-center justify-between mb-4 pb-3 border-b border-gray-100">
-            <div>
-              <h2 className="text-base sm:text-lg font-bold text-gray-900">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-3.5 border-b border-gray-100">
+            <div className="min-w-0">
+              <h2 className="text-base sm:text-lg font-bold text-gray-900 leading-snug">
                 Questions About This Product ({questionsList.length})
               </h2>
-              <p className="text-xs text-gray-500">Have questions? Get answers from the seller and community</p>
+              <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">
+                Have questions? Get answers from the seller and community.
+              </p>
             </div>
 
-            <button
-              onClick={() => {
-                if (user) {
-                  setNewQuestionAuthor(user.name || user.fullName || user.email?.split('@')[0] || '');
-                }
-                setAskQuestionModalOpen(true);
-              }}
-              className="text-xs font-bold text-[#083b66] border border-[#083b66] hover:bg-blue-50 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
-            >
-              Ask Question
-            </button>
+            {questionsList.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (user) {
+                    setNewQuestionAuthor(user.name || user.fullName || user.email?.split('@')[0] || '');
+                  }
+                  setAskQuestionModalOpen(true);
+                }}
+                className="self-start sm:self-auto shrink-0 whitespace-nowrap px-4 py-2 bg-black hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors cursor-pointer"
+              >
+                Ask Question
+              </button>
+            )}
           </div>
 
           {questionsList.length === 0 ? (
@@ -1678,13 +1683,14 @@ export default function ProductPage({
                 Ask about product details, sizing, material, or delivery. The store seller will respond directly!
               </p>
               <button
+                type="button"
                 onClick={() => {
                   if (user) {
                     setNewQuestionAuthor(user.name || user.fullName || user.email?.split('@')[0] || '');
                   }
                   setAskQuestionModalOpen(true);
                 }}
-                className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 border-2 border-[#083b66] text-[#083b66] hover:bg-[#083b66] hover:text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                className="mt-4 inline-flex items-center justify-center whitespace-nowrap px-5 py-2.5 bg-black hover:bg-neutral-800 text-white text-xs font-bold uppercase tracking-wider rounded-lg transition-colors cursor-pointer"
               >
                 Ask a Question
               </button>
@@ -1692,26 +1698,26 @@ export default function ProductPage({
           ) : (
             <div className="space-y-4">
               {questionsList.map((q) => (
-                <div key={q.id} className="pb-3 border-b border-gray-100 last:border-b-0 space-y-2 text-xs sm:text-sm">
+                <div key={q.id} className="pb-4 border-b border-gray-100 last:border-b-0 last:pb-0 space-y-2.5 text-xs sm:text-sm">
                   <div className="flex items-start gap-2.5">
-                    <span className="w-5 h-5 rounded bg-[#083b66] text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">
+                    <span className="w-5 h-5 rounded bg-black text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">
                       Q
                     </span>
-                    <div>
-                      <p className="font-bold text-gray-900">{q.question}</p>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold text-gray-900 leading-snug">{q.question}</p>
                       <p className="text-[11px] text-gray-400 mt-0.5">{q.asker || q.asker_name || 'Anonymous'} • {q.date}</p>
                     </div>
                   </div>
 
                   {q.answer ? (
-                    <div className="flex items-start gap-2.5 pl-7 bg-blue-50/50 p-2.5 rounded-lg border border-blue-100/60">
+                    <div className="flex items-start gap-2.5 ml-7 bg-neutral-50 p-3 rounded-lg border border-neutral-200/80">
                       <span className="w-5 h-5 rounded bg-emerald-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">
                         A
                       </span>
-                      <div>
-                        <p className="font-medium text-gray-800">{q.answer}</p>
-                        <p className="text-[10px] text-gray-400 mt-0.5">
-                          {q.answerer || (q.answered_by === 'vendor' ? 'Store Official' : 'Official Reply')} • Answered {q.date}
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium text-gray-800 leading-relaxed">{q.answer}</p>
+                        <p className="text-[10px] text-gray-500 mt-1">
+                          {q.answerer || (q.answered_by === 'vendor' ? 'Store Official' : 'Vestro Wear House')} • Answered {q.date}
                         </p>
                       </div>
                     </div>
@@ -1725,20 +1731,6 @@ export default function ProductPage({
               ))}
             </div>
           )}
-
-          <div className="pt-3 text-center">
-            <button
-              onClick={() => {
-                if (user) {
-                  setNewQuestionAuthor(user.name || user.fullName || user.email?.split('@')[0] || '');
-                }
-                setAskQuestionModalOpen(true);
-              }}
-              className="py-2.5 px-6 border-2 border-[#083b66] text-[#083b66] hover:bg-[#083b66] hover:text-white text-xs font-bold rounded-lg uppercase tracking-wider transition-all cursor-pointer shadow-2xs"
-            >
-              ASK QUESTIONS
-            </button>
-          </div>
         </section>
 
         {/* ── SECTION 5: RECOMMENDATIONS / "JUST FOR YOU" (RESPONSIVE GRID) ── */}
