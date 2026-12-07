@@ -62,6 +62,29 @@ function normalizeProductData(raw) {
   };
 }
 
+const HTML_TAG_RE = /<\/?[a-z][a-z0-9]*(?:\s[^>]*)?>/i;
+
+function sanitizeRichHtml(rawHtml = '') {
+  return String(rawHtml || '')
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/javascript\s*:/gi, '');
+}
+
+function renderFormattedCopy(rawText) {
+  const text = typeof rawText === 'string' ? rawText.trim() : '';
+  if (!text) return null;
+  if (HTML_TAG_RE.test(text)) {
+    return (
+      <div
+        className="rich-product-html"
+        dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(text) }}
+      />
+    );
+  }
+  return <div className="whitespace-pre-line text-gray-700 leading-relaxed">{text}</div>;
+}
+
 function getInitialSelectedAttrs(normalizedProduct) {
   const initial = {};
   if (normalizedProduct?.attributes?.length > 0) {
@@ -1160,6 +1183,13 @@ export default function ProductPage({
                 </span>
               </div>
 
+              {/* Short Description (Plain Text or HTML) */}
+              {product.shortDescription && String(product.shortDescription).trim() && (
+                <div className="mb-4 text-xs sm:text-sm text-neutral-700 bg-white border border-neutral-200/80 rounded-xl p-3.5 leading-relaxed break-words overflow-x-auto">
+                  {renderFormattedCopy(product.shortDescription)}
+                </div>
+              )}
+
               {/* Dynamic Variant Attributes (Desktop & Mobile Inline) */}
               {hasAttributes && (
                 <div className="space-y-3.5 mb-4">
@@ -1394,9 +1424,9 @@ export default function ProductPage({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
             {/* Description */}
-            <div className="lg:col-span-8 prose prose-sm max-w-none text-gray-700 leading-relaxed text-xs sm:text-sm break-words overflow-x-auto">
-              {product.description ? (
-                <div dangerouslySetInnerHTML={{ __html: product.description }} />
+            <div className="lg:col-span-8 max-w-none text-gray-700 leading-relaxed text-xs sm:text-sm break-words overflow-x-auto">
+              {product.description && String(product.description).trim() ? (
+                renderFormattedCopy(product.description)
               ) : (
                 <p>Authentic quality product crafted by Vestro Wear House. Experience premium fabric, precise tailoring, and high durability.</p>
               )}

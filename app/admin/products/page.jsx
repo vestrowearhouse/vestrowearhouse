@@ -169,7 +169,7 @@ export default function ProductsPage() {
   const fetchData = async () => {
     try {
       const [productsRes, categoriesRes, vendorsRes] = await Promise.all([
-        fetch(`/api/products?limit=1000&t=${Date.now()}`, { cache: 'no-store' }),
+        fetch(`/api/products?admin=true&limit=1000&t=${Date.now()}`, { cache: 'no-store' }),
         fetch(`/api/categories?t=${Date.now()}`, { cache: 'no-store' }),
         fetch(`/api/admin/vendors?limit=100`, { cache: 'no-store' }).catch(() => null)
       ]);
@@ -201,6 +201,13 @@ export default function ProductsPage() {
       // Remove UI-only and unsupported fields that do not exist in the Supabase products table
       const { tagsInput, category, sellingPrice, regularPrice, stockQuantity, vendor_id, nameBn, descriptionBn, ...cleanFormData } = formData;
 
+      // Preserve Bangla/secondary description by merging into description if non-empty
+      const trimmedDesc = typeof cleanFormData.description === 'string' ? cleanFormData.description.trim() : '';
+      const trimmedDescBn = typeof descriptionBn === 'string' ? descriptionBn.trim() : '';
+      const combinedDescription = trimmedDesc
+        ? (trimmedDescBn ? `${trimmedDesc}\n\n${trimmedDescBn}` : trimmedDesc)
+        : (trimmedDescBn || '');
+
       const safeSellingPrice = Number.isFinite(Number(sellingPrice)) && Number(sellingPrice) >= 0 ? Number(sellingPrice) : 0;
       const safeRegularPrice = Number.isFinite(Number(regularPrice)) && Number(regularPrice) >= 0 ? Number(regularPrice) : safeSellingPrice;
       const safeStockQuantity = Number.isFinite(parseInt(stockQuantity, 10)) && parseInt(stockQuantity, 10) >= 0 ? parseInt(stockQuantity, 10) : 0;
@@ -223,6 +230,8 @@ export default function ProductsPage() {
       // Save product with user-specified isActive status
       const productData = {
         ...cleanFormData,
+        description: combinedDescription,
+        shortDescription: typeof cleanFormData.shortDescription === 'string' ? cleanFormData.shortDescription.trim() : '',
         sku: finalSku,
         isActive: formData.isActive !== undefined ? formData.isActive : true,
         sellingPrice: safeSellingPrice,
@@ -393,6 +402,29 @@ export default function ProductsPage() {
       variants: Array.isArray(product.variants) ? product.variants : [],
     });
     setShowModal(true);
+
+    // Always hydrate latest full fields (including description & shortDescription) from single-product API
+    const productId = product.id || product._id || product.product_id;
+    if (productId) {
+      fetch(`/api/products/${productId}?t=${Date.now()}`, { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          const fresh = data?.product;
+          if (!fresh) return;
+          setFormData((prev) => ({
+            ...prev,
+            description: prev.description || fresh.description || '',
+            shortDescription: prev.shortDescription || fresh.shortDescription || '',
+            brand: prev.brand || fresh.brand || '',
+            tags: prev.tags?.length ? prev.tags : (fresh.tags || []),
+            tagsInput: prev.tagsInput || (fresh.tags || []).join(', '),
+            images: prev.images?.length ? prev.images : (fresh.images || []),
+            attributes: prev.attributes?.length ? prev.attributes : (Array.isArray(fresh.attributes) ? fresh.attributes : []),
+            variants: prev.variants?.length ? prev.variants : (Array.isArray(fresh.variants) ? fresh.variants : []),
+          }));
+        })
+        .catch(() => {});
+    }
   };
 
   const resetForm = () => {
@@ -1330,7 +1362,7 @@ export default function ProductsPage() {
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-sm font-medium text-gray-700">Description (English)</label>
+                  <label className="block text-sm font-medium text-gray-700">Description (Supports Plain Text &amp; HTML Code)</label>
                   <button 
                     type="button"
                     onClick={generateAIDescription}
@@ -1344,17 +1376,19 @@ export default function ProductsPage() {
                 <textarea
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black/10 focus:border-black"
-                  rows={3}
+                  placeholder="Write product description text or paste HTML code (e.g. <ul><li>100% Cotton</li></ul>)..."
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black/10 focus:border-black font-sans text-sm"
+                  rows={5}
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Description (Bangla)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Additional Description / Bangla (Optional — saved with main description)</label>
                 <textarea
                   value={formData.descriptionBn}
                   onChange={(e) => setFormData({ ...formData, descriptionBn: e.target.value })}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black/10 focus:border-black"
+                  placeholder="অতিরিক্ত বাংলা বিবরণ বা HTML কোড লিখুন (ঐচ্ছিক)..."
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black/10 focus:border-black text-sm"
                   rows={3}
                 />
               </div>

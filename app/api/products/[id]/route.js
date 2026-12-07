@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { verifyAdminToken } from '@/lib/secureJwt';
 import { cookies } from 'next/headers';
 import { revalidatePath, revalidateTag } from 'next/cache';
+import { clearCacheByPrefix } from '@/lib/api-cache';
 import { getSupabaseAdmin } from '@/lib/supabase';
 import { assignProductAndVariantSKUs } from '@/lib/skuServer';
 import {
@@ -217,6 +218,15 @@ export async function PUT(request, { params }) {
     } catch (embErr) {}
 
     // Invalidate affected pages & API caches cleanly
+    try {
+      clearCacheByPrefix('products');
+      clearCacheByPrefix('home');
+      revalidatePath('/');
+      revalidatePath('/shop');
+      const targetSlug = updatedProduct.slug || existingProduct?.slug;
+      if (targetSlug) revalidatePath(`/product/${encodeURIComponent(targetSlug)}`);
+      revalidateTag('homepage-data');
+    } catch (_) {}
     await autoPurgeAffected({
       entityType: 'product',
       productSlug: updatedProduct.slug || existingProduct?.slug || '',
@@ -296,6 +306,14 @@ export async function PATCH(request, { params }) {
     }).catch(() => {});
 
     // Invalidate affected pages & API caches
+    try {
+      clearCacheByPrefix('products');
+      clearCacheByPrefix('home');
+      revalidatePath('/');
+      revalidatePath('/shop');
+      if (updatedProduct.slug) revalidatePath(`/product/${encodeURIComponent(updatedProduct.slug)}`);
+      revalidateTag('homepage-data');
+    } catch (_) {}
     await autoPurgeAffected({
       entityType: 'product',
       productSlug: updatedProduct.slug || '',
@@ -352,6 +370,14 @@ export async function DELETE(request, { params }) {
     }).catch(() => {});
 
     // Invalidate affected pages & API caches
+    try {
+      clearCacheByPrefix('products');
+      clearCacheByPrefix('home');
+      revalidatePath('/');
+      revalidatePath('/shop');
+      if (beforeProduct?.slug) revalidatePath(`/product/${encodeURIComponent(beforeProduct.slug)}`);
+      revalidateTag('homepage-data');
+    } catch (_) {}
     await autoPurgeAffected({
       entityType: 'product',
       productSlug: beforeProduct?.slug || '',

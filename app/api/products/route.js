@@ -46,10 +46,11 @@ What is the correct, intended search keyword? Return ONLY the single corrected w
 
 export async function GET(request) {
   try {
-    const ttl = await getRuntimeCacheTtl('productsSeconds', 300);
     const { searchParams } = new URL(request.url);
+    const isAdminRequest = searchParams.get('admin') === 'true' || Boolean(searchParams.get('t'));
+    const ttl = !isAdminRequest ? await getRuntimeCacheTtl('productsSeconds', 300) : 0;
     const cacheKey = `products:${searchParams.toString() || 'all'}`;
-    if (ttl > 0) {
+    if (!isAdminRequest && ttl > 0) {
       const cached = getCache(cacheKey);
       if (cached) {
         const hdrs = cacheHeaders(ttl, Math.max(ttl * 4, 600));
@@ -156,9 +157,9 @@ export async function GET(request) {
       }
     }
 
-    // OPTIMIZATION: When querying by slug for product page, include full details.
-    // For quick autocomplete or listing queries, omit heavy HTML descriptions and variants.
-    const selectFields = slug
+    // OPTIMIZATION: Include full editable details on single-product or admin fetches.
+    // For quick storefront autocomplete or public listing queries, omit heavy HTML descriptions.
+    const selectFields = slug || isAdminRequest
       ? 'id, name, description, shortDescription, regularPrice, sellingPrice, price, oldPrice, stockQuantity, stock, stockStatus, category, category_code, sku, legacy_sku, brand, tags, images, featuredImage, isFeatured, isNewArrival, isBestSeller, isActive, attributes, variants, created_at, slug, rating, review_count, sold_count'
       : quickMode
       ? 'id, name, sellingPrice, price, featuredImage, images, category, slug'
@@ -322,7 +323,7 @@ export async function GET(request) {
 }
 
 import { updateProductEmbedding } from '@/lib/ai-embeddings';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { clearCache, clearCacheByPrefix } from '@/lib/api-cache';
 
 import { uploadToCloudinary } from '@/lib/cloudinary';
@@ -401,8 +402,14 @@ export async function POST(request) {
     }
 
     try {
+      clearCacheByPrefix('products');
+      clearCacheByPrefix('home');
       revalidatePath('/');
       revalidatePath('/shop');
+      if (data?.slug || body.slug) {
+        revalidatePath(`/product/${encodeURIComponent(data?.slug || body.slug)}`);
+      }
+      revalidateTag('homepage-data');
     } catch (_) {}
     // Invalidate affected caches only (respects CacheSettings.autoPurgeEnabled)
     await autoPurgeAffected({
