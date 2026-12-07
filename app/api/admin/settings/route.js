@@ -141,31 +141,89 @@ export async function POST(request) {
       );
     }
 
-    // Save extended settings (bKash number, whatsapp_url) in MongoDB SiteConfig
-    await connectMongo();
+    // Save extended settings (bKash number, whatsapp_url) in BOTH Supabase (system-site-config) & MongoDB SiteConfig
     const effectiveWhatsapp = sbPayload.whatsapp || existing?.whatsapp || sbPayload.phone || DEFAULT_SITE_SETTINGS.phone;
-    const mongoPatch = {
-      whatsapp_url: buildWhatsappUrl(effectiveWhatsapp, body.whatsapp_url || ''),
-    };
-    if (body.bkash_number !== undefined) {
-      mongoPatch.bkash_number = String(body.bkash_number || '').trim() || DEFAULT_SITE_SETTINGS.bkash_number;
+    const resolvedWhatsappUrl = buildWhatsappUrl(effectiveWhatsapp, body.whatsapp_url || '');
+    const resolvedBkashNumber =
+      body.bkash_number !== undefined
+        ? (String(body.bkash_number || '').trim() || DEFAULT_SITE_SETTINGS.bkash_number)
+        : undefined;
+
+    // 1) Primary durable store in Supabase categories system row
+    let existingExt = {};
+    try {
+      const { data: extRow } = await supabase
+        .from('categories')
+        .select('id, description')
+        .eq('slug', 'system-site-config')
+        .maybeSingle();
+      if (extRow?.description) {
+        existingExt = JSON.parse(extRow.description) || {};
+      }
+      const nextExt = {
+        ...existingExt,
+        whatsapp_url: resolvedWhatsappUrl,
+        ...(resolvedBkashNumber !== undefined ? { bkash_number: resolvedBkashNumber } : {}),
+      };
+      const nextExtStr = JSON.stringify(nextExt);
+      if (extRow?.id) {
+        await supabase
+          .from('categories')
+          .update({ description: nextExtStr, status: 'inactive', updated_at: new Date().toISOString() })
+          .eq('id', extRow.id);
+      } else {
+        await supabase
+          .from('categories')
+          .insert([{
+            name: 'System Site Config',
+            slug: 'system-site-config',
+            status: 'inactive',
+            sort_order: 9999,
+            isFeatured: false,
+            description: nextExtStr,
+          }]);
+      }
+      existingExt = nextExt;
+    } catch (extErr) {
+      console.warn('Supabase system-site-config save warning:', extErr?.message || extErr);
     }
 
-    const mongoDoc = await SiteConfig.findOneAndUpdate(
-      { key: 'default' },
-      { $set: mongoPatch, $setOnInsert: { key: 'default' } },
-      { upsert: true, new: true }
-    ).lean();
+    // 2) Secondary sync to MongoDB SiteConfig (non-blocking if MongoDB is unavailable)
+    let mongoDoc = null;
+    try {
+      await connectMongo();
+      const mongoPatch = {
+        whatsapp_url: resolvedWhatsappUrl,
+      };
+      if (resolvedBkashNumber !== undefined) {
+        mongoPatch.bkash_number = resolvedBkashNumber;
+      }
+      mongoDoc = await SiteConfig.findOneAndUpdate(
+        { key: 'default' },
+        { $set: mongoPatch, $setOnInsert: { key: 'default' } },
+        { upsert: true, new: true }
+      ).lean();
+    } catch (mongoErr) {
+      console.warn('Mongo SiteConfig sync warning:', mongoErr?.message || mongoErr);
+    }
 
     try {
       clearCache('home:v1');
+      clearCache('home:v2');
       clearCache('site:public-settings');
       clearCacheByPrefix('settings');
+      clearCacheByPrefix('home');
       revalidateTag('site-settings');
+      revalidateTag('homepage-data');
+      revalidatePath('/');
       revalidatePath('/', 'layout');
+      revalidatePath('/checkout');
+      revalidatePath('/shop');
+      revalidatePath('/about');
       revalidatePath('/contact');
       revalidatePath('/delivery-policy');
       revalidatePath('/return-policy');
+      revalidatePath('/profile');
     } catch (cacheErr) {
       console.warn('Revalidate warning:', cacheErr);
     }
@@ -173,8 +231,8 @@ export async function POST(request) {
     const merged = {
       ...DEFAULT_SITE_SETTINGS,
       ...(savedRow || {}),
-      whatsapp_url: mongoDoc?.whatsapp_url || buildWhatsappUrl(effectiveWhatsapp),
-      bkash_number: mongoDoc?.bkash_number || DEFAULT_SITE_SETTINGS.bkash_number,
+      whatsapp_url: existingExt?.whatsapp_url || mongoDoc?.whatsapp_url || resolvedWhatsappUrl,
+      bkash_number: existingExt?.bkash_number || mongoDoc?.bkash_number || DEFAULT_SITE_SETTINGS.bkash_number,
     };
 
     await logActivity({

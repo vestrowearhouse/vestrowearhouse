@@ -31,22 +31,11 @@ export default function BuyNowModal({
     setMounted(true);
   }, []);
 
-  // Fetch store phone/whatsapp if not already cached
+  // Fetch fresh store phone/whatsapp whenever modal opens
   useEffect(() => {
-    if (cachedWhatsAppPhone) {
-      setWhatsappPhone(cachedWhatsAppPhone);
-      return;
-    }
-
-    const sessionPhone = typeof window !== 'undefined' ? sessionStorage.getItem('stellar_wa_phone') : null;
-    if (sessionPhone) {
-      cachedWhatsAppPhone = sessionPhone;
-      setWhatsappPhone(sessionPhone);
-      return;
-    }
-
+    if (!isOpen) return;
     let isSubscribed = true;
-    fetch('/api/settings')
+    fetch(`/api/settings?t=${Date.now()}`, { cache: 'no-store' })
       .then((res) => res.json())
       .then((data) => {
         if (!isSubscribed) return;
@@ -54,18 +43,16 @@ export default function BuyNowModal({
         const clean = phone.replace(/[^0-9]/g, '');
         const normalized = clean.startsWith('01') ? `88${clean}` : clean;
         cachedWhatsAppPhone = normalized;
-        if (typeof window !== 'undefined') sessionStorage.setItem('stellar_wa_phone', normalized);
         setWhatsappPhone(normalized);
       })
       .catch(() => {
-        // Fallback to default
-        cachedWhatsAppPhone = '8801345447500';
+        if (!cachedWhatsAppPhone) cachedWhatsAppPhone = '8801345447500';
       });
 
     return () => {
       isSubscribed = false;
     };
-  }, []);
+  }, [isOpen]);
 
   // Escape key handler & scroll lock
   useEffect(() => {

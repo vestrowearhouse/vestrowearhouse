@@ -90,13 +90,33 @@ const FALLBACK_NAV_CATEGORIES = [
   { id: '4', name: 'Footwear & Accessories', slug: 'footwear-accessories' },
 ];
 
-export default function Navbar({ initialCategories = null }) {
+export default function Navbar({ initialCategories = null, siteSettings = null }) {
   const { cartCount, cartTotal } = useCart();
   const { user, logout } = useAuth();
   const { wishlistCount } = useWishlist();
   const router = useRouter();
   const pathname = usePathname();
   const isProductPage = pathname?.startsWith("/product/");
+
+  const [liveSettings, setLiveSettings] = useState(siteSettings);
+  useEffect(() => {
+    if (siteSettings) setLiveSettings(siteSettings);
+  }, [siteSettings]);
+
+  useEffect(() => {
+    const onSettingsSync = (e) => {
+      if (e.key === 'vestro_settings_updated') {
+        fetch(`/api/settings?t=${Date.now()}`, { cache: 'no-store' })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data?.settings) setLiveSettings(data.settings);
+          })
+          .catch(() => { });
+      }
+    };
+    window.addEventListener('storage', onSettingsSync);
+    return () => window.removeEventListener('storage', onSettingsSync);
+  }, []);
 
   const hasInitialCats = Array.isArray(initialCategories) && initialCategories.length > 0;
   const [categories, setCategories] = useState(
@@ -199,8 +219,8 @@ export default function Navbar({ initialCategories = null }) {
       const score = nameLower.startsWith(q)
         ? 3
         : nameLower.includes(q)
-        ? 2
-        : 1;
+          ? 2
+          : 1;
       scored.push({ item, score });
     }
     scored.sort((a, b) => b.score - a.score);
@@ -390,7 +410,11 @@ export default function Navbar({ initialCategories = null }) {
       >
         {/* 1. Top Announcement Bar (Onfire style) — hidden on mobile/tablet (<lg) */}
         <div className="hidden lg:block bg-black text-white text-[11px] sm:text-[12px] font-medium tracking-[0.14em] uppercase py-2 px-4 text-center">
-          <span>Free Nationwide Delivery On Orders Over ৳3,000 · Cash On Delivery Available</span>
+          <span>
+            {Number(liveSettings?.free_shipping_threshold) > 0
+              ? `Free Nationwide Delivery On Orders Over ৳${Number(liveSettings.free_shipping_threshold).toLocaleString()} · Cash On Delivery Available`
+              : 'Nationwide Delivery Across 64 Districts · Cash On Delivery Available'}
+          </span>
         </div>
 
         {/* 2. Main Navigation Header */}
@@ -423,10 +447,10 @@ export default function Navbar({ initialCategories = null }) {
               {/* Brand Logo: Dead-center on mobile, left-aligned on desktop */}
               <div className="lg:static absolute left-1/2 -translate-x-1/2 lg:translate-x-0 flex-shrink-0 z-20">
                 <div className="sm:hidden">
-                  <BrandLogo size="sm" />
+                  <BrandLogo size="sm" logoSrc={liveSettings?.logo_url} siteName={liveSettings?.site_name} />
                 </div>
                 <div className="hidden sm:block">
-                  <BrandLogo size="md" />
+                  <BrandLogo size="md" logoSrc={liveSettings?.logo_url} siteName={liveSettings?.site_name} />
                 </div>
               </div>
 
@@ -626,11 +650,10 @@ export default function Navbar({ initialCategories = null }) {
           {/* 3. Smooth Floating Search Bar & Results Overlay (zero layout shift on banner) */}
           <div
             aria-hidden={!searchOpen}
-            className={`absolute left-0 right-0 top-full z-40 border-b border-neutral-200/90 bg-white/95 backdrop-blur-md shadow-[0_12px_32px_rgba(0,0,0,0.08)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] origin-top ${
-              searchOpen
-                ? 'opacity-100 translate-y-0 visible pointer-events-auto'
-                : 'opacity-0 -translate-y-2 invisible pointer-events-none'
-            }`}
+            className={`absolute left-0 right-0 top-full z-40 border-b border-neutral-200/90 bg-white/95 backdrop-blur-md shadow-[0_12px_32px_rgba(0,0,0,0.08)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] origin-top ${searchOpen
+              ? 'opacity-100 translate-y-0 visible pointer-events-auto'
+              : 'opacity-0 -translate-y-2 invisible pointer-events-none'
+              }`}
           >
             <div className="max-w-3xl mx-auto px-4 py-3.5 sm:py-4 relative">
               <form onSubmit={handleSearchSubmit} className="relative flex items-center">
@@ -733,7 +756,7 @@ export default function Navbar({ initialCategories = null }) {
         >
           {/* Drawer Header */}
           <div className="flex items-center justify-between p-4 border-b border-neutral-100">
-            <BrandLogo size="sm" />
+            <BrandLogo size="sm" logoSrc={liveSettings?.logo_url} siteName={liveSettings?.site_name} />
             <button
               onClick={closeMobileDrawer}
               className="p-1.5 text-neutral-400 hover:text-black rounded-full active:scale-90 transition-all duration-150"
@@ -891,8 +914,8 @@ export default function Navbar({ initialCategories = null }) {
             <Link
               href="/shop"
               className={`flex flex-col items-center justify-center gap-1 py-0.5 ${pathname === '/shop' || pathname?.startsWith('/category/') || pathname === '/categories' || pathname === '/new'
-                  ? 'text-black font-bold'
-                  : 'text-neutral-500 hover:text-black'
+                ? 'text-black font-bold'
+                : 'text-neutral-500 hover:text-black'
                 }`}
             >
               <Store className="w-5 h-5" />
@@ -930,8 +953,8 @@ export default function Navbar({ initialCategories = null }) {
             <Link
               href={user ? '/profile/support' : '/contact'}
               className={`flex flex-col items-center justify-center gap-1 py-0.5 ${pathname === '/profile/support' || pathname === '/contact'
-                  ? 'text-black font-bold'
-                  : 'text-neutral-500 hover:text-black'
+                ? 'text-black font-bold'
+                : 'text-neutral-500 hover:text-black'
                 }`}
             >
               <Headset className="w-5 h-5" />
@@ -942,8 +965,8 @@ export default function Navbar({ initialCategories = null }) {
             <Link
               href={user ? '/profile' : '/login'}
               className={`flex flex-col items-center justify-center gap-1 py-0.5 ${(pathname?.startsWith('/profile') && pathname !== '/profile/support') || pathname === '/login'
-                  ? 'text-black font-bold'
-                  : 'text-neutral-500 hover:text-black'
+                ? 'text-black font-bold'
+                : 'text-neutral-500 hover:text-black'
                 }`}
             >
               {user ? (

@@ -38,7 +38,7 @@ export default function UserLayoutWrapper({ children, footerSettings = null, ini
         <CategoryProvider>
           <WishlistProvider>
             <CartProvider>
-              <Navbar initialCategories={initialCategories} />
+              <Navbar initialCategories={initialCategories} siteSettings={footerSettings} />
               {children}
               <Footer settings={footerSettings} />
             </CartProvider>

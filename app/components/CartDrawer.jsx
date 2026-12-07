@@ -14,18 +14,12 @@ export default function CartDrawer({ isOpen, onClose }) {
   const [whatsappPhone, setWhatsappPhone] = useState('8801345447500');
 
   useEffect(() => {
-    const cached = typeof window !== 'undefined' ? sessionStorage.getItem('vestro_wa_phone') : null;
-    if (cached) {
-      setWhatsappPhone(cached);
-      return;
-    }
-    fetch('/api/settings')
+    fetch(`/api/settings?t=${Date.now()}`, { cache: 'no-store' })
       .then((res) => res.json())
       .then((data) => {
         const phone = data?.settings?.whatsapp || data?.settings?.support_phone || data?.settings?.phone || '8801345447500';
         const clean = phone.replace(/[^0-9]/g, '');
         const normalized = clean.startsWith('01') ? `88${clean}` : clean;
-        if (typeof window !== 'undefined') sessionStorage.setItem('vestro_wa_phone', normalized);
         setWhatsappPhone(normalized || '8801345447500');
       })
       .catch(() => {});

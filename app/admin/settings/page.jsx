@@ -108,6 +108,16 @@ export default function SettingsPage() {
       const data = await res.json();
 
       if (res.ok) {
+        if (data?.settings && typeof data.settings === 'object') {
+          setFormData(prev => ({ ...prev, ...data.settings }));
+        }
+        try {
+          sessionStorage.removeItem('vestro_settings_cache');
+          sessionStorage.removeItem('stellar_settings_cache');
+          sessionStorage.removeItem('vestro_wa_phone');
+          sessionStorage.removeItem('stellar_wa_phone');
+          localStorage.setItem('vestro_settings_updated', Date.now().toString());
+        } catch (_) {}
         setMessage({ text: 'Settings updated successfully!', type: 'success' });
       } else {
         setMessage({ text: data.error || 'Failed to update settings.', type: 'error' });

@@ -126,6 +126,7 @@ export default async function RootLayout({ children }) {
       youtube_url: rawSettings.youtube_url,
       whatsapp_url: rawSettings.whatsapp_url,
       logo_url: rawSettings.logo_url,
+      free_shipping_threshold: rawSettings.free_shipping_threshold,
     }
     : null;
 

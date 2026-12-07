@@ -25,7 +25,7 @@ export default function Footer({ settings: incomingSettings = null }) {
         
         {/* 1. Brand & Socials */}
         <div className="lg:col-span-4 space-y-3">
-          <BrandLogo size="md" textColor="text-white" />
+          <BrandLogo size="md" textColor="text-white" logoSrc={settings.logo_url} siteName={siteName} />
           <p className="text-xs leading-relaxed text-zinc-400 max-w-sm">
             {tagline}
           </p>

@@ -4,30 +4,8 @@ import HeroBanner from './components/HeroBanner';
 import Features from './components/Features';
 import ProductCard from './components/ProductCard';
 import NewAndPopularSection from './components/NewAndPopularSection';
-import { getCacheFriendlySupabase } from '@/lib/siteSettings';
+import { getCacheFriendlySupabase, getCachedSiteSettings, SITE_URL } from '@/lib/siteSettings';
 import { unstable_cache } from 'next/cache';
-
-// JSON-LD structured data for Vestro Wear House
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'Vestro Wear House',
-  url: 'https://www.vestrowearhouse.shop',
-  logo: 'https://www.vestrowearhouse.shop/vestro-logo-dark.png',
-  description: 'Premium Fashion & Urban Streetwear Destination in Bangladesh.',
-  address: {
-    '@type': 'PostalAddress',
-    addressCountry: 'BD',
-    addressLocality: 'Dhaka',
-  },
-  contactPoint: {
-    '@type': 'ContactPoint',
-    contactType: 'customer service',
-    email: 'support@vestrowearhouse.shop',
-    telephone: '+880 1345-447500',
-    availableLanguage: ['English', 'Bengali'],
-  },
-};
 
 // Edge-cached ISR (revalidated immediately on admin edits via revalidateTag('homepage-data') / revalidatePath('/'))
 export const revalidate = 60;
@@ -117,7 +95,7 @@ async function getHomePageData() {
         if (Array.isArray(parsed?.featured)) {
           featuredLayout = parsed.featured;
         }
-      } catch (_) {}
+      } catch (_) { }
     }
 
     return {
@@ -170,7 +148,31 @@ const defaultCategories = [
 ];
 
 export default async function HomePage() {
-  const data = await getHomePageData();
+  const [data, siteSettings] = await Promise.all([
+    getHomePageData(),
+    getCachedSiteSettings().catch(() => null),
+  ]);
+  const logoPath = siteSettings?.logo_url || '/vestro-logo-dark.png';
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: siteSettings?.site_name || 'Vestro Wear House',
+    url: SITE_URL,
+    logo: logoPath.startsWith('http') ? logoPath : `${SITE_URL}${logoPath.startsWith('/') ? '' : '/'}${logoPath}`,
+    description: siteSettings?.site_tagline || 'Premium Fashion & Urban Streetwear Destination in Bangladesh.',
+    address: {
+      '@type': 'PostalAddress',
+      addressCountry: 'BD',
+      addressLocality: siteSettings?.address || 'Dhaka',
+    },
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer service',
+      email: siteSettings?.email || 'support@vestrowearhouse.shop',
+      telephone: siteSettings?.phone || '+880 1345-447500',
+      availableLanguage: ['English', 'Bengali'],
+    },
+  };
   const rawCategories = data.categories || [];
   const featuredLayout = data.featuredLayout || [];
 

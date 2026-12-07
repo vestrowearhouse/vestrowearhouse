@@ -152,11 +152,19 @@ export default function BrandLogo({
   textColor = '',
   className = '',
   hideText = false,
-  logoSrc = '/vestro-logo-dark.png'
+  logoSrc = '/vestro-logo-dark.png',
+  siteName = 'Vestro Wear House',
 }) {
   const containerSize = size === 'sm' ? 'w-8 h-8' : size === 'lg' ? 'w-12 h-12' : 'w-10 h-10';
   const isDark = textColor && textColor.includes('white');
-  const activeLogo = isDark ? '/vestro-logo-white.png' : (logoSrc || '/vestro-logo-dark.png');
+  const hasCustomLogo = Boolean(logoSrc && logoSrc !== '/vestro-logo-dark.png' && logoSrc !== '/vestro-logo-white.png');
+  const activeLogo = isDark
+    ? (hasCustomLogo ? logoSrc : '/vestro-logo-white.png')
+    : (logoSrc || '/vestro-logo-dark.png');
+
+  const words = String(siteName || 'Vestro Wear House').trim().split(/\s+/).filter(Boolean);
+  const primaryTitle = words[0] ? words[0].toUpperCase() : 'VESTRO';
+  const secondarySubtitle = words.length > 1 ? words.slice(1).join(' ').toUpperCase() : '';
 
   const content = (
     <div className={`inline-flex items-center gap-2.5 group select-none ${className}`}>
@@ -164,7 +172,7 @@ export default function BrandLogo({
       <div className={`${containerSize} relative shrink-0`}>
         <Image
           src={activeLogo}
-          alt="Vestro Wear House Logo"
+          alt={`${siteName || 'Vestro Wear House'} Logo`}
           fill
           className="object-contain transition-transform group-hover:scale-105 duration-200"
           priority
@@ -176,13 +184,15 @@ export default function BrandLogo({
           <span className={`font-black tracking-[0.18em] uppercase leading-none whitespace-nowrap ${
             size === 'sm' ? 'text-sm' : size === 'lg' ? 'text-xl' : 'text-base sm:text-lg'
           } ${isDark ? 'text-white' : 'text-black'}`}>
-            VESTRO
+            {primaryTitle}
           </span>
-          <span className={`font-bold tracking-[0.26em] uppercase text-[8px] sm:text-[9px] mt-0.5 leading-none whitespace-nowrap ${
-            isDark ? 'text-zinc-400' : 'text-zinc-600'
-          }`}>
-            WEAR HOUSE
-          </span>
+          {secondarySubtitle && (
+            <span className={`font-bold tracking-[0.26em] uppercase text-[8px] sm:text-[9px] mt-0.5 leading-none whitespace-nowrap ${
+              isDark ? 'text-zinc-400' : 'text-zinc-600'
+            }`}>
+              {secondarySubtitle}
+            </span>
+          )}
         </div>
       )}
     </div>
@@ -190,7 +200,7 @@ export default function BrandLogo({
 
   if (href) {
     return (
-      <Link href={href} aria-label="Vestro Wear House Home">
+      <Link href={href} aria-label={`${siteName || 'Vestro Wear House'} Home`}>
         {content}
       </Link>
     );

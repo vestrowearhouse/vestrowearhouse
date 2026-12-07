@@ -59,7 +59,8 @@ function CheckoutContent() {
   const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
   const [copiedNumber, setCopiedNumber] = useState(false);
   const [copiedOrderId, setCopiedOrderId] = useState(false);
-  const [bkashNumber, setBkashNumber] = useState('01606069754');
+  const [bkashNumber, setBkashNumber] = useState('01847853887');
+  const [supportPhone, setSupportPhone] = useState('+880 1345-447500');
   const [savedAddresses, setSavedAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState('');
   const [shippingZones, setShippingZones] = useState([]);
@@ -79,13 +80,17 @@ function CheckoutContent() {
     transactionId: '',
   });
 
-  // Fetch store bKash number from public settings (always refreshed from /api/settings)
+  // Fetch store bKash number & support phone from public settings (bypassing any browser/CDN cache)
   useEffect(() => {
-    fetch('/api/settings', { cache: 'no-store' })
+    fetch(`/api/settings?t=${Date.now()}`, { cache: 'no-store' })
       .then((res) => res.json())
       .then((data) => {
         if (data?.settings?.bkash_number) {
           setBkashNumber(data.settings.bkash_number);
+        }
+        const contactPhone = data?.settings?.phone || data?.settings?.whatsapp;
+        if (contactPhone) {
+          setSupportPhone(contactPhone);
         }
       })
       .catch(() => {});
@@ -1622,10 +1627,10 @@ function CheckoutContent() {
                   <span className="text-[11px] text-slate-500">Support helpline active</span>
                 </div>
                 <a 
-                  href={`tel:${bkashNumber}`} 
+                  href={`tel:${supportPhone}`} 
                   className="font-bold text-blue-600 hover:text-blue-700 font-mono"
                 >
-                  {bkashNumber}
+                  {supportPhone}
                 </a>
               </div>
 
