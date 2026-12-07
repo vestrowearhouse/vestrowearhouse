@@ -10,6 +10,7 @@ import { ShoppingBag, Heart, Search, User, Menu, X, LogOut, Home, ChevronRight, 
 import dynamic from "next/dynamic";
 import { useRouter, usePathname } from "next/navigation";
 import BrandLogo from "./BrandLogo";
+import InstallAppButton from "./InstallAppButton";
 
 // Dynamically import CartDrawer
 const CartDrawer = dynamic(() => import("./CartDrawer"), { ssr: false });
@@ -846,14 +847,16 @@ export default function Navbar({ initialCategories = null, siteSettings = null }
               )}
             </div>
 
-            <div className="pt-4 border-t border-neutral-100 space-y-1">
-              <Link
-                href="/about"
-                onClick={closeMobileDrawer}
-                className="block py-2 text-xs font-medium text-neutral-600 hover:text-black hover:translate-x-1 transition-all duration-150 uppercase tracking-wider"
-              >
-                Our Story
-              </Link>
+            <div className="pt-4 border-t border-neutral-100 space-y-2">
+              <InstallAppButton variant="compact" onOpenGuide={closeMobileDrawer} />
+              <div className="space-y-1">
+                <Link
+                  href="/about"
+                  onClick={closeMobileDrawer}
+                  className="block py-2 text-xs font-medium text-neutral-600 hover:text-black hover:translate-x-1 transition-all duration-150 uppercase tracking-wider"
+                >
+                  Our Story
+                </Link>
               <Link
                 href="/track-order"
                 onClick={closeMobileDrawer}
@@ -868,6 +871,7 @@ export default function Navbar({ initialCategories = null, siteSettings = null }
               >
                 Support & Contact
               </Link>
+              </div>
             </div>
           </div>
 

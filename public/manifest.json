@@ -7,7 +7,7 @@
   "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#111827",
+  "theme_color": "#000000",
   "orientation": "portrait-primary",
   "icons": [
     {
@@ -53,14 +53,14 @@
       "sizes": "1024x500",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Stellar Mart BD - Best Online Shopping in Bangladesh"
+      "label": "Vestro Wear House - Streetwear & Fashion Storefront"
     },
     {
       "src": "/icons/icon-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Stellar Mart BD Mobile Shopping"
+      "label": "Vestro Wear House Mobile Shopping App"
     }
   ],
   "categories": ["shopping", "lifestyle", "business"],

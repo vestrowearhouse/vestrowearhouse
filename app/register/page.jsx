@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Mail, Lock, User, Phone, AlertCircle, Loader, Eye, EyeOff, CheckCircle, ShoppingBag, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import InstallAppButton from '../components/InstallAppButton';
 import {
   signInWithFirebaseGoogle,
   completeFirebaseGoogleRedirect,
@@ -430,6 +431,9 @@ export default function RegisterPage() {
             </Link>{' '}
             মেনে নিচ্ছেন।
           </p>
+
+          {/* App Install / Add to Home Screen Option */}
+          <InstallAppButton variant="card" />
 
           {/* Footer note */}
           <div className="mt-5 pt-4 border-t border-neutral-100 flex items-center justify-center gap-1.5 text-neutral-400 text-[11px] uppercase tracking-wider font-semibold">
