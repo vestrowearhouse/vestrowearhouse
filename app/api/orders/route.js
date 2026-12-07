@@ -369,31 +369,49 @@ export async function POST(req) {
 
     if (error) throw error;
 
-    // Update real sold_count & inventory (product + matched variant) for purchased items
+    // Aggregate sold_count & inventory updates by product ID so multi-variant items in one order never overwrite each other
+    const aggregatedUpdates = new Map();
     for (const entry of productUpdates) {
       const { prod, variants, matchedIdx, qty } = entry;
+      const pid = String(prod.id);
+      if (!aggregatedUpdates.has(pid)) {
+        aggregatedUpdates.set(pid, {
+          prod,
+          variants: Array.isArray(variants) ? variants.map((v) => ({ ...v })) : [],
+          totalQty: 0,
+        });
+      }
+      const bucket = aggregatedUpdates.get(pid);
+      bucket.totalQty += qty;
+      if (matchedIdx >= 0 && bucket.variants[matchedIdx]) {
+        const currVarStock = Number(bucket.variants[matchedIdx].stock);
+        if (Number.isFinite(currVarStock)) {
+          bucket.variants[matchedIdx] = {
+            ...bucket.variants[matchedIdx],
+            stock: Math.max(0, currVarStock - qty),
+          };
+        }
+      }
+    }
+
+    const touchedSlugs = [];
+    for (const bucket of aggregatedUpdates.values()) {
+      const { prod, variants, totalQty } = bucket;
       try {
         const updatePayload = {
-          sold_count: (Number(prod.sold_count) || 0) + qty,
+          sold_count: (Number(prod.sold_count) || 0) + totalQty,
         };
         if (prod.stockQuantity !== null && prod.stockQuantity !== undefined) {
-          updatePayload.stockQuantity = Math.max(0, Number(prod.stockQuantity) - qty);
+          updatePayload.stockQuantity = Math.max(0, Number(prod.stockQuantity) - totalQty);
         }
         if (prod.stock !== null && prod.stock !== undefined) {
-          updatePayload.stock = Math.max(0, Number(prod.stock) - qty);
+          updatePayload.stock = Math.max(0, Number(prod.stock) - totalQty);
         }
-        if (matchedIdx >= 0 && Array.isArray(variants) && variants[matchedIdx]) {
-          const nextVariants = [...variants];
-          const currVarStock = Number(nextVariants[matchedIdx].stock);
-          if (Number.isFinite(currVarStock)) {
-            nextVariants[matchedIdx] = {
-              ...nextVariants[matchedIdx],
-              stock: Math.max(0, currVarStock - qty),
-            };
-          }
-          updatePayload.variants = nextVariants;
+        if (variants.length > 0) {
+          updatePayload.variants = variants;
         }
         await supabase.from('products').update(updatePayload).eq('id', prod.id);
+        if (prod.slug) touchedSlugs.push(prod.slug);
       } catch (soldErr) {
         console.error('[Orders] Failed to update stock/sold_count for product:', prod.id, soldErr);
       }
@@ -401,11 +419,14 @@ export async function POST(req) {
 
     const newOrder = { ...data, _id: data.id, orderNumber: data.order_number };
 
-    // Refresh homepage & catalog caches so updated sold_count/stock appears immediately
+    // Refresh homepage, shop & product pages so updated sold_count/stock appears immediately
     try {
       clearCacheByPrefix('products');
       revalidatePath('/');
       revalidatePath('/shop');
+      for (const s of touchedSlugs) {
+        revalidatePath(`/product/${encodeURIComponent(s)}`);
+      }
       revalidateTag('homepage-data');
     } catch (_) {}
 

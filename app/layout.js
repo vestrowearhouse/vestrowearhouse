@@ -5,7 +5,13 @@ import { AuthProvider } from './context/AuthContext';
 import UserLayoutWrapper from './components/UserLayoutWrapper';
 import dynamic from 'next/dynamic';
 import CustomAnalytics from './components/CustomAnalytics';
+import Script from 'next/script';
 import { SITE_URL, getCachedSiteSettings, getCachedNavCategories } from '@/lib/siteSettings';
+
+// নতুন Vestro AI বসানোর সুইচ।
+// খালি থাকলে পুরনো AIChatbot-ই চলবে (এখন যেমন আছে তেমন)।
+// Vercel-এ AI deploy করে এই env দিলে নতুন বট চালু হবে, পুরনোটা বন্ধ।
+const AI_WIDGET_URL = (process.env.NEXT_PUBLIC_AI_WIDGET_URL || '').replace(/\/+$/, '');
 
 // Load Inter font with display:swap to prevent render blocking
 // adjustFontFallback: true reduces CLS caused by font-swap by auto-adjusting
@@ -157,7 +163,18 @@ export default async function RootLayout({ children }) {
               {children}
             </main>
           </UserLayoutWrapper>
-          <AIChatbot />
+          {AI_WIDGET_URL ? (
+            <Script
+              src={`${AI_WIDGET_URL}/widget.js`}
+              data-api={AI_WIDGET_URL}
+              data-title="Vestro Wear House"
+              data-color="#0f172a"
+              data-welcome="আসসালামু আলাইকুম! 👋 Vestro Wear House-এর সহকারী বলছি। পণ্য, দাম, ডেলিভারি বা অর্ডার — কী জানতে চান?"
+              strategy="lazyOnload"
+            />
+          ) : (
+            <AIChatbot />
+          )}
           <WhatsAppFloatingButton initialWhatsappUrl={rawSettings?.whatsapp_url || ''} />
         </AuthProvider>
         <Suspense fallback={null}>

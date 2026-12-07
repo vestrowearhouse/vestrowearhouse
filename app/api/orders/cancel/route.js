@@ -71,30 +71,37 @@ export async function POST(request) {
 
     if (updateErr) throw updateErr;
 
-    // Restore product stock safely
+    // Restore product stock & decrement sold_count safely
     const items = Array.isArray(order.items) ? order.items : [];
+    const qtyByProduct = new Map();
     for (const item of items) {
       const prodId = item.productId || item.product_id || item.id || item._id;
       const qty = Math.max(1, Number(item.quantity || item.qty || 1));
       if (!prodId || !UUID_RE.test(String(prodId))) continue;
+      qtyByProduct.set(String(prodId), (qtyByProduct.get(String(prodId)) || 0) + qty);
+    }
+
+    const touchedSlugs = [];
+    for (const [prodId, totalQty] of qtyByProduct.entries()) {
       try {
         const { data: prod } = await supabase
           .from('products')
-          .select('id, stockQuantity, stock, sold_count')
-          .eq('id', String(prodId))
+          .select('id, slug, stockQuantity, stock, sold_count')
+          .eq('id', prodId)
           .maybeSingle();
 
         if (prod) {
           const patch = {
-            sold_count: Math.max(0, Number(prod.sold_count || 0) - qty),
+            sold_count: Math.max(0, Number(prod.sold_count || 0) - totalQty),
           };
           if (prod.stockQuantity !== null && prod.stockQuantity !== undefined) {
-            patch.stockQuantity = Number(prod.stockQuantity) + qty;
+            patch.stockQuantity = Number(prod.stockQuantity) + totalQty;
           }
           if (prod.stock !== null && prod.stock !== undefined) {
-            patch.stock = Number(prod.stock) + qty;
+            patch.stock = Number(prod.stock) + totalQty;
           }
           await supabase.from('products').update(patch).eq('id', prod.id);
+          if (prod.slug) touchedSlugs.push(prod.slug);
         }
       } catch (_) {}
     }
@@ -103,6 +110,9 @@ export async function POST(request) {
       clearCacheByPrefix('products');
       revalidatePath('/');
       revalidatePath('/shop');
+      for (const s of touchedSlugs) {
+        revalidatePath(`/product/${encodeURIComponent(s)}`);
+      }
       revalidateTag('homepage-data');
     } catch (_) {}
 

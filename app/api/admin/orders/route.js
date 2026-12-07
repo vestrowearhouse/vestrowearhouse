@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath, revalidateTag } from 'next/cache';
+import { clearCacheByPrefix } from '@/lib/api-cache';
 import { verifyAdminToken } from '@/lib/secureJwt';
 import { logActivity } from '@/lib/logger';
 import { adminSupabase } from '@/lib/dbExplorer';
@@ -98,8 +100,55 @@ export async function PATCH(request) {
 
     if (error) throw error;
 
+    const prevStatus = String(beforeOrder?.status || '').toLowerCase();
+    const nextStatus = String(updateData.status || prevStatus).toLowerCase();
+
+    // Sync product sold_count & stock when an order transitions to or from cancelled
+    if (prevStatus !== nextStatus && (prevStatus === 'cancelled' || nextStatus === 'cancelled')) {
+      const sign = nextStatus === 'cancelled' ? -1 : 1; // -1 subtracts sold_count & restores stock; +1 adds sold_count
+      const items = Array.isArray(data?.items) ? data.items : [];
+      const qtyByProduct = new Map();
+      for (const item of items) {
+        const prodId = item?.productId || item?.product_id || item?.id || item?._id;
+        const qty = Math.max(1, parseInt(item?.quantity || item?.qty || 1, 10) || 1);
+        if (!prodId) continue;
+        qtyByProduct.set(String(prodId), (qtyByProduct.get(String(prodId)) || 0) + qty);
+      }
+      const touchedSlugs = [];
+      for (const [prodId, totalQty] of qtyByProduct.entries()) {
+        try {
+          const { data: prod } = await supabase
+            .from('products')
+            .select('id, slug, stockQuantity, stock, sold_count')
+            .eq('id', prodId)
+            .maybeSingle();
+          if (!prod) continue;
+          const patch = {
+            sold_count: Math.max(0, (Number(prod.sold_count) || 0) + sign * totalQty),
+          };
+          if (prod.stockQuantity !== null && prod.stockQuantity !== undefined) {
+            patch.stockQuantity = Math.max(0, Number(prod.stockQuantity) - sign * totalQty);
+          }
+          if (prod.stock !== null && prod.stock !== undefined) {
+            patch.stock = Math.max(0, Number(prod.stock) - sign * totalQty);
+          }
+          await supabase.from('products').update(patch).eq('id', prod.id);
+          if (prod.slug) touchedSlugs.push(prod.slug);
+        } catch (_) {}
+      }
+      try {
+        clearCacheByPrefix('products');
+        revalidatePath('/');
+        revalidatePath('/shop');
+        for (const s of touchedSlugs) {
+          revalidatePath(`/product/${encodeURIComponent(s)}`);
+        }
+        revalidateTag('homepage-data');
+      } catch (_) {}
+    }
+
     // Notify customer via email when order status changes
-    if (updateData.status && String(updateData.status).toLowerCase() !== String(beforeOrder?.status || '').toLowerCase()) {
+    if (updateData.status && nextStatus !== prevStatus) {
       resolveOrderCustomerEmail(supabase, data)
         .then((customerEmail) => (customerEmail ? sendOrderStatusEmail(customerEmail, data, updateData.status) : null))
         .catch((emailErr) => console.warn('[AdminOrders] Status email warning:', emailErr?.message || emailErr));
