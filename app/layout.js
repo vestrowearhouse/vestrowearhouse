@@ -9,9 +9,11 @@ import Script from 'next/script';
 import { SITE_URL, getCachedSiteSettings, getCachedNavCategories } from '@/lib/siteSettings';
 
 // নতুন Vestro AI বসানোর সুইচ।
-// খালি থাকলে পুরনো AIChatbot-ই চলবে (এখন যেমন আছে তেমন)।
-// Vercel-এ AI deploy করে এই env দিলে নতুন বট চালু হবে, পুরনোটা বন্ধ।
-const AI_WIDGET_URL = (process.env.NEXT_PUBLIC_AI_WIDGET_URL || '').replace(/\/+$/, '');
+// env দিলে সেটাই ব্যবহার হবে; না দিলে নিচের ডিফল্ট (Render-এ চলা বট) ব্যবহার হবে।
+// বট বন্ধ করতে চাইলে এখানে '' করে দিন — তখন পুরনো AIChatbot ফিরে আসবে।
+const AI_WIDGET_URL = (
+  process.env.NEXT_PUBLIC_AI_WIDGET_URL || 'https://vestro-ai-pw59.onrender.com'
+).replace(/\/+$/, '');
 
 // Load Inter font with display:swap to prevent render blocking
 // adjustFontFallback: true reduces CLS caused by font-swap by auto-adjusting
